@@ -51,6 +51,9 @@
 
 用 branch `skeleton`，完成后马上开 PR 合并进 `main`。
 
+**目前进度**：6 个 exception、空的 `web/` / `reports/` 文件夹、新版 FRAMEWORK 已经合并（PR #5）；Yunxian 的 `FileManager` 也已经合并（PR #4）。还差：其余 class 的 stub、`seed/`、`CLAUDE.md`、检查 `README.md`。
+**组员都在等 stub**（他们的 scope 写着"收到 Cheng 通知才开工"），stub 合并后一定要在群里通知。
+
 ### 2.1 文件夹结构
 照 `FRAMEWORK.md` 第 10 节建立：
 ```
@@ -63,12 +66,14 @@ seed/  reports/  docs/
 ### 2.2 所有 class 的 stub
 - 照 `FRAMEWORK.md` 第 5.2、5.3、6.2 节，建出**全部** class 和 exception，method 签名要**一字不差**，并且全部加 `public`（见 `FRAMEWORK.md` 第 6.2 节开头）
 - **不要覆盖组员已经写好的 code**：建之前先 `git fetch` 看组员的 branch。stub 只放假数据，**不要把组员 branch 上的 code 复制过来替他们搬**
-  - 例：Yunxian 的 `FileManager` 已经写好，但在旧路径 `src/backend/service/`（`origin/b-file-ai`）。`src/service/FileManager.java` 的 stub 照样要建（`Main` 要调用 `ensureDataFiles()`，不然编译不过），TODO 写明"Yunxian 会把 b-file-ai 的 code 搬进来"。搬的方法写在 `docs/scope-yunxian.md` 第 2.2 节
+- **跳过 `FileManager`**：`src/service/FileManager.java` 已经是 Yunxian 的正式版本（PR #4），**不要建 stub、不要改它**。它目前还缺 `ensureDataFiles()`，而且 `readLines` / `writeLines` / `appendLine` 多了 `throws InvalidInputException`，这些由 Yunxian 修（见 `docs/scope-yunxian.md` 第 2.2 节）
+  - 所以 stub 里**不要调用** `FileManager`（stub 只回传假数据，本来也用不到）
+  - `Main` 的 stub 先不要调用 `FileManager.ensureDataFiles()`，写 `// TODO(Cheng): call FileManager.ensureDataFiles() after Yunxian adds it`，不然编译不过
 - 每个 stub method 回传**假数据**（`GameEngine.DAILY_LIMIT`、`Inventory.CAPACITY` 两个常量也要在 stub 里建好；`StoryManager` 读写 stories.txt 要包括 fromAI 字段），让 `ApiServer` 和网页在组员完成之前就能跑。例如：
   - `UserManager.login()`：任何账号都回传一个假的 `Student`（username = 输入的名字、有一只 Lv3 的猫）；username 是 `admin` 时回传 `Admin`
   - `GameEngine.logStudy()`：用 `new StudyResult()` + setter 回传固定的结果（+12 XP、+6 coins、伙伴说一句假台词）
 - 每个 stub 里写 `// TODO(<组员名字>): ...`，说明要实现什么，名字照 `FRAMEWORK.md` 第 5.2 节的负责人
-- Exception：6 个都要真正写好（很短），全部 `extends Exception`，有一个收 `String message` 的 constructor
+- Exception：6 个都要真正写好（很短），全部 `extends Exception`，有一个收 `String message` 的 constructor（✅ 已完成）
 - 用 `javac -encoding UTF-8 -d out src/Main.java src/*/*.java` 确认**能编译**
 
 ### 2.3 Seed 数据
@@ -254,7 +259,7 @@ web/images/cat-0.svg, cat-1.svg, cat-2.svg, dragon-0.svg, dragon-1.svg, dragon-2
 
 ## 7. Git 流程
 - 每个 phase 开一个 branch：`skeleton` → `api-server` → `frontend` → `images`
-- **`skeleton` 最优先合并**，合并后在群里通知组员 `git pull` 开工
+- **`skeleton` 最优先合并**。stub 全部建好、能编译、合并进 `main` 之后，才在群里通知组员 `git pull` 开工（流程见 `FRAMEWORK.md` 第 11 节"开工流程"）
 - commit 要小、message 写清楚；合并前先 `git pull origin main` 处理 conflict
 - `config.txt` 永远不能 commit
 
