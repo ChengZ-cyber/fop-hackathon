@@ -1,4 +1,4 @@
-package backend.service;
+package service;
 
 import java.io.BufferedReader;
 import java.io.FileReader;
@@ -8,7 +8,7 @@ import java.io.PrintWriter;
 import java.io.FileWriter;
 import java.io.FileOutputStream;
 
-import backend.exception.InvalidInputException;
+import exception.InvalidInputException;
 
 public class FileManager {
 
@@ -157,7 +157,7 @@ public class FileManager {
         return result;
     }
 
-    /*public static void main(String[] args) throws Exception {
+    public static void main(String[] args) throws Exception {
         String[] lines = readLines("data/users.txt");
         System.out.println("read " + lines.length + " lines");
         for (int i = 0; i < lines.length; i++) {
@@ -196,5 +196,5 @@ public class FileManager {
         System.out.println(escape("a\\b"));        // 输入：a \ b（一个反斜杠）
         System.out.println(unescape(escape("a\\b")));   // 应该还原成 a \ b
     }
-    */
+    
 }
