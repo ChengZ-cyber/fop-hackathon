@@ -87,7 +87,7 @@ seed/  reports/  docs/
 - `ai_log.txt`：空文件
 
 ### 2.4 其他文件
-- `.gitignore`：`config.txt`、`out/`、`data/`、`reports/*.txt`、`.vscode/`、`*.class`、`.claude/settings.local.json`
+- `.gitignore`：`config.txt`、`out/`、`data/`、`reports/*.txt`、`.vscode/`、`*.class`、`.claude/`（只有 Cheng 用 Impeccable 做 GUI，组员不需要）
 - `.gitattributes`：目前是空文件，写入 `* text=auto`（避免 Windows / Mac 换行不同造成 conflict）
 - `config.example.txt`：`API_KEY=` / `API_URL=` / `MODEL=` 三行，附 comment 说明
 - `README.md`（英文，给 evaluator 看）：需要 JDK 25；怎么建 `config.txt`；编译和运行指令；打开 `http://localhost:8080`；demo 账号 `demo/demo123`、admin 账号 `admin/admin123`；没有 key 时程序会走 fallback，照样能用
