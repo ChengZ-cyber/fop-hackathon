@@ -1,11 +1,15 @@
 # Real API key - NEVER commit (copy config.example.txt to config.txt instead)
 config.txt
 
+# 每个人本地运行会改变的文件，上传了会一直冲突
+reports/
+ai_log.txt
+report_*.txt
 # Runtime data: created from seed/ on first run, different on every machine
-# (ai_log.txt and all other runtime files live inside data/)
+# (ai_log.txt and all other runtime files live inside data/) 
 data/
 
-# Generated weekly reports (the reports/ folder itself is kept via .gitkeep)
+# Generated weekly reports (the reports/ folder itself is kept)
 reports/*.txt
 
 # Compiled output
@@ -14,5 +18,7 @@ out/
 
 # Local IDE / tool settings
 .vscode/
-# Claude Code tools (Impeccable for the GUI) - only Cheng uses them
+# Claude Code tools (Impeccable for the GUI) - only Cheng uses them 
 .claude/
+
+TestFileManager.java
