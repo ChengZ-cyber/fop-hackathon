@@ -1,0 +1,13 @@
+# StudyPal AI config
+# 1. Copy this file to config.txt in the project root (same folder as README.md).
+# 2. Fill in the three values below. config.txt is in .gitignore - never commit it,
+#    never screenshot it, never put the key in a .java file.
+# 3. If config.txt is missing, the key is wrong, or there is no internet,
+#    StudyPal still runs: every AI feature switches to offline (fallback) content.
+
+# Your API key (the team shares one; get it by private message)
+API_KEY=
+# Full URL of the chat API endpoint (to be confirmed from the ILMUCode docs)
+API_URL=
+# Model name to send in each request (to be confirmed from the ILMUCode docs)
+MODEL=

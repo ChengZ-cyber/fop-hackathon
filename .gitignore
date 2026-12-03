@@ -1,20 +1,24 @@
-# 真实 API key，绝对不能上传
+# Real API key - NEVER commit (copy config.example.txt to config.txt instead)
 config.txt
 
+<<<<<<< HEAD
 # 每个人本地运行会改变的文件，上传了会一直冲突
 data/
 reports/
 ai_log.txt
 report_*.txt
+=======
+# Runtime data: created from seed/ on first run, different on every machine
+data/
+>>>>>>> c9d9f00edbb19a8283ef67cc9f05134aa4b0034f
 
-# 编译产物
-*.class
-build/
-dist/
+# Generated weekly reports (the reports/ folder itself is kept)
+reports/*.txt
+
+# Compiled output
 out/
-bin/
+*.class
 
-# 各人 IDE 的本地设置
+# Local IDE / tool settings
 .vscode/
-.idea/
-**/nbproject/private/
+.claude/
