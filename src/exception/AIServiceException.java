@@ -1,4 +1,4 @@
-package backend.exception;
+package exception;
 
 /**
  * Thrown when AI service is error:

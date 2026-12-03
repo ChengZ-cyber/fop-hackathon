@@ -1,27 +1,49 @@
-# fop-hackathon
+# StudyPal - AI Study Companion
 
-# StudyBuddy - AI Learning Companion
+WIX1002 FOP Hackathon · Track 6 Creative Content & Media · SDG 4 Quality Education
 
-WIX1002 FOP Hackathon project (Track 6: Creative Content & Media).
+Raise an AI study companion (a cat or a dragon). Every study session you log gives
+your companion XP; it levels up, evolves, and with every new level the AI writes
+the next chapter of your companion's own story book.
 
 ## Requirements
-- JDK 8 or later
+- **JDK 25** (no other libraries, no internet needed to run)
+- Any modern web browser
 
-## How to run (VS Code)
-1. Open the project root folder (the one containing `src`) in VS Code.
-2. Install "Extension Pack for Java".
-3. Open `src/gui/Main.java` and click Run.
+## 1. (Optional) Set up the AI key
+1. Copy `config.example.txt` to `config.txt` in the project root.
+2. Fill in `API_KEY`, `API_URL` and `MODEL`.
 
-## How to run (command line)
-    javac -d out src/backend/*.java src/gui/*.java
-    java -cp out gui.Main
+**No key? No internet? It still works.** Every AI feature has an offline fallback
+(preset companion lines, offline story chapters, a report without AI advice, and a
+manual study form), and the page clearly shows when offline content is being used.
 
-## How to run (NetBeans)
-File > New Project > Java with Ant > "Java Project with Existing Sources",
-then select the `src` folder as the source package folder.
+## 2. Compile and run
+Run these from the project root:
 
-## AI setup (optional)
-1. Copy `config.txt.example` to `config.txt` in the project root.
-2. Replace `PUT_YOUR_KEY_HERE` with your API key.
-3. If there is no key or no internet, the program still works:
-   it switches to manual input and preset messages.
+```
+javac -encoding UTF-8 -d out src/Main.java src/*/*.java
+java -cp out Main
+```
+
+Then open **http://localhost:8080** (the program also tries to open it for you).
+
+On the first run, missing files in `data/` are copied from `seed/`.
+
+## 3. Accounts
+| Role | Username | Password | Notes |
+|---|---|---|---|
+| Student (demo) | `demo` | `demo123` | Day 8, 6-day streak, Lv4 cat close to evolving, has study history and story chapters |
+| Admin | `admin` | `admin123` | Manage shop items, view all students |
+
+You can also register a new student account on the login page.
+
+## Project structure
+```
+src/          Java source (Main, model/, service/, ai/, exception/, web/)
+web/          HTML / CSS / JS pages and companion images
+seed/         Initial data, copied into data/ on first run
+data/         Runtime data (created automatically)
+reports/      Generated weekly reports
+docs/         Team design documents
+```
