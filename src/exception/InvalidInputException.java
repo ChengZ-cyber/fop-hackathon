@@ -1,4 +1,4 @@
-package backend.exception;
+package exception;
 
 /**
  * Thrown when user input is invalid:

@@ -1,4 +1,4 @@
-package backend.exception;
+package exception;
 
 /**
  * Fail to Login
