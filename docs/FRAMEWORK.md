@@ -62,7 +62,9 @@ xpEarned = (int) Math.round(base × mood × species × streak × buff)
 
 ### 金币
 - 每次记录：`minutes / 10`（有 COIN_BOOST 就 ×2）
-- 每升 1 级：+20
+- 每升 1 级：+20（不受 COIN_BOOST 影响）
+- `StudyResult.getCoinsEarned()` = 这次**全部**拿到的金币（学习金币 + 升级奖励），`getMessage()` 也显示这个总数
+- **验算**：猫，60 分钟，HAPPY，streak 6，有 COIN_BOOST，390 → 409 XP（Lv4 → Lv5）：学习金币 6 × 2 = 12，升 1 级 +20 → **32 coins**，message `"+19 XP, +32 coins"`
 
 ### 等级和进化
 - `level = totalXp / 100 + 1`；距离下一级 `100 - totalXp % 100`
@@ -165,6 +167,8 @@ User (abstract)                Companion (abstract)               ShopItem (abst
 | `InsufficientCoinsException` | 金币不够 | ApiServer | Jianbao |
 | `InventoryFullException` | 背包已满 5 格 | ApiServer | Jianbao |
 
+> 6 个 exception 的 class 文件已经由 Cheng 在 Phase 0 建好（`src/exception/`，都 `extends Exception`，有一个收 `String message` 的 constructor），**不用再写一次**。表里的"负责人"= 在自己的 method 里 throw 它、并且在 video 里讲解它的人。
+
 ApiServer 统一 catch，回传 `{"ok":false,"error":"InsufficientCoinsException","message":"..."}`。前端把 exception 名字和 message 显示出来，**录 video 时正好可以展示每个 exception 被 catch**。
 
 ---
@@ -177,6 +181,8 @@ ApiServer 统一 catch，回传 `{"ok":false,"error":"InsufficientCoinsException
 - 程序启动时 `Main` 按这个顺序读取：`FileManager.ensureDataFiles()` → `userManager.loadAll()` → `shopManager.loadAll(userManager)` → `gameEngine.loadLogs()` → `storyManager.loadAll()`
 
 ### 6.2 签名
+
+> **全部加 `public`**：下面为了简洁没写 `public`，但 class 分在不同 package（model / service / ai / exception / web），所以每个 class、constructor、method 都要写成 `public`，不然别的 package 用不到，编译会失败。（private 的 field 和只在 class 内部用的 helper method 除外。）
 
 ```java
 // ===== Yunxian =====
@@ -261,7 +267,8 @@ public static final int CAPACITY = 5           // ApiServer 的 /api/inventory �
 Inventory()                                    // 容量 CAPACITY
 void       add(ShopItem item) throws InventoryFullException
 ShopItem   remove(int slot)   throws InvalidInputException   // slot 从 0 开始（0–4），超出范围或空格子 → InvalidInputException
-ShopItem[] getItems()                          // 回传刚好长度的新 array
+                                               // 删除后把后面的道具往前移，保持连续、没有空洞
+ShopItem[] getItems()                          // 回传刚好长度的新 array；getItems()[i] 就是 slot i
 int        getCount()
 boolean    isFull()
 
@@ -284,9 +291,14 @@ StoryChapter(String username, int chapterNo, int level, String text, boolean fro
 // 每个字段都有 getter；fromAI = false 代表是 fallback 预设章节
 
 // StudyResult（logStudy / useItem 的回传结果）
-String  getMessage()          // 给用户看的总结，例如 "+19 XP, +6 coins"
+StudyResult()                 // 空的 constructor：数字 0、boolean false、String ""、newChapters 是长度 0 的 array
+                              // logStudy / useItem 算到哪里就用 setter 填到哪里
+// 每个 getter 都有对应的 setter：setMessage(String)、setXpEarned(int)、setCoinsEarned(int)、setLeveledUp(boolean)、
+// setNewLevel(int)、setEvolved(boolean)、setNewStageName(String)、setReaction(String)、setAiAvailable(boolean)、
+// setNewChapters(StoryChapter[])
+String  getMessage()          // 给用户看的总结，例如 "+19 XP, +32 coins"
 int     getXpEarned()
-int     getCoinsEarned()
+int     getCoinsEarned()      // 学习金币 + 升级奖励的总数（见第 3 节）
 boolean isLeveledUp()
 int     getNewLevel()
 boolean isEvolved()
@@ -305,6 +317,7 @@ StudyResult logStudy(Student s, String subject, int minutes, String mood)
 String      nextDay(Student s)                    // 回传给用户看的讯息
 StudyResult useItem(Student s, int slot) throws InvalidInputException   // slot 从 0 开始；Food 可能导致升级 → 也要生成故事
                     // 开头先检查：s.getCompanion() == null → InvalidInputException（不然 Food 加 XP 会 NullPointerException）
+                    // 先 item.use(s) 再 inventory.remove(slot)：use 失败（buff 已经生效）时道具不会被用掉
 StudyLog[]  getAllLogs()                          // 回传刚好长度的新 array
 void        loadLogs()
 void        saveLogs()

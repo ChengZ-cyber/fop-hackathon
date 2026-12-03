@@ -36,7 +36,7 @@
 5. 尽量只用课程教过的 Java（变量、if/switch、loop、array、method、file I/O、class）。必须用到课外的东西（`HttpServer`、lambda、`URLDecoder`）时，在 comment 里用简单的英文解释它在做什么，因为 Cheng 要在 video 里讲解
 
 ### 前端
-1. **只用纯 HTML / CSS / JavaScript**：不能用 React、Vue、Tailwind、npm、任何 build 工具。Evaluator 只会运行 `java Main` 然后打开浏览器
+1. **只用纯 HTML / CSS / JavaScript**：不能用 React、Vue、Tailwind、npm、任何 build 工具。Evaluator 只会照 README 在 repo 根目录编译（`javac ...`）、运行 `java -cp out Main`，然后打开浏览器（一定要在根目录运行，不然找不到 `web/`、`data/`、`config.txt`）
 2. **不能用外部 CDN、Google Fonts 或任何网络资源**（现场评审可能没网）。字体用系统字体，或者把字体文件放进 `web/`
 3. **JS 不能有游戏逻辑**：XP、金币、等级、规则检查全部来自 API 的回传，JS 只负责显示
 4. 界面一律用**英文**
@@ -61,10 +61,12 @@ seed/  reports/  docs/
 ```
 
 ### 2.2 所有 class 的 stub
-- 照 `FRAMEWORK.md` 第 5.2、5.3、6.2 节，建出**全部** class 和 exception，method 签名要**一字不差**
+- 照 `FRAMEWORK.md` 第 5.2、5.3、6.2 节，建出**全部** class 和 exception，method 签名要**一字不差**，并且全部加 `public`（见 `FRAMEWORK.md` 第 6.2 节开头）
+- **不要覆盖组员已经写好的 code**：建之前先 `git fetch` 看组员的 branch。stub 只放假数据，**不要把组员 branch 上的 code 复制过来替他们搬**
+  - 例：Yunxian 的 `FileManager` 已经写好，但在旧路径 `src/backend/service/`（`origin/b-file-ai`）。`src/service/FileManager.java` 的 stub 照样要建（`Main` 要调用 `ensureDataFiles()`，不然编译不过），TODO 写明"Yunxian 会把 b-file-ai 的 code 搬进来"。搬的方法写在 `docs/scope-yunxian.md` 第 2.2 节
 - 每个 stub method 回传**假数据**（`GameEngine.DAILY_LIMIT`、`Inventory.CAPACITY` 两个常量也要在 stub 里建好；`StoryManager` 读写 stories.txt 要包括 fromAI 字段），让 `ApiServer` 和网页在组员完成之前就能跑。例如：
   - `UserManager.login()`：任何账号都回传一个假的 `Student`（username = 输入的名字、有一只 Lv3 的猫）；username 是 `admin` 时回传 `Admin`
-  - `GameEngine.logStudy()`：回传固定的 `StudyResult`（+12 XP、+6 coins、伙伴说一句假台词）
+  - `GameEngine.logStudy()`：用 `new StudyResult()` + setter 回传固定的结果（+12 XP、+6 coins、伙伴说一句假台词）
 - 每个 stub 里写 `// TODO(<组员名字>): ...`，说明要实现什么，名字照 `FRAMEWORK.md` 第 5.2 节的负责人
 - Exception：6 个都要真正写好（很短），全部 `extends Exception`，有一个收 `String message` 的 constructor
 - 用 `javac -encoding UTF-8 -d out src/Main.java src/*/*.java` 确认**能编译**
@@ -91,15 +93,16 @@ seed/  reports/  docs/
 ## 3. Phase 1 — `JsonUtil`、`ApiServer`、`Main`
 
 ### 3.1 `JsonUtil`（`src/web/JsonUtil.java`）
-- `static String escape(String s)`：处理 `\`、`"`、换行、tab、`\r`
+- 全部写成 `public static`（`AIHelper` 在 `ai` package，也可能会用到）
+- `public static String escape(String s)`：处理 `\`、`"`、换行、tab、`\r`
 - 用 method overloading 组装字段（正好用到 Ch6 的 overloading）：
   ```java
-  static String field(String name, String value)
-  static String field(String name, int value)
-  static String field(String name, boolean value)
-  static String field(String name, double value)
+  public static String field(String name, String value)
+  public static String field(String name, int value)
+  public static String field(String name, boolean value)
+  public static String field(String name, double value)
   ```
-- `static String error(Exception e)`：回传 `{"ok":false,"error":"<e.getClass().getSimpleName()>","message":"<e.getMessage()>"}`
+- `public static String error(Exception e)`：回传 `{"ok":false,"error":"<e.getClass().getSimpleName()>","message":"<e.getMessage()>"}`
 
 ### 3.2 `ApiServer`（`src/web/ApiServer.java`）
 - Constructor 收所有 manager：`ApiServer(UserManager um, ShopManager sm, GameEngine ge, StoryManager st, ReportGenerator rg)`
@@ -165,11 +168,13 @@ seed/  reports/  docs/
 
 **StudyResult（`/api/study/log`、`/api/inventory/use`）**
 ```json
-{"ok":true,"message":"+19 XP, +6 coins","xpEarned":19,"coinsEarned":6,
+{"ok":true,"message":"+19 XP, +32 coins","xpEarned":19,"coinsEarned":32,
  "leveledUp":true,"newLevel":5,"evolved":true,"newStageName":"Cat",
  "reaction":"Hmph, not bad... for a human.","aiAvailable":true,
  "newChapters":[{"chapterNo":4,"level":5,"text":"...","fromAI":true}]}
 ```
+
+（接着上面 `/api/status` 的 demo：猫 60 分钟 HAPPY，streak 6，有 COIN_BOOST → 学习金币 6 × 2 = 12，升到 Lv5 +20 → `coinsEarned` 32。`coinsEarned` 是总数，算法见 `FRAMEWORK.md` 第 3 节。）
 
 **`/api/study/parse` 失败时**：`AIServiceException`（AI 挂了）或 `InvalidInputException`（AI 回答格式不对）都多回传 `"fallback":true`，例如
 `{"ok":false,"error":"AIServiceException","message":"...","fallback":true}`。前端看到 `fallback:true` 就显示手动表单（subject、minutes、mood 下拉选单）和 fallback 提示。

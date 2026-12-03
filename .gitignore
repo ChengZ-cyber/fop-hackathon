@@ -13,4 +13,4 @@ out/
 
 # Local IDE / tool settings
 .vscode/
-.claude/
+.claude/settings.local.json
