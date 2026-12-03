@@ -2,6 +2,8 @@
 config.txt
 
 # 每个人本地运行会改变的文件，上传了会一直冲突
+data/
+reports/
 ai_log.txt
 report_*.txt
 
