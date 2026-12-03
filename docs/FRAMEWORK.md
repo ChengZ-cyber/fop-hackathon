@@ -470,7 +470,8 @@ fop-hackathon/
 ├── reports/
 ├── config.example.txt
 ├── CLAUDE.md
-├── docs/            FRAMEWORK.md（这份文件）+ 每个人的 scope 文件（例如 scope-cheng.md）
+├── docs/            FRAMEWORK.md（这份文件）+ 每个人的 scope 文件：scope-cheng.md、scope-yunxian.md、scope-jianbao.md、scope-jiahao.md
+│                    先读这份 FRAMEWORK，再读自己的 scope；两者不一致时以 FRAMEWORK 为准
 │                    ⚠️ 这份文件不要改名成 DESIGN.md：前端用的 Impeccable skill 会把任何地方的 DESIGN.md 当成它自己的视觉设计文件，可能会覆盖
 ├── DESIGN.md        视觉设计规范（颜色、字体、组件），由 Impeccable 在做完第一批页面后生成
 └── README.md        运行说明
@@ -492,6 +493,15 @@ java -cp out Main
 | **Yunxian** | User、Student、Admin、UserManager、FileManager、AIHelper、AIServiceException、AuthException、InvalidInputException | Login、Admin |
 | **Jianbao** | Companion、Cat、Dragon、ShopItem、Food、Toy、Inventory、ShopManager、InsufficientCoinsException、InventoryFullException；Report 的 7 Conclusion + 封面 + 汇整排版 | Create Companion、Shop |
 | **Jiahao** | StudyLog、StudyResult、GameEngine、StoryChapter、StoryManager、ReportGenerator、DailyLimitExceededException | Home、Story、Report |
+
+> Exception 那一栏 = 负责 throw 和讲解的人；6 个 class 文件已经由 Cheng 建好（见第 5.3 节）。
+
+### 开工流程（避免互相覆盖）
+1. Cheng 先建好所有 class 的空壳（stub）：签名照第 6.2 节、回传假数据、写 `// TODO(名字)`，合并进 `main` 后**在群里通知**
+2. **收到通知之前不要自己建 class 文件**，不然会和 stub 冲突
+3. 收到通知后 `git pull origin main`，从 `main` 开自己的 branch，**直接在 stub 文件里**把假数据换成真正的 code
+4. 已经合并进 `main` 的正式 code（例如 Yunxian 的 `FileManager`）不会再建 stub，负责人直接在上面改
+5. 只改自己负责的文件；需要改别人的 class 或这份 FRAMEWORK → 先在群里说
 
 | 日期 | 目标 |
 |---|---|
