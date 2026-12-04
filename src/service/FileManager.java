@@ -8,8 +8,6 @@ import java.io.PrintWriter;
 import java.io.FileWriter;
 import java.io.FileOutputStream;
 
-import exception.InvalidInputException;
-
 public class FileManager {
 
     /**
@@ -45,7 +43,7 @@ public class FileManager {
      * Reads a text file into a String[] (one entry per non-empty line).
      * Uses BufferedReader.readLine() in a while loop (no Collections allowed).
      */
-    public static String[] readLines(String path) throws InvalidInputException {
+    public static String[] readLines(String path){
         String[] lines = new String[2000];   // max capacity; count tracks real entries
         int count = 0;
         try{
@@ -65,8 +63,9 @@ public class FileManager {
                 reader.close();               // finally guarantees close even on error
             }
         }catch (IOException e) {
-            // file missing or unreadable -> our own exception type
-            throw new InvalidInputException("Cannot read " + path + ": " + e.getMessage());
+            // file missing or unreadable: return empty array.
+            System.out.println("FileManager: cannot read " + path + " (" + e.getMessage() + ")");
+            return new String[0];
         }
         // Copy into exact-size array (new String[count] + for loop) and return it
         String[] exactLines = new String[count];
@@ -81,7 +80,7 @@ public class FileManager {
      * Writes the first [count] lines of the array to the file (replaces the whole file).
      * writeLines("data/users.txt", lines, count)
      */
-    public static void writeLines(String path, String[] lines, int count) throws InvalidInputException {
+    public static void writeLines(String path, String[] lines, int count){
         try {                                        // Risky zone (disk full? bad path?)
             PrintWriter writer = new PrintWriter(new FileWriter(path));      // Hire the mover + foreman, hook up the conveyor belt to the file
             try {                                   // Inner try: pairs with finally to safely shut the gate
@@ -93,7 +92,8 @@ public class FileManager {
                 writer.close();         // No matter what: flush the rest + release the channel (most critical line!)
             }
         }catch (IOException e) {        // Something broke: translate into our own exception and throw it up
-            throw new InvalidInputException("Cannot write " + path + ": " + e.getMessage());
+            // write failed: report and give up quietly (do not crash the caller)
+            System.out.println("FileManager: cannot write " + path + " (" + e.getMessage() + ")");
         }
     }
 
@@ -101,7 +101,7 @@ public class FileManager {
      * Appends one line to the end of the file (keeps existing content).
      * Used for ai_log.txt.
      */
-    public static void appendLine(String path, String line) throws InvalidInputException {
+    public static void appendLine(String path, String line){
         try{
             PrintWriter writer = new PrintWriter(new FileOutputStream(path, true));     //true make it to append mode
             try{
@@ -110,7 +110,7 @@ public class FileManager {
                 writer.close();
             }
         }catch (IOException e) {
-            throw new InvalidInputException("Cannot append to " + path + ": " + e.getMessage());
+            System.out.println("FileManager: cannot append to " + path + " (" + e.getMessage() + ")");
         }
     }
 
@@ -155,46 +155,6 @@ public class FileManager {
             }
         }
         return result;
-    }
-
-    public static void main(String[] args) throws Exception {
-        String[] lines = readLines("data/users.txt");
-        System.out.println("read " + lines.length + " lines");
-        for (int i = 0; i < lines.length; i++) {
-            System.out.println(lines[i]);
-        }
-        // 顺手还能测 splitByPipe 组合技：
-        String[] parts = splitByPipe(lines[0]);
-        System.out.println("first line has " + parts.length + " fields");
-        // 追加到 main 里：
-        String[] test = {"HELLO|WORLD", "SECOND|LINE"};
-        writeLines("data/test.txt", test, 2);        // overwriting 2 row
-        appendLine("data/test.txt", "THIRD|APPENDED");  // append extra 1 row
-
-        String[] back = readLines("data/test.txt");  // read back to checking
-        System.out.println("round trip: " + back.length + " lines");   // should be 3
-        for (int i = 0; i < back.length; i++) {
-            System.out.println(back[i]);
-        }
-        // 再跑一次 writeLines("data/test.txt", test, 2) 然后读——验证"覆盖"语义，应该只剩 2 行
-        writeLines("data/test.txt", test, 2);
-        String[] check = readLines("data/test.txt");  // read back to checking
-        System.out.println("round trip: " + check.length + " lines");   //  should be 2 now (overwrite test)
-        for (int i = 0; i < check.length; i++) {
-            System.out.println(check[i]); 
-        }
-        // 1. 基本往返
-        String original = "Mochi\nfound | fish";
-        String stored = escape(original);   // 存档形态
-        System.out.println(stored.replace("\n", "[NEWLINE]"));  // 看清它确实变一行了
-        String restored = unescape(stored);
-        System.out.println(restored.equals(original));          // 必须是 true！
-
-        // 2. 顺序坑验证（这个就是 framework 警告的场景）
-        String tricky = "back\\slash and \n newline";   // 原文自带 \n 两个字符 + 真换行
-        System.out.println(unescape(escape(tricky)).equals(tricky));   // 也必须是 true
-        System.out.println(escape("a\\b"));        // 输入：a \ b（一个反斜杠）
-        System.out.println(unescape(escape("a\\b")));   // 应该还原成 a \ b
     }
     
 }
