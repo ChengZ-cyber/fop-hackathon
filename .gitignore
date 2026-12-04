@@ -22,3 +22,6 @@ out/
 .claude/
 
 TestFileManager.java
+# Impeccable design files (Cheng only)
+.impeccable/
+PRODUCT.md
