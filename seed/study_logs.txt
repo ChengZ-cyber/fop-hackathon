@@ -1,0 +1,13 @@
+demo|2|Java|60|NORMAL|12|6
+demo|2|Math|90|HAPPY|26|9
+demo|3|Java|120|HAPPY|35|12
+demo|3|English|90|NORMAL|18|9
+demo|4|Physics|90|TIRED|14|9
+demo|4|Java|120|NORMAL|24|12
+demo|5|Math|150|HAPPY|48|15
+demo|5|English|60|NORMAL|13|6
+demo|6|Java|180|NORMAL|40|18
+demo|6|English|60|HAPPY|19|6
+demo|7|Java|150|HAPPY|48|15
+demo|7|Physics|90|TIRED|16|9
+demo|8|Math|30|NORMAL|7|3

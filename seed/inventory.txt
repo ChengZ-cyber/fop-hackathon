@@ -1,0 +1,2 @@
+demo|FOOD|F001|Dried Fish|15|20
+demo|TOY|T001|Yarn Ball|30|XP_BOOST
