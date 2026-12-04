@@ -1,0 +1,3 @@
+demo|1|2|false|Mochi stretched across the open Java notes and refused to move. "Variables are just boxes," she yawned, "and I am the best box." Still, when her human finished the last exercise, she quietly purred and grew a little taller.
+demo|2|3|false|The math homework looked like a tangle of yarn. Mochi batted at each number until the equation unravelled.\nShe pretended she did it by accident. Her whiskers twitched with pride all the same.
+demo|3|4|false|Six days in a row. Mochi counted them on her paw, then counted again to be sure. "You are almost interesting," she told her human, curling up beside the glowing screen. Something warm stirred inside her, as if a bigger cat were waiting to wake up.

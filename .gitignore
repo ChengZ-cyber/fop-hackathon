@@ -1,10 +1,6 @@
 # Real API key - NEVER commit (copy config.example.txt to config.txt instead)
 config.txt
 
-# 每个人本地运行会改变的文件，上传了会一直冲突
-reports/
-ai_log.txt
-report_*.txt
 # Runtime data: created from seed/ on first run, different on every machine
 # (ai_log.txt and all other runtime files live inside data/) 
 data/
@@ -21,4 +17,10 @@ out/
 # Claude Code tools (Impeccable for the GUI) - only Cheng uses them 
 .claude/
 
+# Yunxian's local test file (not committed)
 TestFileManager.java
+
+# Impeccable design files (Cheng only)
+.impeccable/
+PRODUCT.md
+demo/
