@@ -1,12 +1,12 @@
 package service;
 
 import java.io.BufferedReader;
+import java.io.File;
 import java.io.FileReader;
-import java.io.IOException;
-
-import java.io.PrintWriter;
 import java.io.FileWriter;
 import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.PrintWriter;
 
 public class FileManager {
 
@@ -37,6 +37,48 @@ public class FileManager {
         parts[j] = line.substring(start);           // last segment: from start to end of line
 
         return parts;
+    }
+
+    /**
+     * Makes sure data/ exists and all 7 data files are present.
+     * For each missing file, copies it from seed/ (never overwrites
+     * an existing file - that would destroy the player's save data).
+     * Called once at program start, before any loadAll().
+     */
+    public static void ensureDataFiles() {
+        // 1. create the data/ folder if it does not exist yet
+        File dataDir = new File("data");
+        if (!dataDir.exists()) {
+            dataDir.mkdirs();      // creates the folder (and any missing parent folders)
+        }
+
+        // 2. the 7 files every run needs (same names as in seed/)
+        String[] names = {"users.txt", "companions.txt", "shop.txt",
+                          "inventory.txt", "study_logs.txt", "stories.txt", "ai_log.txt"};
+
+        for (int i = 0; i < names.length; i++) {
+            File dataFile = new File("data" + File.separator + names[i]);
+            if (dataFile.exists()) {
+                continue;    // player's save: never overwrite
+            }
+
+            // copy = read from seed + write to data
+            String seedPath = "seed" + File.separator + names[i];
+            String dataPath = "data" + File.separator + names[i];
+
+            // readLines returns an exact-size array (empty array if seed file is missing)
+            String[] lines = readLines(seedPath);
+
+            // guard: seed file itself missing -> warn and skip this one
+            File seedFile = new File(seedPath);
+            if (!seedFile.exists()) {
+                System.out.println("Warning: seed file missing: " + seedPath);
+                continue;
+            }
+
+            // write the seed content to data/ (lines.length = exact line count)
+            writeLines(dataPath, lines, lines.length);
+        }
     }
 
     /**
