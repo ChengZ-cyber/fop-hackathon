@@ -215,3 +215,76 @@ public class ShopManager {
         FileManager.writeLines(INVENTORY_FILE, invLines, total);
     }
 }
+
+// ---------------- private helpers ----------------
+
+    /** Linear search for an item by ID; returns null if not found. */
+    private ShopItem findItem(String itemId) {
+        for (int i = 0; i < itemCount; i++) {
+            if (items[i].getId().equals(itemId)) {
+                return items[i];
+            }
+        }
+        return null;
+    }
+
+    /** True only for the three allowed toy effects. */
+    private boolean isValidEffect(String effect) {
+        return effect.equals("XP_BOOST") || effect.equals("COIN_BOOST")
+                || effect.equals("STREAK_SHIELD");
+    }
+
+    /** Builds an ID: ('F', 1) -> "F001", ('T', 12) -> "T012" (number padded to 3 digits). */
+    private String makeId(char prefix, int number) {
+        String digits = "" + number;
+        while (digits.length() < 3) {
+            digits = "0" + digits;
+        }
+        return prefix + digits;
+    }
+
+    /** Builds a Food/Toy from "FOOD|F001|Dried Fish|15|20". Returns null if the line is bad. */
+    private ShopItem parseItem(String line) {
+        String[] p = FileManager.splitByPipe(line);
+        if (p.length != 5) {
+            return null;
+        }
+        try {
+            int price = Integer.parseInt(p[3].trim());
+            if (p[1].equals("") || p[2].equals("") || price <= 0) {
+                return null;
+            }
+            if (p[0].equals("FOOD")) {
+                int xp = Integer.parseInt(p[4].trim());
+                if (xp <= 0) {
+                    return null;
+                }
+                return new Food(p[1], p[2], price, xp);
+            }
+            if (p[0].equals("TOY") && isValidEffect(p[4].trim())) {
+                return new Toy(p[1], p[2], price, p[4].trim());
+            }
+        } catch (NumberFormatException e) {
+            // a non-number price or XP means a damaged line: skip it
+            return null;
+        }
+        return null;
+    }
+
+    /** After loading an ID like F007, make sure the next new Food ID is F008 or higher. */
+    private void updateNextNumbers(String id) {
+        if (id.length() < 2) {
+            return;
+        }
+        try {
+            int number = Integer.parseInt(id.substring(1));
+            if (id.charAt(0) == 'F' && number >= nextFoodNumber) {
+                nextFoodNumber = number + 1;
+            } else if (id.charAt(0) == 'T' && number >= nextToyNumber) {
+                nextToyNumber = number + 1;
+            }
+        } catch (NumberFormatException e) {
+            // ID not in F001 / T001 style: ignore
+        }
+    }
+}
