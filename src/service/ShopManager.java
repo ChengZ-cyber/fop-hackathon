@@ -9,45 +9,209 @@ import model.Student;
 import model.Toy;
 
 /**
- * STUB - the shop: buy items, admin add/remove, load/save shop.txt + inventory.txt.
- * Owner: Jianbao
+ * The shop: buy items, admin add/remove, load/save shop.txt + inventory.txt.
+ * Items are kept in a plain array + counter 
  */
 public class ShopManager {
 
-    // TODO(Jianbao): ShopItem[] items + int count (see FRAMEWORK.md section 12 for the capacity)
+    private static final int MAX_ITEMS = 50;
+    private static final String SHOP_FILE = "data" + java.io.File.separator + "shop.txt";
+    private static final String INVENTORY_FILE = "data" + java.io.File.separator + "inventory.txt";
 
+    private ShopItem[] items;
+    private int itemCount;
+
+    // Next number for auto IDs (F001, F002... / T001, T002...). loadAll moves them
+    // past the highest existing ID so a restart never creates a duplicate ID.
+    private int nextFoodNumber;
+    private int nextToyNumber;
+    
     public ShopManager() {
-        // TODO(Jianbao)
+        items = new ShopItem[MAX_ITEMS];
+        itemCount = 0;
+        nextFoodNumber = 1;
+        nextToyNumber = 1;
     }
 
     public ShopItem[] getItems() {
-        // TODO(Jianbao): return the real shop items
-        return new ShopItem[] {
-            new Food("F001", "Dried Fish", 15, 20),
-            new Toy("T001", "Yarn Ball", 30, "XP_BOOST")
-        };
+        ShopItem[] result = new ShopItem[itemCount];
+        for (int i = 0; i < itemCount; i++) {
+            result[i] = items[i];
+        }
+        return result;
     }
-
+    /**
+     * Buys an item. ALL checks come first; coins are only taken when every
+     * check has passed, so a failed purchase never costs the student anything.
+     */
     public String buy(Student s, String itemId)
             throws InsufficientCoinsException, InventoryFullException, InvalidInputException {
-        // TODO(Jianbao): find item, check coins and inventory, spend coins, add to inventory
-        return "(stub) Bought " + itemId;
+        // Check 1: the item must exist
+        ShopItem item = findItem(itemId);
+        if (item == null) {
+            throw new InvalidInputException("Item not found.");
+        }
+        // Check 2: the student must have enough coins
+        if (s.getCoins() < item.getPrice()) {
+            int missing = item.getPrice() - s.getCoins();
+            throw new InsufficientCoinsException("You need " + missing + " more coins.");
+        }
+        // Check 3: the bag must have a free slot
+        if (s.getInventory().isFull()) {
+            throw new InventoryFullException("Your bag is full ("
+                    + s.getInventory().getCount() + "/" + Inventory.CAPACITY + ").");
+        }
+        // every check passed -> now change data
+        s.spendCoins(item.getPrice());
+        s.getInventory().add(item);
+        return "You bought " + item.getName() + "!";
     }
-
+    /** Admin: add a new FOOD or TOY. Any bad input -> InvalidInputException. */
     public void addItem(String type, String name, int price, String valueOrEffect) throws InvalidInputException {
-        // TODO(Jianbao): validate, auto ID (F001, T001...), add to items
-    }
+        if (type == null || (!type.equals("FOOD") && !type.equals("TOY"))) {
+            throw new InvalidInputException("Type must be FOOD or TOY.");
+        }
+        if (name == null || name.trim().equals("")) {
+            throw new InvalidInputException("Name cannot be empty.");
+        }
+        name = name.trim();
+        // '|' separates the fields in shop.txt, and a line break would split one item
+        // into two lines, so neither is allowed in a name.
+        if (name.indexOf('|') != -1 || name.indexOf('\n') != -1 || name.indexOf('\r') != -1) {
+            throw new InvalidInputException("Name cannot contain '|' or line breaks.");
+        }
+        if (price <= 0) {
+            throw new InvalidInputException("Price must be greater than 0.");
+        }
+        if (valueOrEffect == null) {
+            throw new InvalidInputException("Value or effect is required.");
+        }
+        valueOrEffect = valueOrEffect.trim();
+        if (itemCount >= MAX_ITEMS) {
+            throw new InvalidInputException("The shop is full (" + MAX_ITEMS + " items).");
+        }
 
+        ShopItem newItem;
+        if (type.equals("FOOD")) {
+            int xp;
+            // parseInt throws NumberFormatException for text like "abc";
+            // we catch it and report a clear InvalidInputException instead.
+            try {
+                xp = Integer.parseInt(valueOrEffect);
+            } catch (NumberFormatException e) {
+                throw new InvalidInputException("XP value must be a number.");
+            }
+            if (xp <= 0) {
+                throw new InvalidInputException("XP value must be greater than 0.");
+            }
+            newItem = new Food(makeId('F', nextFoodNumber), name, price, xp);
+            nextFoodNumber++;
+        } else {
+            if (!isValidEffect(valueOrEffect)) {
+                throw new InvalidInputException("Effect must be XP_BOOST, COIN_BOOST or STREAK_SHIELD.");
+            }
+            newItem = new Toy(makeId('T', nextToyNumber), name, price, valueOrEffect);
+            nextToyNumber++;
+        }
+        items[itemCount] = newItem;
+        itemCount++;
+    }
+    /**
+     * Admin: remove an item from the shop and shift later items left.
+     * Copies already in students' bags are not affected (a bag stores the whole item).
+     */
     public void removeItem(String itemId) throws InvalidInputException {
-        // TODO(Jianbao): ID not found -> InvalidInputException; shift later items left
+        int index = -1;
+        for (int i = 0; i < itemCount; i++) {
+            if (items[i].getId().equals(itemId)) {
+                index = i;
+                break;
+            }
+        }
+        if (index == -1) {
+            throw new InvalidInputException("Item not found.");
+        }
+        // shift every later item one step left so there is no gap
+        for (int i = index; i < itemCount - 1; i++) {
+            items[i] = items[i + 1];
+        }
+        items[itemCount - 1] = null;
+        itemCount--;
     }
 
     /** shop.txt + inventory.txt (puts items into each student's Inventory) */
     public void loadAll(UserManager um) {
-        // TODO(Jianbao)
+        items = new ShopItem[MAX_ITEMS];
+        itemCount = 0;
+        nextFoodNumber = 1;
+        nextToyNumber = 1;
+
+        // 1) shop.txt: TYPE|id|name|price|valueOrEffect
+        String[] shopLines = FileManager.readLines(SHOP_FILE);
+        for (int i = 0; i < shopLines.length; i++) {
+            ShopItem item = parseItem(shopLines[i]);
+            if (item == null) {
+                System.out.println("Warning: bad line in shop.txt skipped: " + shopLines[i]);
+                continue;
+            }
+            if (itemCount >= MAX_ITEMS) {
+                System.out.println("Warning: shop is full, skipped: " + shopLines[i]);
+                continue;
+            }
+            items[itemCount] = item;
+            itemCount++;
+            updateNextNumbers(item.getId());
+        }
+
+        // 2) inventory.txt: username|TYPE|id|name|price|valueOrEffect
+        String[] invLines = FileManager.readLines(INVENTORY_FILE);
+        for (int i = 0; i < invLines.length; i++) {
+            int bar = invLines[i].indexOf('|');
+            if (bar <= 0) {
+                System.out.println("Warning: bad line in inventory.txt skipped: " + invLines[i]);
+                continue;
+            }
+            String username = invLines[i].substring(0, bar);
+            ShopItem item = parseItem(invLines[i].substring(bar + 1));
+            if (item == null) {
+                System.out.println("Warning: bad item in inventory.txt skipped: " + invLines[i]);
+                continue;
+            }
+            Student s = um.findStudent(username);
+            if (s == null) {
+                System.out.println("Warning: unknown student '" + username + "' in inventory.txt, skipped.");
+                continue;
+            }
+            try {
+                s.getInventory().add(item);
+            } catch (InventoryFullException e) {
+                System.out.println("Warning: bag of '" + username + "' is full, item skipped.");
+            }
+        }
     }
 
     public void saveAll(UserManager um) {
-        // TODO(Jianbao)
+        String[] shopLines = new String[itemCount];
+        for (int i = 0; i < itemCount; i++) {
+            shopLines[i] = items[i].toFileLine();
+        }
+        FileManager.writeLines(SHOP_FILE, shopLines, itemCount);
+
+        // count the lines first, then fill an array of exactly that size
+        Student[] students = um.getAllStudents();
+        int total = 0;
+        for (int i = 0; i < students.length; i++) {
+            total += students[i].getInventory().getCount();
+        }
+        String[] invLines = new String[total];
+        int n = 0;
+        for (int i = 0; i < students.length; i++) {
+            ShopItem[] bag = students[i].getInventory().getItems();
+            for (int j = 0; j < bag.length; j++) {
+                invLines[n] = students[i].getUsername() + "|" + bag[j].toFileLine();
+                n++;
+            }
+        }
+        FileManager.writeLines(INVENTORY_FILE, invLines, total);
     }
 }
