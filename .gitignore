@@ -19,8 +19,10 @@ out/
 
 # Yunxian's local test file (not committed)
 TestFileManager.java
+TestStudent.java
 
 # Impeccable design files (Cheng only)
 .impeccable/
 PRODUCT.md
 demo/
+TestStudent.java
