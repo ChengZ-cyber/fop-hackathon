@@ -1,11 +1,11 @@
 package model;
 
-/**
- * STUB - a dragon companion (loves challenges; gets a bonus for long study sessions).
- * Owner: Jianbao
- */
+import java.util.Random;
+
+/** A hot-blooded dragon that loves challenges. Gets an XP bonus for long study sessions. */
 public class Dragon extends Companion {
-    
+    // Random is a Java class that produces random numbers.
+    // We use it to pick a random fallback line.
     private static final Random RANDOM = new Random();
 
     private static final String[] LINES = {
@@ -19,7 +19,7 @@ public class Dragon extends Companion {
     public Dragon(String name, int totalXp) {
         super(name, totalXp);
     }
-
+    /** Always "DRAGON". */
     public String getSpecies() {
         return "DRAGON";
     }
@@ -30,7 +30,7 @@ public class Dragon extends Companion {
         }
         return 1.0;
     }
-    
+    /** Dragon Egg (stage 0), Baby Dragon (stage 1), Great Dragon (stage 2). */
     public String getStageName() {
         int stage = getStage();
         if (stage == 0) {
@@ -40,11 +40,11 @@ public class Dragon extends Companion {
         }
         return "Great Dragon";
     }
-
+    /** Personality sent to the AI so the dragon sounds bold and energetic. */
     public String getPersonality() {
         return "hot-blooded, energetic and loves challenges; speaks boldly with lots of excitement";
     }
-
+    /** Picks one line at random. nextInt(n) gives a number from 0 to n-1. */
     public String getFallbackLine() {
         return LINES[RANDOM.nextInt(LINES.length)];
     }
