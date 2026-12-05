@@ -4,6 +4,7 @@ import exception.InsufficientCoinsException;
 import exception.InvalidInputException;
 import exception.InventoryFullException;
 import model.Food;
+import model.Inventory;
 import model.ShopItem;
 import model.Student;
 import model.Toy;
@@ -221,7 +222,7 @@ public class ShopManager {
     private ShopItem findItem(String itemId) {
         for (int i = 0; i < itemCount; i++) {
             if (items[i].getId().equals(itemId)) {
-                return items[i];
+                return items[i]; 
             }
         }
         return null;
