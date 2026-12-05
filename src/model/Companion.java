@@ -13,11 +13,11 @@ public abstract class Companion {
         this.name = name;
         this.totalXp = totalXp;
     }
-
+    /** The companion's name chosen by the student. */
     public String getName() {
         return name;
     }
-
+    /** All XP the companion has earned so far. */
     public int getTotalXp() {
         return totalXp;
     }
@@ -35,11 +35,11 @@ public abstract class Companion {
         }
         return 0;
     }
-
+    /** XP already collected inside the current level (0-99). */
     public int getXpIntoLevel() {
         return totalXp % 100;
     }
-
+    /** XP still needed to reach the next level. */
     public int getXpToNextLevel() {
         return 100 - totalXp % 100;
     }
@@ -50,9 +50,9 @@ public abstract class Companion {
 
     /** "CAT" or "DRAGON" */
     public abstract String getSpecies();
-
+    /** Species bonus used in the XP formula (Cat looks at mood, Dragon at minutes). */
     public abstract double getSpeciesMultiplier(int minutes, String mood);
-
+    /** Name of the current evolution stage, different for each species. */
     public abstract String getStageName();
 
     /** Personality description used in AI prompts */
