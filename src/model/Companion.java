@@ -1,8 +1,8 @@
 package model;
 
 /**
- * STUB - base class for a study companion (Cat or Dragon).
- * Owner: Jianbao
+ * Base class for a student's companion (Cat or Dragon).
+ * Level, stage and XP progress are all calculated from totalXp.
  */
 public abstract class Companion {
 
