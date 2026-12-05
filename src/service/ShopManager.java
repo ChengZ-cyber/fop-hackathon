@@ -4,6 +4,7 @@ import exception.InsufficientCoinsException;
 import exception.InvalidInputException;
 import exception.InventoryFullException;
 import model.Food;
+import model.Inventory;
 import model.ShopItem;
 import model.Student;
 import model.Toy;
@@ -214,7 +215,6 @@ public class ShopManager {
         }
         FileManager.writeLines(INVENTORY_FILE, invLines, total);
     }
-}
 
 // ---------------- private helpers ----------------
 
@@ -287,3 +287,4 @@ public class ShopManager {
             // ID not in F001 / T001 style: ignore
         }
     }
+}
