@@ -214,7 +214,6 @@ public class ShopManager {
         }
         FileManager.writeLines(INVENTORY_FILE, invLines, total);
     }
-}
 
 // ---------------- private helpers ----------------
 
@@ -287,3 +286,4 @@ public class ShopManager {
             // ID not in F001 / T001 style: ignore
         }
     }
+}
