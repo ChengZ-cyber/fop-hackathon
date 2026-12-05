@@ -5,6 +5,16 @@ package model;
  * Owner: Jianbao
  */
 public class Cat extends Companion {
+    private static final Random RANDOM = new Random();   // Random picks a fallback line
+    
+    private static final String[] LINES = {
+        "Hmph. You studied. I suppose that's... acceptable.",
+        "Don't think I was waiting for you. I just happened to be awake.",
+        "Good work. Now wake me when there's tuna.",
+        "Fine, I'm a little proud of you. Just a little.",
+        "Study again tomorrow. I'll supervise from this cushion.",
+        "Not bad, human. Even a cat king started as a kitten."
+    };
 
     public Cat(String name, int totalXp) {
         super(name, totalXp);
@@ -15,22 +25,27 @@ public class Cat extends Companion {
     }
 
     public double getSpeciesMultiplier(int minutes, String mood) {
-        // TODO(Jianbao): mood == HAPPY -> 1.2, otherwise 1.0
+        if (mood.equals("HAPPY")) {
+            return 1.2;
+        }
         return 1.0;
     }
 
     public String getStageName() {
-        // TODO(Jianbao): stage 0 Kitten / 1 Cat / 2 Cat King
-        return "Kitten";
+        int stage = getStage();
+        if (stage == 0) {
+            return "Kitten";
+        } else if (stage == 1) {
+            return "Cat";
+        }
+        return "Cat King";
     }
 
     public String getPersonality() {
-        // TODO(Jianbao): personality text for AI prompts
-        return "(stub) a lazy, proud cat";
+        return "lazy, proud, secretly caring; speaks with a cool, slightly teasing tone";
     }
 
     public String getFallbackLine() {
-        // TODO(Jianbao): preset lines (can pick one at random)
-        return "(stub) Meow. Not bad.";
+        return LINES[RANDOM.nextInt(LINES.length)];
     }
 }
