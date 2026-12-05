@@ -1,9 +1,6 @@
 package model;
-
-/**
- * STUB - a cat companion (lazy and proud; gets a bonus when the student is HAPPY).
- * Owner: Jianbao
- */
+import java.util.Random;
+/** A lazy, proud cat. Gets an XP bonus when the student is HAPPY. */
 public class Cat extends Companion {
     // Random is a Java class that produces random numbers.
     // We use it to pick a random fallback line.
