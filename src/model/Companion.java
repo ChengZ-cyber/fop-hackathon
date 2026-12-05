@@ -21,29 +21,31 @@ public abstract class Companion {
     public int getTotalXp() {
         return totalXp;
     }
-
+    /** Every 100 XP is one level; level starts at 1. */
     public int getLevel() {
-        // TODO(Jianbao): totalXp / 100 + 1
-        return 3;
+        return totalXp / 100 + 1; 
     }
-
+    /** Evolution stage: Lv1-4 -> 0, Lv5-9 -> 1, Lv10+ -> 2. */
     public int getStage() {
-        // TODO(Jianbao): Lv1-4 -> 0, Lv5-9 -> 1, Lv10+ -> 2
+        int level = getLevel();
+        if (level >= 10) {
+            return 2;
+        } else if (level >= 5) {
+            return 1;
+        }
         return 0;
     }
 
     public int getXpIntoLevel() {
-        // TODO(Jianbao): totalXp % 100
-        return 50;
+        return totalXp % 100;
     }
 
     public int getXpToNextLevel() {
-        // TODO(Jianbao): 100 - totalXp % 100
-        return 50;
+        return 100 - totalXp % 100;
     }
-
+    /** Only adds XP. GameEngine compares level/stage before and after to detect level-ups. */
     public void addXp(int amount) {
-        // TODO(Jianbao): add amount to totalXp
+        totalXp += amount;
     }
 
     /** "CAT" or "DRAGON" */
