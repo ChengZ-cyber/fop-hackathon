@@ -4,63 +4,243 @@ import exception.AuthException;
 import exception.InvalidInputException;
 import model.Admin;
 import model.Cat;
+import model.Dragon;
 import model.Student;
 import model.User;
 
 /**
- * STUB - all accounts: register, login, find, and load/save users.txt + companions.txt.
+ * All accounts: register, login, find, create companions,
+ * and load/save users.txt + companions.txt.
  * Owner: Yunxian
  */
 public class UserManager {
 
-    // TODO(Yunxian): User[] users + int userCount (see FRAMEWORK.md section 12 for the capacity)
+    private User[] users;      //capacity 100
+    private int userCount;
 
     public UserManager() {
-        // TODO(Yunxian)
+        this.users = new User[100]; 
+        this.userCount = 0;
+    }
+
+    /** Finds any user (Student OR Admin) by username. Returns null if not found. */
+    private User findUser(String username) {
+        for (int i = 0; i < userCount; i++) {
+            if (users[i].getUsername().equals(username)) {
+                return users[i];
+            }
+        }
+        return null;
     }
 
     public Student register(String username, String password) throws AuthException, InvalidInputException {
-        // TODO(Yunxian): username 3-15 letters/digits, not taken; password >= 4
-        return new Student(username, password);
+        // five gates: reject invalid input before creating the account
+        int usernameLen = username.length();
+        // gate 1: username length
+        if(usernameLen < 3 || usernameLen > 15){
+            throw new InvalidInputException("Username must be 3-15 characters.");
+        }
+
+        // gate 2: only letters and digits (checked char by char)
+        for(int i = 0; i < usernameLen; i++){
+            char c = username.charAt(i);
+            if(!Character.isLetterOrDigit(c)){
+                throw new InvalidInputException("Username can only contain letters and digits.");
+            }
+        }
+
+        // gate 3: password length
+        int passwordLen = password.length();
+        if (passwordLen < 4) {
+            throw new InvalidInputException("Password must be at least 4 characters.");
+        }
+
+        // gate 4: username taken (uses findUser: admins occupy names too)
+        if(findUser(username) != null){
+            throw new AuthException("This username already been taken.");
+        }
+
+        // gate 5: capacity
+        if (userCount >= users.length) {
+            throw new InvalidInputException("User storage is full.");
+        }
+
+        // all gates passed -> create and store
+        Student s = new Student(username, password);
+        users[userCount] = s;
+        userCount++;
+        return s;
     }
 
     public User login(String username, String password) throws AuthException {
-        // TODO(Yunxian): check username + password; wrong -> AuthException
-        // Fake: "admin" is an Admin, anyone else is a Student with a Lv3 cat
-        if (username.equals("admin")) {
-            return new Admin(username, password);
+        // same message for wrong username AND wrong password (prevents username enumeration)
+        for (int i = 0; i < userCount; i++) {
+            if (users[i].getUsername().equals(username)) {
+                if (users[i].getPassword().equals(password)) {
+                    return users[i];
+                }
+                // right person, wrong password
+                throw new AuthException("Wrong username or password.");
+            }
         }
-        Student fake = new Student(username, password);
-        fake.setCompanion(new Cat("Mochi", 250));
-        return fake;
+        // nobody in the whole array matched
+        throw new AuthException("Wrong username or password.");
     }
 
     /** Returns null if not found */
     public Student findStudent(String username) {
-        // TODO(Yunxian): linear search in users
-        return null;
+        // linear search; Admins are skipped (they are not Students)
+        for(int i = 0; i < userCount; i++){
+            if(users[i] instanceof Student && users[i].getUsername().equals(username)){
+                return (Student) users[i];     // verified by instanceof, safe to cast
+            }
+        }
+        return null;     // not found (or it was an Admin)
     }
 
     /** New array with exactly the number of students */
     public Student[] getAllStudents() {
-        // TODO(Yunxian)
-        Student fake = new Student("demo", "demo123");
-        fake.setCompanion(new Cat("Mochi", 390));
-        return new Student[] { fake };
+        // two passes: count, then fill an exact-size array
+        int total = 0;
+        for (int i = 0; i < userCount; i++) {
+            if (users[i] instanceof Student) {    
+                total++;
+            }
+        }
+        Student[] result = new Student[total];
+        int studentIndex = 0;                            // studentIndex counts packed boxes, not scanned rooms
+        for (int i = 0; i < userCount; i++) {
+            if (users[i] instanceof Student) {
+                result[studentIndex] = (Student) users[i];
+                studentIndex++;
+            }
+        }
+        return result;
     }
 
     public void createCompanion(Student s, String species, String name) throws InvalidInputException {
-        // TODO(Yunxian): already has a companion -> InvalidInputException;
-        //                check species (CAT / DRAGON) and name (1-12 chars), then create Cat or Dragon
-        s.setCompanion(new Cat(name, 0));
+        // creates the student's one and only companion (S2: once per student)
+        // gate 1: already has one (S2: only once per student)
+        if(s.getCompanion() != null){
+            throw new InvalidInputException("Companion is already exist.");
+        }
+
+        // gate 2: species must be CAT or DRAGON
+        if(!species.equalsIgnoreCase("Cat") && !species.equalsIgnoreCase("Dragon")){
+            throw new InvalidInputException("Invalid species! Currently only allow Cat or Dragon.");
+        }
+
+        // gate 3: name 1-12 chars, no '|'
+        if (name.length() < 1 || name.length() > 12) {
+            throw new InvalidInputException("Pet name must be 1-12 characters.");
+        }
+        for(int i = 0; i < name.length(); i++){
+            char u = name.charAt(i);
+            if(u == '|'){
+                throw new InvalidInputException("Error symbol \"|\" in name pet.");
+            }
+        }
+
+        // all gates passed -> create the companion and attach it
+        if(species.equalsIgnoreCase("Cat")){
+            s.setCompanion(new Cat(name, 0));
+        }else{
+            s.setCompanion(new Dragon(name, 0));
+        }
+        
     }
 
-    /** users.txt + companions.txt */
+    /**
+     * Restores all users from data/users.txt, then attaches companions
+     * from data/companions.txt. Bad lines are warned and skipped, never crash.
+     */
     public void loadAll() {
-        // TODO(Yunxian)
+        // task A: rebuild the users array from users.txt
+        String[] lines = FileManager.readLines("data/users.txt");
+
+        for(String x : lines){
+            try{
+                String[] parts = FileManager.splitByPipe(x);
+
+                if(parts[0].equals("STUDENT")){
+                    // constructor makes a factory-new student; restore the saved values one by one
+                    Student s = new Student(parts[1], parts[2]);
+                    s.setCoins(Integer.parseInt(parts[3]));
+                    s.setDay(Integer.parseInt(parts[4]));
+                    s.setTodayMinutes(Integer.parseInt(parts[5]));
+                    s.setStreak(Integer.parseInt(parts[6]));
+                    s.setXpBoost(Boolean.parseBoolean(parts[7]));
+                    s.setCoinBoost(Boolean.parseBoolean(parts[8]));
+                    s.setStreakShield(Boolean.parseBoolean(parts[9]));
+
+                    users[userCount] = s;
+                    userCount++;
+                }else if(parts[0].equals("ADMIN")){
+                    // admin lines only store the credentials
+                    Admin a = new Admin(parts[1], parts[2]);
+                    users[userCount] = a;
+                    userCount++;
+                }else{
+                    // unknown line -> warn and skip, never crash
+                    System.out.println("Warning: unknown line in users.txt, skipped: " + x);
+                }
+            }catch(NumberFormatException e){
+                // bad number in this line -> warn and skip, never crash
+                System.out.println("Warning: bad number in users.txt, skipped: " + x);
+            }
+        }
+        // task B: attach each companion to its owner (companions.txt)
+        String[] companionLines = FileManager.readLines("data/companions.txt");
+        for(String x : companionLines){
+            try{
+                String[] parts = FileManager.splitByPipe(x);
+                // parts: [0]username [1]CAT/DRAGON [2]name [3]totalXp
+
+                Student owner = findStudent(parts[0]);
+                if(owner == null){
+                    System.out.println("Warning: companion has no owner, skipped: " + x);
+                    continue;
+                }
+
+                int xp = Integer.parseInt(parts[3]);
+                if(parts[1].equals("CAT")){
+                    owner.setCompanion(new Cat(parts[2], xp));
+                }else{
+                    owner.setCompanion(new Dragon(parts[2], xp));
+                }
+            }catch(NumberFormatException e){
+                // bad number in this line -> warn and skip, never crash
+                System.out.println("Warning: bad number in users.txt, skipped: " + x);
+            }
+        }
     }
 
+    /**
+     * Writes every user (toFileLine) and every companion to
+     * data/users.txt and data/companions.txt.
+     */
     public void saveAll() {
-        // TODO(Yunxian)
+        // one loop fills both containers: one line per user, one line per companion
+        String[] lines = new String[userCount];
+        String[] companionLines = new String[userCount];   // at most one companion per student
+        int companionCount = 0;
+
+        for(int i = 0; i < userCount; i++){
+            lines[i] = users[i].toFileLine();
+            if(users[i] instanceof Student){
+                Student s = (Student) users[i];
+                if(s.getCompanion() != null){
+                    // companions.txt line: username|SPECIES|name|totalXp
+                    String companionsTxt = s.getUsername() + "|" + s.getCompanion().getSpecies() + "|"
+                                           + s.getCompanion().getName() + "|" + s.getCompanion().getTotalXp();
+                    companionLines[companionCount] = companionsTxt;
+                    companionCount++;
+                }
+            }
+        }
+
+        // write both files after the loop (one disk write each, not per iteration)
+        FileManager.writeLines("data/users.txt", lines, userCount);
+        FileManager.writeLines("data/companions.txt", companionLines, companionCount);
     }
 }

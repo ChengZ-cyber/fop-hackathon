@@ -56,6 +56,8 @@ public class Student extends User {
 
     public int getCoins() { return coins; }
 
+    public void setCoins(int coins) { this.coins = coins; }
+
     /** Adds coins. Affordability is checked in ShopManager.buy() before calling this. */
     public void addCoins(int amount) {
         coins += amount;
