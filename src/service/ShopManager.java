@@ -287,4 +287,3 @@ public class ShopManager {
             // ID not in F001 / T001 style: ignore
         }
     }
-}
