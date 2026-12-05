@@ -5,7 +5,9 @@ package model;
  * Owner: Jianbao
  */
 public class Cat extends Companion {
-    private static final Random RANDOM = new Random();   // Random picks a fallback line
+    // Random is a Java class that produces random numbers.
+    // We use it to pick a random fallback line.
+    private static final Random RANDOM = new Random();
     
     private static final String[] LINES = {
         "Hmph. You studied. I suppose that's... acceptable.",
@@ -19,7 +21,7 @@ public class Cat extends Companion {
     public Cat(String name, int totalXp) {
         super(name, totalXp);
     }
-
+    /** Always "CAT". */
     public String getSpecies() {
         return "CAT";
     }
@@ -30,7 +32,7 @@ public class Cat extends Companion {
         }
         return 1.0;
     }
-
+    /** Kitten (stage 0), Cat (stage 1), Cat King (stage 2). */
     public String getStageName() {
         int stage = getStage();
         if (stage == 0) {
@@ -40,11 +42,11 @@ public class Cat extends Companion {
         }
         return "Cat King";
     }
-
+    /** Personality sent to the AI so the cat sounds lazy and proud. */
     public String getPersonality() {
         return "lazy, proud, secretly caring; speaks with a cool, slightly teasing tone";
     }
-
+    /** Picks one line at random. nextInt(n) gives a number from 0 to n-1. */
     public String getFallbackLine() {
         return LINES[RANDOM.nextInt(LINES.length)];
     }
