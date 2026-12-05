@@ -1,7 +1,9 @@
 package model;
 
 /**
- * STUB - a student account with game progress, a companion and an inventory.
+ * A student account with game progress, a companion and an inventory.
+ * The companion and inventory are NOT part of toFileLine(): they live
+ * in companions.txt and inventory.txt (FRAMEWORK.md section 8).
  * Owner: Yunxian
  */
 public class Student extends User {
@@ -16,22 +18,35 @@ public class Student extends User {
     private Companion companion;      // null until the student creates one
     private Inventory inventory;
 
-    /** New student: coins 0, day 1, everything else 0 / false */
+    /** New student: coins 0, day 1, everything else 0 / false (FRAMEWORK 6.2). */
     public Student(String username, String password) {
         super(username, password);
         this.coins = 0;
         this.day = 1;
         this.inventory = new Inventory();
-        // TODO(Yunxian): check the starting values match FRAMEWORK.md section 6.2
+        this.todayMinutes = 0;
+        this.streak = 0;
+        this.coinBoost = false;
+        this.streakShield = false;
+        this.xpBoost = false;
     }
 
+    /** Polymorphism: same method as Admin, different answer. */
     public String getRole() {
         return "STUDENT";
     }
 
+    /**
+     * One line for users.txt:
+     * STUDENT|username|password|coins|day|todayMinutes|streak|xpBoost|coinBoost|shield
+     * int and boolean values are appended directly (Java turns them into text).
+     */
     public String toFileLine() {
-        // TODO(Yunxian): STUDENT|username|password|coins|day|todayMinutes|streak|xpBoost|coinBoost|shield
-        return "";
+        String saveFileLines = "STUDENT|" + getUsername() + "|" + getPassword()
+                            + "|" + getCoins() + "|" + getDay() + "|"
+                            + getTodayMinutes() + "|" + getStreak() + "|"
+                            + xpBoost + "|" + coinBoost + "|" + streakShield;
+        return saveFileLines;
     }
 
     public Companion getCompanion() { return companion; }
@@ -40,11 +55,15 @@ public class Student extends User {
     public Inventory getInventory() { return inventory; }
 
     public int getCoins() { return coins; }
+
+    /** Adds coins. Affordability is checked in ShopManager.buy() before calling this. */
     public void addCoins(int amount) {
-        // TODO(Yunxian): add amount to coins
+        coins += amount;
     }
+
+    /** Subtracts coins. Balance checks happen in ShopManager.buy(), not here. */
     public void spendCoins(int amount) {
-        // TODO(Yunxian): subtract amount from coins
+        coins -= amount;
     }
 
     public int getDay() { return day; }
