@@ -2,10 +2,7 @@ package model;
 
 import exception.InvalidInputException;
 
-/**
- * STUB - food gives the companion XP right away.
- * Owner: Jianbao
- */
+/** Food gives the companion XP right away. */
 public class Food extends ShopItem {
 
     private int xpValue;
@@ -14,23 +11,21 @@ public class Food extends ShopItem {
         super(id, name, price);
         this.xpValue = xpValue;
     }
-
+    /** Always "FOOD". */
     public String getType() {
         return "FOOD";
     }
-
+    /** Text for the page, e.g. "+20 XP". */
     public String getEffectText() {
-        // TODO(Jianbao): e.g. "+20 XP"
-        return "(stub) +XP";
+        return "+" + xpValue + " XP";
     }
-
+    /** Adds XP to the companion. GameEngine has already checked that the companion is not null. */
     public String use(Student s) throws InvalidInputException {
-        // TODO(Jianbao): add xpValue to the student's companion
-        return "(stub) Used " + getName();
+        s.getCompanion().addXp(xpValue);
+        return s.getCompanion().getName() + " ate " + getName() + "! +" + xpValue + " XP";
     }
-
+    /** Line for shop.txt / inventory.txt: FOOD|id|name|price|xpValue */
     public String toFileLine() {
-        // TODO(Jianbao): FOOD|id|name|price|xpValue
-        return "";
+        return "FOOD|" + getId() + "|" + getName() + "|" + getPrice() + "|" + xpValue;
     }
 }
