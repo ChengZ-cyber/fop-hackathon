@@ -23,7 +23,7 @@ public class Cat extends Companion {
     public String getSpecies() {
         return "CAT";
     }
-
+    /** Cat: happy mood gives x1.2, otherwise x1.0. */
     public double getSpeciesMultiplier(int minutes, String mood) {
         if (mood.equals("HAPPY")) {
             return 1.2;
