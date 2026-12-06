@@ -1,5 +1,30 @@
 package web;
 
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpServer;
+import exception.AIServiceException;
+import exception.AuthException;
+import exception.DailyLimitExceededException;
+import exception.InsufficientCoinsException;
+import exception.InvalidInputException;
+import exception.InventoryFullException;
+import java.io.File;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.net.BindException;
+import java.net.InetSocketAddress;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.concurrent.Executors;
+import model.Admin;
+import model.Companion;
+import model.Inventory;
+import model.ShopItem;
+import model.StoryChapter;
+import model.Student;
+import model.StudyResult;
+import model.User;
 import service.GameEngine;
 import service.ReportGenerator;
 import service.ShopManager;
@@ -7,10 +32,19 @@ import service.StoryManager;
 import service.UserManager;
 
 /**
- * STUB - the web server: serves web/ files and all /api routes.
- * Owner: Cheng (Phase 1)
+ * The web server. It does two jobs:
+ *   1. Static files: sends the pages in web/ (html, css, js, images) to the browser.
+ *   2. API: every /api/... request calls one of the managers and replies with JSON.
+ *
+ * ApiServer contains NO game rules. It only converts request parameters into
+ * Java values, calls the backend, and turns the result (or the exception) into JSON.
+ * The full API contract is in docs/scope-cheng.md section 4.
+ * Owner: Cheng
  */
 public class ApiServer {
+
+    /** Folder that holds the front-end pages. */
+    private static final String WEB_FOLDER = "web";
 
     private UserManager userManager;
     private ShopManager shopManager;
@@ -18,16 +52,668 @@ public class ApiServer {
     private StoryManager storyManager;
     private ReportGenerator reportGenerator;
 
+    /**
+     * Who is logged in right now (null = nobody).
+     * StudyPal runs on one computer for one player, so one field is enough.
+     */
+    private User currentUser;
+
     public ApiServer(UserManager um, ShopManager sm, GameEngine ge, StoryManager st, ReportGenerator rg) {
         this.userManager = um;
         this.shopManager = sm;
         this.gameEngine = ge;
         this.storyManager = st;
         this.reportGenerator = rg;
+        this.currentUser = null;
     }
 
+    /**
+     * Starts the server on the given port (StudyPal uses 8080).
+     * If the port is already taken (usually StudyPal is already running in another
+     * window), we print a clear message and stop the program.
+     */
     public void start(int port) {
-        // TODO(Cheng): Phase 1 - HttpServer, thread pool, static files, /api routes (docs/scope-cheng.md section 3.2)
-        System.out.println("(stub) ApiServer is not implemented yet (port " + port + ").");
+        try {
+            // HttpServer is a small web server that comes with the JDK (no library needed).
+            // "127.0.0.1" = only this computer can connect, so nobody else on the
+            // network can use the logged-in account (and Windows Firewall does not ask).
+            HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", port), 0);
+
+            // createContext links a URL prefix to the code that handles it.
+            // "exchange -> handleApi(exchange)" is a lambda: a short way to pass a method
+            // as a value. It means "for each request (exchange), call handleApi(exchange)".
+            // The longest matching prefix wins, so /api/... goes to handleApi, everything else to handleStatic.
+            server.createContext("/api/", exchange -> handleApi(exchange));
+            server.createContext("/", exchange -> handleStatic(exchange));
+
+            // Thread pool: up to 8 requests are handled at the same time.
+            // Without it, while one request waits 10-20 seconds for the AI,
+            // the browser could not even load CSS or images.
+            server.setExecutor(Executors.newFixedThreadPool(8));
+            server.start();
+        } catch (BindException e) {
+            System.out.println("Port " + port + " is already in use.");
+            System.out.println("StudyPal may already be running in another window. Close it and try again.");
+            System.exit(1);
+        } catch (IOException e) {
+            System.out.println("Could not start the web server: " + e.getMessage());
+            System.exit(1);
+        }
+    }
+
+    // =====================================================================
+    //  API requests
+    // =====================================================================
+
+    /**
+     * Handles every /api/... request and always replies with JSON (HTTP 200).
+     *
+     * "synchronized" = only ONE API request runs at a time; the others wait their turn.
+     * currentUser and the teammates' arrays were not written for several threads,
+     * and two requests changing them (or saving files) at the same moment could
+     * corrupt the data. Static files are not synchronized, so pages still load
+     * while an API request is waiting for the AI.
+     */
+    private synchronized void handleApi(HttpExchange exchange) {
+        String json;
+        try {
+            String method = exchange.getRequestMethod();
+            String path = exchange.getRequestURI().getPath();
+
+            // GET requests have no parameters; POST parameters are in the body
+            String[][] params = new String[0][2];
+            if (method.equals("POST")) {
+                params = parseParams(readBody(exchange));
+            }
+
+            json = route(method, path, params);
+
+            // FRAMEWORK.md 6.1: save everything after every successful POST
+            if (method.equals("POST") && json.startsWith("{\"ok\":true")) {
+                saveEverything();
+            }
+        } catch (Exception e) {
+            if (isGameException(e)) {
+                // one of our 6 custom exceptions: show its name and message on the page
+                json = JsonUtil.error(e);
+            } else {
+                // a bug we did not expect (e.g. NullPointerException):
+                // print the details for us, send a short message to the page, never crash
+                e.printStackTrace();
+                json = "{" + JsonUtil.field("ok", false)
+                        + "," + JsonUtil.field("error", "ServerError")
+                        + "," + JsonUtil.field("message", "Unexpected server error ("
+                                + e.getClass().getSimpleName() + "). Details are in the Java console.")
+                        + "}";
+            }
+        }
+        sendJson(exchange, json);
+    }
+
+    /** Picks the handler for one API path. Returns the JSON reply. */
+    private String route(String method, String path, String[][] params) throws Exception {
+        boolean get = method.equals("GET");
+        boolean post = method.equals("POST");
+
+        // ----- account -----
+        if (post && path.equals("/api/register")) {
+            return register(params);
+        } else if (post && path.equals("/api/login")) {
+            return login(params);
+        } else if (post && path.equals("/api/logout")) {
+            currentUser = null;
+            return ok("");
+        } else if (get && path.equals("/api/me")) {
+            return me();
+        } else if (post && path.equals("/api/companion/create")) {
+            return createCompanion(params);
+        }
+
+        // ----- student game -----
+        else if (get && path.equals("/api/status")) {
+            return status();
+        } else if (post && path.equals("/api/study/parse")) {
+            return parseStudy(params);
+        } else if (post && path.equals("/api/study/log")) {
+            return logStudy(params);
+        } else if (post && path.equals("/api/day/next")) {
+            return nextDay();
+        } else if (get && path.equals("/api/shop")) {
+            return shop();
+        } else if (post && path.equals("/api/shop/buy")) {
+            return buy(params);
+        } else if (get && path.equals("/api/inventory")) {
+            return inventory();
+        } else if (post && path.equals("/api/inventory/use")) {
+            return useItem(params);
+        } else if (get && path.equals("/api/story")) {
+            return story();
+        } else if (post && path.equals("/api/report/weekly")) {
+            return weeklyReport();
+        }
+
+        // ----- admin -----
+        else if (get && path.equals("/api/admin/items")) {
+            requireAdmin();
+            return ok(JsonUtil.fieldJson("items", itemsJson(shopManager.getItems(), false)));
+        } else if (post && path.equals("/api/admin/items/add")) {
+            return addItem(params);
+        } else if (post && path.equals("/api/admin/items/delete")) {
+            return deleteItem(params);
+        } else if (get && path.equals("/api/admin/students")) {
+            return students();
+        }
+
+        // no route matched (wrong path, or GET used where POST is needed)
+        return "{" + JsonUtil.field("ok", false)
+                + "," + JsonUtil.field("error", "NotFound")
+                + "," + JsonUtil.field("message", "Unknown API: " + method + " " + path)
+                + "}";
+    }
+
+    // ----- account routes -----
+
+    /** POST /api/register  username, password */
+    private String register(String[][] params) throws AuthException, InvalidInputException {
+        Student s = userManager.register(getParam(params, "username"), getParam(params, "password"));
+        return ok(JsonUtil.field("message", "Account created for " + s.getUsername() + ". You can log in now."));
+    }
+
+    /** POST /api/login  username, password */
+    private String login(String[][] params) throws AuthException {
+        currentUser = userManager.login(getParam(params, "username"), getParam(params, "password"));
+        return ok(userFields(currentUser));
+    }
+
+    /** GET /api/me : who is logged in (every page calls this when it loads) */
+    private String me() {
+        if (currentUser == null) {
+            return ok(JsonUtil.field("loggedIn", false));
+        }
+        return ok(JsonUtil.field("loggedIn", true) + "," + userFields(currentUser));
+    }
+
+    /** POST /api/companion/create  species (CAT/DRAGON), name */
+    private String createCompanion(String[][] params) throws AuthException, InvalidInputException {
+        Student s = requireStudent();
+        userManager.createCompanion(s, getParam(params, "species"), getParam(params, "name"));
+        return ok("");
+    }
+
+    // ----- student game routes -----
+
+    /** GET /api/status : companion, coins, day, streak, buffs */
+    private String status() throws AuthException {
+        Student s = requireStudent();
+        String buffs = "{" + JsonUtil.field("xpBoost", s.hasXpBoost())
+                + "," + JsonUtil.field("coinBoost", s.hasCoinBoost())
+                + "," + JsonUtil.field("streakShield", s.hasStreakShield()) + "}";
+        return ok(JsonUtil.fieldJson("companion", companionJson(s.getCompanion()))
+                + "," + JsonUtil.field("coins", s.getCoins())
+                + "," + JsonUtil.field("day", s.getDay())
+                + "," + JsonUtil.field("todayMinutes", s.getTodayMinutes())
+                + "," + JsonUtil.field("dailyLimit", GameEngine.DAILY_LIMIT)
+                + "," + JsonUtil.field("streak", s.getStreak())
+                + "," + JsonUtil.fieldJson("buffs", buffs));
+    }
+
+    /**
+     * POST /api/study/parse  text
+     * If the AI fails (AIServiceException) or gives a bad answer (InvalidInputException),
+     * the reply also has "fallback":true so the page shows the manual form instead.
+     */
+    private String parseStudy(String[][] params) throws AuthException {
+        requireStudent();
+        try {
+            String[] parts = gameEngine.parseStudyText(getParam(params, "text"));
+            if (parts == null || parts.length != 3) {
+                throw new InvalidInputException("Could not understand the study record.");
+            }
+            int minutes = toInt(parts[1].trim(), "Minutes");
+            return ok(JsonUtil.field("subject", parts[0])
+                    + "," + JsonUtil.field("minutes", minutes)
+                    + "," + JsonUtil.field("mood", parts[2]));
+        } catch (AIServiceException e) {
+            return errorWithFallback(e);
+        } catch (InvalidInputException e) {
+            return errorWithFallback(e);
+        }
+    }
+
+    /** POST /api/study/log  subject, minutes, mood */
+    private String logStudy(String[][] params)
+            throws AuthException, InvalidInputException, DailyLimitExceededException {
+        Student s = requireStudent();
+        int minutes = toInt(getParam(params, "minutes"), "Minutes");
+        StudyResult result = gameEngine.logStudy(s, getParam(params, "subject"), minutes, getParam(params, "mood"));
+        return studyResultJson(result);
+    }
+
+    /** POST /api/day/next */
+    private String nextDay() throws AuthException {
+        Student s = requireStudent();
+        String message = gameEngine.nextDay(s);
+        return ok(JsonUtil.field("message", message)
+                + "," + JsonUtil.field("day", s.getDay())
+                + "," + JsonUtil.field("streak", s.getStreak()));
+    }
+
+    /** GET /api/shop : the student's coins + every item for sale */
+    private String shop() throws AuthException {
+        Student s = requireStudent();
+        return ok(JsonUtil.field("coins", s.getCoins())
+                + "," + JsonUtil.fieldJson("items", itemsJson(shopManager.getItems(), false)));
+    }
+
+    /** POST /api/shop/buy  itemId */
+    private String buy(String[][] params)
+            throws AuthException, InsufficientCoinsException, InventoryFullException, InvalidInputException {
+        Student s = requireStudent();
+        String message = shopManager.buy(s, getParam(params, "itemId"));
+        return ok(JsonUtil.field("message", message) + "," + JsonUtil.field("coins", s.getCoins()));
+    }
+
+    /** GET /api/inventory : bag capacity + items (each with its slot number, from 0) */
+    private String inventory() throws AuthException {
+        Student s = requireStudent();
+        return ok(JsonUtil.field("capacity", Inventory.CAPACITY)
+                + "," + JsonUtil.fieldJson("items", itemsJson(s.getInventory().getItems(), true)));
+    }
+
+    /** POST /api/inventory/use  slot (from 0) */
+    private String useItem(String[][] params) throws AuthException, InvalidInputException {
+        Student s = requireStudent();
+        int slot = toInt(getParam(params, "slot"), "Slot");
+        return studyResultJson(gameEngine.useItem(s, slot));
+    }
+
+    /** GET /api/story : the student's unlocked chapters, in order */
+    private String story() throws AuthException {
+        Student s = requireStudent();
+        StoryChapter[] chapters = storyManager.getChapters(s.getUsername());
+        return ok(JsonUtil.fieldJson("chapters", chaptersJson(chapters)));
+    }
+
+    /**
+     * POST /api/report/weekly
+     * ReportGenerator writes the file itself; the path below follows the file name
+     * rule in FRAMEWORK.md section 8 (reports/weekly_<username>_day<N>.txt).
+     */
+    private String weeklyReport() throws AuthException {
+        Student s = requireStudent();
+        String text = reportGenerator.generateWeekly(s, gameEngine.getAllLogs());
+        String filePath = "reports/weekly_" + s.getUsername() + "_day" + s.getDay() + ".txt";
+        return ok(JsonUtil.field("reportText", text) + "," + JsonUtil.field("filePath", filePath));
+    }
+
+    // ----- admin routes -----
+
+    /** POST /api/admin/items/add  type, name, price, valueOrEffect */
+    private String addItem(String[][] params) throws AuthException, InvalidInputException {
+        requireAdmin();
+        int price = toInt(getParam(params, "price"), "Price");
+        int countBefore = shopManager.getItems().length;
+        shopManager.addItem(getParam(params, "type"), getParam(params, "name"), price,
+                getParam(params, "valueOrEffect"));
+
+        // addItem puts the new item at the end, so we can show its new ID
+        ShopItem[] items = shopManager.getItems();
+        String message = "Item added.";
+        if (items.length > countBefore) {
+            ShopItem added = items[items.length - 1];
+            message = "Added " + added.getName() + " (" + added.getId() + ").";
+        }
+        return ok(JsonUtil.field("message", message));
+    }
+
+    /** POST /api/admin/items/delete  itemId */
+    private String deleteItem(String[][] params) throws AuthException, InvalidInputException {
+        requireAdmin();
+        String itemId = getParam(params, "itemId");
+        shopManager.removeItem(itemId);
+        return ok(JsonUtil.field("message", "Removed " + itemId + " from the shop."));
+    }
+
+    /** GET /api/admin/students */
+    private String students() throws AuthException {
+        requireAdmin();
+        Student[] all = userManager.getAllStudents();
+        String array = "[";
+        for (int i = 0; i < all.length; i++) {
+            if (i > 0) {
+                array = array + ",";
+            }
+            Student s = all[i];
+            Companion c = s.getCompanion();
+            // no companion yet -> companionName and species are "", level is 0 (contract)
+            String companionName = "";
+            String species = "";
+            int level = 0;
+            if (c != null) {
+                companionName = c.getName();
+                species = c.getSpecies();
+                level = c.getLevel();
+            }
+            array = array + "{" + JsonUtil.field("username", s.getUsername())
+                    + "," + JsonUtil.field("companionName", companionName)
+                    + "," + JsonUtil.field("species", species)
+                    + "," + JsonUtil.field("level", level)
+                    + "," + JsonUtil.field("coins", s.getCoins())
+                    + "," + JsonUtil.field("streak", s.getStreak())
+                    + "," + JsonUtil.field("day", s.getDay()) + "}";
+        }
+        array = array + "]";
+        return ok(JsonUtil.fieldJson("students", array));
+    }
+
+    // ----- login checks -----
+
+    /** The logged-in student, or AuthException if nobody (or the admin) is logged in. */
+    private Student requireStudent() throws AuthException {
+        if (currentUser == null) {
+            throw new AuthException("Please log in first.");
+        }
+        if (!(currentUser instanceof Student)) {
+            throw new AuthException("Please log in with a student account.");
+        }
+        return (Student) currentUser;
+    }
+
+    /** AuthException unless the admin is logged in. */
+    private void requireAdmin() throws AuthException {
+        if (currentUser == null) {
+            throw new AuthException("Please log in first.");
+        }
+        if (!(currentUser instanceof Admin)) {
+            throw new AuthException("Only the admin can do this.");
+        }
+    }
+
+    // ----- JSON building helpers -----
+
+    /** {"ok":true,<fields>} */
+    private String ok(String fields) {
+        if (fields.equals("")) {
+            return "{\"ok\":true}";
+        }
+        return "{\"ok\":true," + fields + "}";
+    }
+
+    /** Same as JsonUtil.error(e) plus "fallback":true (used by /api/study/parse). */
+    private String errorWithFallback(Exception e) {
+        return "{" + JsonUtil.field("ok", false)
+                + "," + JsonUtil.field("error", e.getClass().getSimpleName())
+                + "," + JsonUtil.field("message", e.getMessage())
+                + "," + JsonUtil.field("fallback", true) + "}";
+    }
+
+    /** role, username, hasCompanion (used by /api/login and /api/me) */
+    private String userFields(User user) {
+        boolean hasCompanion = false;
+        if (user instanceof Student) {
+            hasCompanion = ((Student) user).getCompanion() != null;
+        }
+        return JsonUtil.field("role", user.getRole())
+                + "," + JsonUtil.field("username", user.getUsername())
+                + "," + JsonUtil.field("hasCompanion", hasCompanion);
+    }
+
+    /** The companion object for /api/status, or null if the student has none yet. */
+    private String companionJson(Companion c) {
+        if (c == null) {
+            return "null";
+        }
+        return "{" + JsonUtil.field("name", c.getName())
+                + "," + JsonUtil.field("species", c.getSpecies())
+                + "," + JsonUtil.field("level", c.getLevel())
+                + "," + JsonUtil.field("stage", c.getStage())
+                + "," + JsonUtil.field("stageName", c.getStageName())
+                + "," + JsonUtil.field("totalXp", c.getTotalXp())
+                + "," + JsonUtil.field("xpIntoLevel", c.getXpIntoLevel())
+                + "," + JsonUtil.field("xpToNext", c.getXpToNextLevel()) + "}";
+    }
+
+    /**
+     * JSON array of items. withSlot = true adds "slot" (the bag position, from 0),
+     * used by /api/inventory so the page sends back the right slot number.
+     */
+    private String itemsJson(ShopItem[] items, boolean withSlot) {
+        String array = "[";
+        for (int i = 0; i < items.length; i++) {
+            if (i > 0) {
+                array = array + ",";
+            }
+            array = array + "{";
+            if (withSlot) {
+                array = array + JsonUtil.field("slot", i) + ",";
+            }
+            array = array + JsonUtil.field("id", items[i].getId())
+                    + "," + JsonUtil.field("type", items[i].getType())
+                    + "," + JsonUtil.field("name", items[i].getName())
+                    + "," + JsonUtil.field("price", items[i].getPrice())
+                    + "," + JsonUtil.field("effectText", items[i].getEffectText()) + "}";
+        }
+        return array + "]";
+    }
+
+    /** JSON array of story chapters. */
+    private String chaptersJson(StoryChapter[] chapters) {
+        String array = "[";
+        if (chapters != null) {
+            for (int i = 0; i < chapters.length; i++) {
+                if (i > 0) {
+                    array = array + ",";
+                }
+                array = array + "{" + JsonUtil.field("chapterNo", chapters[i].getChapterNo())
+                        + "," + JsonUtil.field("level", chapters[i].getLevel())
+                        + "," + JsonUtil.field("text", chapters[i].getText())
+                        + "," + JsonUtil.field("fromAI", chapters[i].isFromAI()) + "}";
+            }
+        }
+        return array + "]";
+    }
+
+    /** The full StudyResult reply for /api/study/log and /api/inventory/use. */
+    private String studyResultJson(StudyResult r) {
+        return ok(JsonUtil.field("message", r.getMessage())
+                + "," + JsonUtil.field("xpEarned", r.getXpEarned())
+                + "," + JsonUtil.field("coinsEarned", r.getCoinsEarned())
+                + "," + JsonUtil.field("leveledUp", r.isLeveledUp())
+                + "," + JsonUtil.field("newLevel", r.getNewLevel())
+                + "," + JsonUtil.field("evolved", r.isEvolved())
+                + "," + JsonUtil.field("newStageName", r.getNewStageName())
+                + "," + JsonUtil.field("reaction", r.getReaction())
+                + "," + JsonUtil.field("aiAvailable", r.isAiAvailable())
+                + "," + JsonUtil.fieldJson("newChapters", chaptersJson(r.getNewChapters())));
+    }
+
+    // ----- request helpers -----
+
+    /** Reads the whole request body as UTF-8 text. */
+    private String readBody(HttpExchange exchange) throws IOException {
+        // readAllBytes gives a plain byte[] (an array, not a Collection)
+        byte[] bytes = exchange.getRequestBody().readAllBytes();
+        return new String(bytes, StandardCharsets.UTF_8);
+    }
+
+    /**
+     * Turns a form body like "username=ali&password=a%26b" into
+     * {{"username","ali"}, {"password","a&b"}}.
+     * URLDecoder turns the browser's %XX codes (and + for space) back into normal text.
+     */
+    private String[][] parseParams(String body) throws InvalidInputException {
+        if (body.equals("")) {
+            return new String[0][2];
+        }
+        String[] pairs = body.split("&");
+        String[][] params = new String[pairs.length][2];
+        for (int i = 0; i < pairs.length; i++) {
+            String[] keyValue = pairs[i].split("=", 2);   // 2 = split at the first '=' only
+            try {
+                params[i][0] = URLDecoder.decode(keyValue[0], StandardCharsets.UTF_8);
+                if (keyValue.length == 2) {
+                    params[i][1] = URLDecoder.decode(keyValue[1], StandardCharsets.UTF_8);
+                } else {
+                    params[i][1] = "";
+                }
+            } catch (IllegalArgumentException e) {
+                // a broken %XX code in the request
+                throw new InvalidInputException("The request data is not valid.");
+            }
+        }
+        return params;
+    }
+
+    /** Value of one parameter (linear search). A missing parameter gives "" (never null). */
+    private String getParam(String[][] params, String name) {
+        for (int i = 0; i < params.length; i++) {
+            if (params[i][0].equals(name)) {
+                return params[i][1];
+            }
+        }
+        return "";
+    }
+
+    /** Text -> int. Not a number -> InvalidInputException, e.g. "Minutes must be a number." */
+    private int toInt(String text, String label) throws InvalidInputException {
+        try {
+            return Integer.parseInt(text.trim());
+        } catch (NumberFormatException e) {
+            throw new InvalidInputException(label + " must be a number.");
+        }
+    }
+
+    /** True for our 6 custom exceptions (FRAMEWORK.md section 5.3). */
+    private boolean isGameException(Exception e) {
+        return e instanceof AuthException
+                || e instanceof InvalidInputException
+                || e instanceof AIServiceException
+                || e instanceof DailyLimitExceededException
+                || e instanceof InsufficientCoinsException
+                || e instanceof InventoryFullException;
+    }
+
+    /** FRAMEWORK.md 6.1: save all data files, in this order. */
+    private void saveEverything() {
+        userManager.saveAll();
+        shopManager.saveAll(userManager);
+        gameEngine.saveLogs();
+        storyManager.saveAll();
+    }
+
+    // =====================================================================
+    //  Response helpers
+    // =====================================================================
+
+    /** Sends a JSON reply: HTTP 200, UTF-8. */
+    private void sendJson(HttpExchange exchange, String json) {
+        sendBytes(exchange, 200, "application/json; charset=utf-8", json.getBytes(StandardCharsets.UTF_8));
+    }
+
+    /** Sends a short plain-text reply (used for 404 / 403 / 405 on static files). */
+    private void sendText(HttpExchange exchange, int code, String text) {
+        sendBytes(exchange, code, "text/plain; charset=utf-8", text.getBytes(StandardCharsets.UTF_8));
+    }
+
+    /**
+     * Writes the status code, headers and body, then closes the exchange.
+     * A HEAD request asks for the headers only, so no body is sent.
+     * If the browser has already gone away, the IOException is ignored.
+     */
+    private void sendBytes(HttpExchange exchange, int code, String contentType, byte[] body) {
+        boolean headOnly = exchange.getRequestMethod().equals("HEAD");
+        try {
+            exchange.getResponseHeaders().set("Content-Type", contentType);
+            // no-cache: the browser always checks with us again, so it never shows old data or old pages
+            exchange.getResponseHeaders().set("Cache-Control", "no-cache");
+            if (headOnly) {
+                exchange.sendResponseHeaders(code, -1);   // -1 = no body
+            } else {
+                exchange.sendResponseHeaders(code, body.length);
+                OutputStream out = exchange.getResponseBody();
+                out.write(body);
+                out.close();
+            }
+        } catch (IOException e) {
+            // the browser closed the connection; nothing to do
+        } finally {
+            exchange.close();
+        }
+    }
+
+    // =====================================================================
+    //  Static files (web/)
+    // =====================================================================
+
+    /** Sends one file from web/. "/" means web/index.html. */
+    private void handleStatic(HttpExchange exchange) {
+        try {
+            String method = exchange.getRequestMethod();
+            if (!method.equals("GET") && !method.equals("HEAD")) {
+                sendText(exchange, 405, "Method not allowed");
+                return;
+            }
+
+            String path = exchange.getRequestURI().getPath();
+            // safety: ".." could climb out of web/ and read other files (e.g. config.txt)
+            if (path.indexOf("..") >= 0 || path.indexOf('\\') >= 0 || path.indexOf(':') >= 0) {
+                sendText(exchange, 403, "Forbidden");
+                return;
+            }
+            if (path.equals("/")) {
+                path = "/index.html";
+            }
+
+            File file = new File(WEB_FOLDER + path);
+            if (file.isDirectory()) {
+                file = new File(file, "index.html");
+            }
+            if (!file.isFile()) {
+                sendText(exchange, 404, "Not found: " + path);
+                return;
+            }
+
+            // Files.readAllBytes gives a plain byte[] (an array, not a Collection)
+            byte[] bytes = Files.readAllBytes(file.toPath());
+            sendBytes(exchange, 200, contentType(file.getName()), bytes);
+        } catch (Exception e) {
+            e.printStackTrace();
+            sendText(exchange, 500, "Server error");
+        }
+    }
+
+    /** Content-Type from the file extension, so the browser knows what the file is. */
+    private String contentType(String fileName) {
+        String name = fileName.toLowerCase();
+        if (name.endsWith(".html")) {
+            return "text/html; charset=utf-8";
+        } else if (name.endsWith(".css")) {
+            return "text/css; charset=utf-8";
+        } else if (name.endsWith(".js")) {
+            return "text/javascript; charset=utf-8";
+        } else if (name.endsWith(".svg")) {
+            return "image/svg+xml";
+        } else if (name.endsWith(".png")) {
+            return "image/png";
+        } else if (name.endsWith(".jpg") || name.endsWith(".jpeg")) {
+            return "image/jpeg";
+        } else if (name.endsWith(".gif")) {
+            return "image/gif";
+        } else if (name.endsWith(".webp")) {
+            return "image/webp";
+        } else if (name.endsWith(".ico")) {
+            return "image/x-icon";
+        } else if (name.endsWith(".woff2")) {
+            return "font/woff2";
+        } else if (name.endsWith(".woff")) {
+            return "font/woff";
+        } else if (name.endsWith(".ttf")) {
+            return "font/ttf";
+        } else if (name.endsWith(".json")) {
+            return "application/json; charset=utf-8";
+        } else if (name.endsWith(".txt")) {
+            return "text/plain; charset=utf-8";
+        }
+        return "application/octet-stream";
     }
 }
