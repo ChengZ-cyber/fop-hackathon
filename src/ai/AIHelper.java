@@ -44,11 +44,11 @@ public class AIHelper {
             }
             String key = line.substring(0, checkpos);
             String keyValue = line.substring(checkpos + 1);
-            if(key.equals("API_KEY")){
+            if(key.equals("API_KEY") && !keyValue.trim().equals("")){
                 apiKey = keyValue;
-            }else if(key.equals("API_URL")){
+            }else if(key.equals("API_URL") && !keyValue.trim().equals("")){
                 apiUrl = keyValue;
-            }else if(key.equals("MODEL")){
+            }else if(key.equals("MODEL") && !keyValue.trim().equals("")){
                 model = keyValue;
             }
         }
@@ -100,7 +100,18 @@ public class AIHelper {
                 }else if (next == '"') {
                     contentItem = contentItem + "\"";    // \" → "
                     i = i + 2;
-                }else {
+                }else if (next == 'u' && i + 5 < raw.length()) {
+                    // unicode escape: the next 4 chars are hex digits of a character code
+                    String hex = raw.substring(i + 2, i + 6);
+                    try{
+                        int code = Integer.parseInt(hex, 16);       // 16 = hex base
+                        contentItem = contentItem + (char) code;    // code -> character (casting!)
+                        i = i + 6;
+                    }catch (NumberFormatException e) {
+                        contentItem = contentItem + raw.charAt(i);  // not real hex: keep as-is
+                        i = i + 1;
+                    }
+                }else{
                     // Unrecognized escape sequences (e.g., \t): keep as-is
                     contentItem = contentItem + raw.charAt(i);
                     i = i + 1;
