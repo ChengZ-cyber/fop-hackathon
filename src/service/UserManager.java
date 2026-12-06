@@ -55,6 +55,11 @@ public class UserManager {
             throw new InvalidInputException("Password must be at least 4 characters.");
         }
 
+        // gate 3b: '|' would corrupt the save file line, and a line break breaks it too
+        if (password.indexOf('|') != -1 || password.indexOf('\n') != -1 || password.indexOf('\r') != -1) {
+            throw new InvalidInputException("Password cannot contain '|' or line breaks.");
+        }
+
         // gate 4: username taken (uses findUser: admins occupy names too)
         if(findUser(username) != null){
             throw new AuthException("This username already been taken.");
@@ -163,6 +168,11 @@ public class UserManager {
                 String[] parts = FileManager.splitByPipe(x);
 
                 if(parts[0].equals("STUDENT")){
+                    if (parts.length != 10){
+                        System.out.println("Warning: bad STUDENT line in users.txt, skipped: " + x);
+                        continue;
+                    }
+
                     // constructor makes a factory-new student; restore the saved values one by one
                     Student s = new Student(parts[1], parts[2]);
                     s.setCoins(Integer.parseInt(parts[3]));
@@ -176,6 +186,12 @@ public class UserManager {
                     users[userCount] = s;
                     userCount++;
                 }else if(parts[0].equals("ADMIN")){
+
+                    if (parts.length != 3){
+                        System.out.println("Warning: bad ADMIN line in users.txt, skipped: " + x);
+                        continue;
+                    }
+
                     // admin lines only store the credentials
                     Admin a = new Admin(parts[1], parts[2]);
                     users[userCount] = a;
@@ -195,8 +211,14 @@ public class UserManager {
             try{
                 String[] parts = FileManager.splitByPipe(x);
                 // parts: [0]username [1]CAT/DRAGON [2]name [3]totalXp
+                
+                if(parts.length != 4){
+                    System.out.println("Warning: bad line in companions.txt, skipped: " + x);
+                    continue;
+                }
 
                 Student owner = findStudent(parts[0]);
+                
                 if(owner == null){
                     System.out.println("Warning: companion has no owner, skipped: " + x);
                     continue;
