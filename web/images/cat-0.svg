@@ -1,0 +1,24 @@
+<!-- StudyPal companion: CAT stage 0 (Kitten). Original drawing. 320x320 box, feet on the floor line y=314. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320" role="img" aria-label="Kitten">
+<title>Kitten</title>
+<path d="M214 300 C262 300 276 256 254 230" fill="none" stroke="#23262B" stroke-width="30" stroke-linecap="round"/>
+<path d="M214 300 C262 300 276 256 254 230" fill="none" stroke="#F0A35E" stroke-width="18" stroke-linecap="round"/>
+<path d="M100 314 C84 262 110 220 160 216 C210 220 236 262 220 314 Z" fill="#F0A35E" stroke="#23262B" stroke-width="6" stroke-linejoin="round"/>
+<ellipse cx="160" cy="282" rx="30" ry="30" fill="#FCE3C4"/>
+<ellipse cx="132" cy="308" rx="22" ry="12" fill="#F0A35E" stroke="#23262B" stroke-width="5"/>
+<ellipse cx="188" cy="308" rx="22" ry="12" fill="#F0A35E" stroke="#23262B" stroke-width="5"/>
+<g>
+<path d="M94 116 L90 52 L140 90 Z" fill="#F0A35E" stroke="#23262B" stroke-width="6" stroke-linejoin="round"/>
+<path d="M226 116 L230 52 L180 90 Z" fill="#F0A35E" stroke="#23262B" stroke-width="6" stroke-linejoin="round"/>
+<path d="M102 104 L100 70 L130 90 Z" fill="#EE9C98"/>
+<path d="M218 104 L220 70 L190 90 Z" fill="#EE9C98"/>
+<ellipse cx="160" cy="150" rx="84" ry="72" fill="#F0A35E" stroke="#23262B" stroke-width="6"/>
+<ellipse cx="128" cy="150" rx="13" ry="16" fill="#23262B"/>
+<ellipse cx="192" cy="150" rx="13" ry="16" fill="#23262B"/>
+<circle cx="132" cy="145" r="4.3333" fill="#fff"/>
+<circle cx="196" cy="145" r="4.3333" fill="#fff"/>
+<path d="M153 168 L167 168 L160 177 Z" fill="#EE9C98" stroke="#23262B" stroke-width="3" stroke-linejoin="round"/>
+<path d="M147 182 q6.5 8 13 0 q6.5 8 13 0" fill="none" stroke="#23262B" stroke-width="4" stroke-linecap="round"/>
+<path d="M112 172 L68 164 M112 180 L70 184 M208 172 L252 164 M208 180 L250 184" stroke="#23262B" stroke-width="3" stroke-linecap="round"/>
+</g>
+</svg>
