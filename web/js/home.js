@@ -1,0 +1,230 @@
+// Home page: shows the companion and today's numbers, and runs the
+// "type a sentence -> AI parses it -> confirm -> log" flow, plus Next Day.
+// Every number shown comes from an API response; this file does no game math.
+// APIs used: /api/status, /api/study/parse, /api/study/log, /api/day/next
+
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var status = null;          // last /api/status response
+  var sessionEntries = [];    // what was logged while this page was open
+
+  function moodWord(m) { return { HAPPY: "happy", NORMAL: "normal", TIRED: "tired" }[m] || String(m).toLowerCase(); }
+
+  // ---------- messages ----------
+  function notice(kind, html) {
+    var n = $("notice"); n.className = "notice" + (kind ? " " + kind : ""); n.innerHTML = html; n.hidden = false;
+  }
+  function clearNotice() { $("notice").hidden = true; }
+  function showError(r) { notice("error", errorHtml(r)); }
+
+  // ---------- drawing ----------
+
+  // One pencil mark per level reached, plus a dashed mark for the next level.
+  // fresh = { level, day } when a level was just reached: that mark draws in.
+  function renderMarks(level, fresh) {
+    var marks = $("marks"); marks.innerHTML = "";
+    var evolveAt = STAGE_LEVELS.indexOf(level + 1) > 0;
+    for (var lv = 1; lv <= level + 1; lv++) {
+      var li = document.createElement("li");
+      var label = "Lv " + lv;
+      if (lv === level + 1) { li.className = "future"; label += evolveAt ? " · evolves" : ""; }
+      if (fresh && lv === fresh.level) { li.className = "fresh"; label += " · Day " + fresh.day + "!"; }
+      li.dataset.level = lv;
+      li.innerHTML = '<span class="line"></span><span class="label">' + label + "</span>";
+      marks.appendChild(li);
+    }
+    placeMarks();
+  }
+
+  // Spread the marks up the frame so the top one never hits the name block.
+  function placeMarks() {
+    var wall = document.querySelector(".wall");
+    var items = $("marks").children, n = items.length;
+    var who = document.querySelector(".who");
+    var floor = 56, base = floor + 70, top = who.offsetTop + who.offsetHeight + 36;
+    var step = Math.min(160, (wall.clientHeight - base - top) / Math.max(1, n - 1));
+    for (var i = 0; i < n; i++) items[i].style.bottom = (base + i * step) + "px";
+  }
+
+  // The three evolution stages side by side on one small floor.
+  function renderStages(species, stage, evolved) {
+    var ol = $("stages"), names = STAGE_NAMES[species] || STAGE_NAMES.CAT;
+    ol.innerHTML = "";
+    for (var i = 0; i < 3; i++) {
+      var li = document.createElement("li");
+      li.className = i < stage ? "past" : i === stage ? "current" : "locked";
+      if (evolved && i === stage) li.className += " evolved";
+      var range = i < 2 ? "Lv " + STAGE_LEVELS[i] + "–" + (STAGE_LEVELS[i + 1] - 1) : "Lv " + STAGE_LEVELS[i] + "+";
+      li.innerHTML = '<div class="mini"><div style="--k:' + STAGE_SCALE[i] + '">' +
+        companionImg(species, i, names[i]) + '</div></div><span class="cap">' + names[i] + "<br>" + range + "</span>";
+      ol.appendChild(li);
+    }
+  }
+
+  // The day tape: minutes logged today out of the daily limit (both from the API).
+  function renderTape(today, limit, fresh) {
+    var tape = $("tape"); tape.innerHTML = "";
+    var before = fresh ? today - fresh : today;
+    if (before > 0) tape.insertAdjacentHTML("beforeend", '<span style="width:' + (before / limit * 100) + '%"></span>');
+    if (fresh) tape.insertAdjacentHTML("beforeend", '<span class="new" style="width:' + (fresh / limit * 100) + '%"></span>');
+  }
+
+  function renderEntries(today) {
+    var ul = $("entries"), earlier = today, html = "";
+    sessionEntries.forEach(function (e) { earlier -= e.minutes; });
+    if (earlier > 0) html += '<li><span class="muted">Earlier today</span><span class="t">' + earlier + " min</span></li>";
+    sessionEntries.forEach(function (e) {
+      html += "<li><span>" + esc(e.subject) + ' <span class="muted">· ' + moodWord(e.mood) + '</span></span><span class="t">' + e.minutes + " min</span></li>";
+    });
+    ul.innerHTML = html;
+    $("left").textContent = (status.dailyLimit - today) + " min left today";
+  }
+
+  function drawPet(c) {
+    var pet = $("pet");
+    pet.innerHTML = companionImg(c.species, c.stage, c.name + " the " + c.stageName);
+    pet.style.setProperty("--s", STAGE_SCALE[c.stage]);
+  }
+
+  // opts.fresh = new level mark, opts.grow = evolved, opts.freshMinutes = just-logged minutes
+  function renderStatus(st, opts) {
+    opts = opts || {};
+    var c = st.companion;
+    $("coins").textContent = st.coins;
+    $("day").textContent = st.day;
+    $("streak").textContent = st.streak;
+    $("minutes").textContent = st.todayMinutes;
+    $("limit").textContent = "/" + st.dailyLimit;
+    $("pet-name").textContent = c.name;
+    $("pet-sub").textContent = c.stageName + " · Level " + c.level;
+    document.title = "StudyPal · " + c.name;
+
+    var span = c.xpIntoLevel + c.xpToNext;
+    $("xpfill").style.width = (c.xpIntoLevel / span * 100) + "%";
+    $("xpbar").setAttribute("aria-valuenow", c.xpIntoLevel);
+    $("xpbar").setAttribute("aria-valuemax", span);
+    $("next-title").textContent = "Next mark: Level " + (c.level + 1);
+    $("xp-line").textContent = c.xpIntoLevel + " / " + span + " XP · " + c.xpToNext + " XP to go";
+
+    var b = [];
+    if (st.buffs.xpBoost) b.push("XP boost");
+    if (st.buffs.coinBoost) b.push("Coin boost");
+    if (st.buffs.streakShield) b.push("Streak shield");
+    $("buffs").textContent = b.join(", ");
+
+    renderMarks(c.level, opts.fresh);
+    renderStages(c.species, c.stage, opts.grow);
+    renderTape(st.todayMinutes, st.dailyLimit, opts.freshMinutes);
+    status = st;
+    renderEntries(st.todayMinutes);
+
+    if (opts.grow) {
+      // Let the pencil mark draw first, then the companion grows to its new stage.
+      setTimeout(function () {
+        var pet = $("pet");
+        drawPet(c);
+        pet.classList.remove("hop"); void pet.offsetWidth; pet.classList.add("hop");
+      }, 750);
+    } else {
+      drawPet(c);
+    }
+  }
+
+  // Speech bubble above the companion's head, kept inside the wall.
+  function say(text, offline) {
+    var bubble = $("bubble"), pet = $("pet"), wall = document.querySelector(".wall");
+    if (!text) { bubble.hidden = true; return; }
+    bubble.innerHTML = esc(text) + (offline ? "<small>Offline reaction</small>" : "");
+    bubble.hidden = false;
+    var w = pet.offsetWidth, s = STAGE_SCALE[status.companion.stage];
+    var left = pet.offsetLeft + w * 0.5 - 30;
+    bubble.style.left = Math.max(16, Math.min(left, wall.clientWidth - bubble.offsetWidth - 16)) + "px";
+    bubble.style.bottom = (wall.clientHeight - pet.offsetTop - pet.offsetHeight + w * s * 0.92 + 14) + "px";
+  }
+
+  // ---------- flows ----------
+  function refresh(opts) {
+    return api("/api/status").then(function (st) {
+      if (!st.ok) { showError(st); return; }
+      renderStatus(st, opts);
+    });
+  }
+
+  // Step 1: send the sentence to the AI, then show what it understood for the student to confirm.
+  // If the AI is down (or answered badly) the reply has fallback:true -> empty manual form instead.
+  $("ask-form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var btn = $("ask-btn"); clearNotice(); $("result").hidden = true;
+    busy(btn, "Reading…");
+    api("/api/study/parse", { text: $("ask").value }).then(function (r) {
+      idle(btn);
+      if (r.ok) {
+        $("confirm-lead").textContent = "Here's what I understood. Fix anything that's wrong.";
+        $("f-subject").value = r.subject; $("f-minutes").value = r.minutes; $("f-mood").value = r.mood;
+      } else if (r.fallback) {
+        notice("offline", "<b>AI is unavailable right now</b>, so fill in your session yourself.<br>" + errorHtml(r));
+        $("confirm-lead").textContent = "What did you study?";
+        $("f-subject").value = ""; $("f-minutes").value = ""; $("f-mood").value = "NORMAL";
+      } else { showError(r); return; }
+      $("ask-form").hidden = true; $("confirm-form").hidden = false;
+      (r.ok ? $("log-btn") : $("f-subject")).focus();
+    });
+  });
+
+  $("cancel-btn").addEventListener("click", function () {
+    $("confirm-form").hidden = true; $("ask-form").hidden = false; clearNotice(); $("ask").focus();
+  });
+
+  // Step 2: log the confirmed session. The backend works out XP, coins, level-ups,
+  // evolution and new chapters; the page only shows the StudyResult it sends back.
+  $("confirm-form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var btn = $("log-btn"); clearNotice();
+    var entry = { subject: $("f-subject").value.trim(), minutes: $("f-minutes").value.trim(), mood: $("f-mood").value };
+    busy(btn, "Logging…");
+    api("/api/study/log", entry).then(function (r) {
+      if (!r.ok) { idle(btn); showError(r); return; }
+      return api("/api/status").then(function (st) {
+        idle(btn);
+        if (!st.ok) { showError(st); return; }
+        // the backend accepted these minutes, so list them in today's log
+        entry.minutes = parseInt(entry.minutes, 10);
+        sessionEntries.push(entry);
+        $("confirm-form").hidden = true; $("ask-form").hidden = false; $("ask").value = "";
+        renderStatus(st, {
+          fresh: r.leveledUp ? { level: r.newLevel, day: st.day } : null,
+          grow: r.evolved, freshMinutes: entry.minutes
+        });
+        setTimeout(function () { say(r.reaction, !r.aiAvailable); }, r.evolved ? 1500 : 200);
+        if (!r.aiAvailable) {
+          notice("offline", "<b>AI is unavailable right now</b>, so " + esc(st.companion.name) +
+            "'s reaction" + (r.newChapters && r.newChapters.length ? " and the new chapter are offline versions." : " is an offline version."));
+        }
+        var html = '<p class="gain">' + esc(r.message) + "</p>";
+        if (r.evolved) html += '<p class="evolved">' + esc(st.companion.name) + " evolved into a <mark>" + esc(r.newStageName) + "</mark>!</p>";
+        else if (r.leveledUp) html += '<p class="evolved">Level ' + r.newLevel + "!</p>";
+        (r.newChapters || []).forEach(function (ch) {
+          html += '<a class="chapter" href="story.html#' + ch.chapterNo + '">New chapter unlocked: Chapter ' + ch.chapterNo +
+            ' <svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5"/></svg></a>';
+        });
+        $("result").innerHTML = html; $("result").hidden = false;
+      });
+    });
+  });
+
+  // Next Day: the backend moves the day on and updates the streak; its message says what happened.
+  $("next-day").addEventListener("click", function () {
+    var btn = this; clearNotice(); say(""); $("result").hidden = true;
+    busy(btn, "Sleeping…");
+    api("/api/day/next", {}).then(function (r) {
+      idle(btn);
+      if (!r.ok) { showError(r); return; }
+      sessionEntries = [];
+      notice("", esc(r.message));
+      refresh();
+    });
+  });
+
+  window.addEventListener("resize", function () { if (status) placeMarks(); });
+  guard("student").then(function () { refresh(); });
+})();
