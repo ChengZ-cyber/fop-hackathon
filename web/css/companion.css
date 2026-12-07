@@ -11,7 +11,7 @@
   overflow: hidden;  /* the floor band runs to the bottom edge */
 }
 .floor { position: absolute; left: 0; right: 0; bottom: var(--floor); border-top: 6px solid var(--ink); }
-.floor::after { content: ""; position: absolute; inset: 6px 0 auto; height: var(--floor); background: #EFEBDF; }
+.floor::after { content: ""; position: absolute; inset: 0 0 auto; height: var(--floor); background: #EFEBDF; }
 
 .page { width: min(1080px, 100%); margin: auto; padding-top: 28px; }
 
@@ -32,9 +32,10 @@
   column-gap: 22px; align-content: start;
   background: var(--paper); border: 3px solid var(--ink); border-radius: var(--radius);
   padding: 20px 24px 22px;
-  transition: box-shadow .2s var(--ease-out), background-color .2s var(--ease-out);
+  transition: box-shadow .2s var(--ease-out);
 }
-.card:hover { background: #FFFDF6; }
+/* hover on the other card: a grey second stroke, the same place the chosen stroke goes */
+.card:hover { box-shadow: inset 0 0 0 3px #A9A79F; }
 /* chosen: the border thickens inward, so nothing moves */
 .card:has(input:checked) { box-shadow: inset 0 0 0 3px var(--ink); }
 .card:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: inset 0 0 0 3px var(--ink), 0 0 0 7px var(--pencil); }
@@ -52,9 +53,10 @@
 .tag {
   font-size: 15px; font-weight: 800; letter-spacing: 0; line-height: 1.5; color: var(--ink);
   background: var(--pencil); padding: 1px 8px; border-radius: 3px;
-  opacity: 0; transform: translateX(-6px); transition: opacity .2s var(--ease-out), transform .2s var(--ease-out);
+  visibility: hidden; opacity: 0; transform: translateX(-6px);
+  transition: opacity .2s var(--ease-out), transform .2s var(--ease-out), visibility 0s linear .2s;
 }
-.card:has(input:checked) .tag { opacity: 1; transform: none; }
+.card:has(input:checked) .tag { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
 
 .pers { font-size: 17px; font-weight: 600; color: var(--ink-soft); margin-top: 6px; line-height: 1.4; }
 .bonus { font-size: 16px; font-weight: 700; margin-top: 10px; }
@@ -99,7 +101,16 @@
   .choose { padding-left: 16px; padding-right: 16px; }
   .head { flex-direction: column; align-items: flex-start; gap: 10px; }
   .head .lead { text-align: left; }
-  .cards { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 20px; }
-  .card { grid-template-columns: 112px minmax(0, 1fr); column-gap: 16px; padding: 16px; }
-  .foot { grid-template-columns: minmax(0, 1fr); }
+  .page { padding-top: 20px; }
+  .head h1 { font-size: 44px; }
+  .head .lead { font-size: 17px; max-width: none; }
+  .head { padding-bottom: 12px; }
+  .cards { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 14px; }
+  .card { grid-template-columns: 88px minmax(0, 1fr); column-gap: 14px; padding: 12px 14px 14px; }
+  .name { font-size: 26px; }
+  .pers { font-size: 15px; margin-top: 2px; line-height: 1.35; }
+  .bonus { font-size: 15px; margin-top: 6px; }
+  .evo { margin-top: 4px; }
+  .choose .notice { margin-top: 14px; }
+  .foot { grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 16px; }
 }

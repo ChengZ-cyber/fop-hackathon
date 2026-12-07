@@ -28,6 +28,7 @@
         <h2 id="items-title">Shop items</h2>
         <span class="count" id="items-count"></span>
       </div>
+      <div class="notice" id="items-notice" role="status" aria-live="polite" hidden></div>
       <div class="scroll">
         <table class="table items">
           <thead><tr><th scope="col"><span class="sr">Picture</span></th><th scope="col">ID</th><th scope="col">Item</th><th scope="col">Effect</th><th scope="col" class="num">Price</th><th scope="col"><span class="sr">Delete</span></th></tr></thead>
@@ -54,6 +55,7 @@
           <option value="STREAK_SHIELD">Streak shield (STREAK_SHIELD)</option>
         </select>
       </label>
+      <div class="notice" id="add-notice" role="status" aria-live="polite" hidden></div>
       <button class="btn" id="add-btn" type="submit">Add to shop</button>
     </form>
   </div>

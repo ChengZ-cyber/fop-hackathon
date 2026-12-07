@@ -15,7 +15,7 @@
   background: linear-gradient(90deg, var(--frame-light) 0 7%, var(--frame) 7% 80%, var(--frame-dark) 80% 100%);
 }
 .floor { position: absolute; left: 0; right: 0; bottom: var(--floor); border-top: 6px solid var(--ink); }
-.floor::after { content: ""; position: absolute; inset: 6px 0 auto; height: var(--floor); background: #EFEBDF; }
+.floor::after { content: ""; position: absolute; inset: 0 0 auto; height: var(--floor); background: #EFEBDF; }
 
 .marks { list-style: none; position: absolute; inset: 0; pointer-events: none; }
 .marks li { position: absolute; left: var(--frame-x); display: flex; align-items: center; transform: translateY(50%); }
