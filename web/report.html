@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudyPal · Weekly Report</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/report.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="home.html">StudyPal</a>
+  <nav aria-label="Main">
+    <a href="home.html">Home</a>
+    <a href="shop.html">Shop</a>
+    <a href="story.html">Story</a>
+    <a href="report.html" aria-current="page">Report</a>
+  </nav>
+  <span class="spacer"></span>
+  <span class="coins" aria-label="Coins">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FBFAF6" stroke="#23262B" stroke-width="2.5"/><path d="M12 6.5v11M9 9.5h4.5a2 2 0 010 4H10a2 2 0 000 4h5" fill="none" stroke="#23262B" stroke-width="2" stroke-linecap="round"/></svg>
+    <span id="coins">—</span>
+  </span>
+  <a class="logout" href="index.html">Logout</a>
+</header>
+
+<main class="report">
+  <div class="floor" aria-hidden="true"></div>
+
+  <section class="intro">
+    <h1>Weekly Report</h1>
+    <p class="lead"><span id="lead-name">Your companion</span> sums up your last 7 days of study, adds some advice, and saves a copy as a text file.</p>
+    <button class="btn" id="print" type="button">Print this week's report</button>
+    <div class="notice" id="notice" role="status" aria-live="polite" hidden></div>
+    <p class="saved" id="saved" hidden><span>Saved to</span> <code id="path"></code></p>
+  </section>
+
+  <!-- The printout: a strip of paper fed out from under the green lintel -->
+  <div class="feed">
+    <div class="stub" id="stub" aria-hidden="true"><span>Nothing printed yet</span></div>
+    <article class="strip" id="strip" aria-live="polite" aria-label="Weekly report" tabindex="0" hidden>
+      <header class="strip-head">
+        <p class="stamp" id="stamp"></p>
+        <p class="offline" id="offline" hidden>AI offline · advice is a backup tip</p>
+      </header>
+      <pre class="text" id="report-text"></pre>
+    </article>
+  </div>
+
+  <div class="stage">
+    <div class="pet" id="pet"></div>
+    <p class="bubble" id="bubble" hidden></p>
+  </div>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/report.js"></script>
+</body>
+</html>
