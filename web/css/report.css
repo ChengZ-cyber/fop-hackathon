@@ -7,7 +7,7 @@
   height: calc(100vh - 64px); min-height: 620px;
 }
 .floor { position: absolute; left: 0; right: 0; bottom: 56px; border-top: 6px solid var(--ink); }
-.floor::after { content: ""; position: absolute; inset: 6px 0 auto; height: 56px; background: #EFEBDF; }
+.floor::after { content: ""; position: absolute; inset: 0 0 auto; height: 56px; background: #EFEBDF; }
 
 /* ---------- left: what this page does, and the one action ---------- */
 .intro {

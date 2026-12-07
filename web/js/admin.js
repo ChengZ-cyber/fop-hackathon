@@ -7,10 +7,14 @@
   var $ = function (id) { return document.getElementById(id); };
   var knownIds = null;      // item IDs shown last time, so a newly added row can be marked
 
-  function notice(kind, html) {
-    var n = $("notice"); n.className = "notice" + (kind ? " " + kind : ""); n.innerHTML = html; n.hidden = false;
+  // Each message shows next to what caused it, so nothing else on the page jumps:
+  //   "notice"       under the title, for a table that failed to load
+  //   "items-notice" in the Shop items sheet, for Delete
+  //   "add-notice"   inside the form, above "Add to shop"
+  function notice(where, kind, html) {
+    var n = $(where); n.className = "notice" + (kind ? " " + kind : ""); n.innerHTML = html; n.hidden = false;
   }
-  function clearNotice() { $("notice").hidden = true; }
+  function clearNotice(where) { $(where).hidden = true; }
   function kindWord(type) { return type === "FOOD" ? "Food" : type === "TOY" ? "Toy" : type; }
   function plural(n, word) { return n + " " + word + (n === 1 ? "" : "s"); }
 
@@ -36,7 +40,7 @@
 
   function loadItems() {
     return api("/api/admin/items").then(function (r) {
-      if (!r.ok) { notice("error", errorHtml(r)); return; }
+      if (!r.ok) { notice("notice", "error", errorHtml(r)); return; }
       renderItems(r.items);
     });
   }
@@ -57,11 +61,11 @@
       return;
     }
     clearTimeout(disarmTimer); armed = null;
-    clearNotice();
+    clearNotice("items-notice");
     busy(btn, "Deleting…");
     api("/api/admin/items/delete", { itemId: btn.dataset.id }).then(function (r) {
-      if (!r.ok) { idle(btn); btn.classList.remove("confirm"); btn.textContent = "Delete"; notice("error", errorHtml(r)); return; }
-      notice("", esc(r.message));
+      if (!r.ok) { idle(btn); btn.classList.remove("confirm"); btn.textContent = "Delete"; notice("items-notice", "error", errorHtml(r)); return; }
+      notice("items-notice", "", esc(r.message));
       loadItems();
     });
   });
@@ -81,7 +85,7 @@
   $("add-form").addEventListener("submit", function (ev) {
     ev.preventDefault();
     var btn = $("add-btn"), type = selectedType();
-    clearNotice();
+    clearNotice("add-notice");
     busy(btn, "Adding…");
     api("/api/admin/items/add", {
       type: type,
@@ -90,8 +94,8 @@
       valueOrEffect: type === "FOOD" ? $("f-xp").value.trim() : $("f-effect").value
     }).then(function (r) {
       idle(btn);
-      if (!r.ok) { notice("error", errorHtml(r)); return; }
-      notice("", esc(r.message));
+      if (!r.ok) { notice("add-notice", "error", errorHtml(r)); return; }
+      notice("add-notice", "", esc(r.message));
       $("f-name").value = ""; $("f-price").value = ""; $("f-xp").value = "";
       loadItems();
     });
@@ -115,7 +119,7 @@
 
   function loadStudents() {
     return api("/api/admin/students").then(function (r) {
-      if (!r.ok) { notice("error", errorHtml(r)); return; }
+      if (!r.ok) { notice("notice", "error", errorHtml(r)); return; }
       renderStudents(r.students);
     });
   }
