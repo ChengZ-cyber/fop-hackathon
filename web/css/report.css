@@ -1,0 +1,128 @@
+/* Weekly Report: the report is a strip of paper fed out from under the
+   green lintel, hanging down the wall to the floor; the companion stands beside it. */
+
+.report {
+  position: relative; display: grid;
+  grid-template-columns: clamp(290px, 25vw, 430px) clamp(600px, 52vw, 840px) minmax(0, 1fr);
+  height: calc(100vh - 64px); min-height: 620px;
+}
+.floor { position: absolute; left: 0; right: 0; bottom: 56px; border-top: 6px solid var(--ink); }
+.floor::after { content: ""; position: absolute; inset: 6px 0 auto; height: 56px; background: #EFEBDF; }
+
+/* ---------- left: what this page does, and the one action ---------- */
+.intro {
+  position: relative; z-index: 1;
+  padding: clamp(28px, 6vh, 64px) clamp(20px, 2.4vw, 40px) 80px clamp(20px, 3.4vw, 64px);
+  display: flex; flex-direction: column; align-items: flex-start; gap: clamp(14px, 2.4vh, 22px);
+}
+.intro h1 { font-size: clamp(44px, 4.2vw, 68px); font-weight: 800; letter-spacing: -.035em; line-height: .95; }
+.lead { font-size: clamp(18px, 1.4vw, 21px); font-weight: 600; max-width: 30ch; }
+.intro .btn { width: 100%; max-width: 340px; padding: 0 18px; white-space: nowrap; }
+.saved { font-size: 17px; font-weight: 600; display: flex; flex-direction: column; gap: 6px; }
+.saved[hidden] { display: none; }
+.saved code {
+  font: 700 15px/1.3 Consolas, "Cascadia Mono", Menlo, monospace; overflow-wrap: anywhere;
+  background: var(--paper); border: 3px solid var(--ink); border-radius: var(--radius); padding: 6px 10px;
+}
+
+/* ---------- middle: the paper strip ---------- */
+.feed { position: relative; z-index: 1; min-width: 0; }
+/* the lintel's slot the paper comes out of */
+.feed::before { content: ""; position: absolute; top: 0; left: -14px; right: -14px; height: 10px; background: var(--frame-dark); border-radius: 0 0 4px 4px; z-index: 3; }
+
+.stub, .strip {
+  position: absolute; left: 0; right: 0; top: 0;
+  background: var(--paper); border: 3px solid var(--ink); border-top: 0;
+}
+/* torn zig-zag foot: one drawn edge, paper teeth with a continuous ink line */
+.stub::after, .strip::after {
+  content: ""; position: absolute; left: -3px; right: -3px; bottom: -11px; height: 12px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='12' viewBox='0 0 16 12'%3E%3Cpath d='M0 0L8 10L16 0' fill='%23FFFFFF' stroke='%2323262B' stroke-width='3' stroke-linejoin='miter'/%3E%3C/svg%3E") 0 0 / 16px 12px repeat-x;
+}
+
+/* the blank printer stock waiting under the lintel: a long ruled stub */
+.stub {
+  height: clamp(150px, 30vh, 300px); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 18px;
+  background: var(--paper) repeating-linear-gradient(transparent 0 30px, var(--wall-line) 30px 33px);
+  box-shadow: 0 6px 12px rgba(35, 38, 43, .1);
+}
+.stub span { background: var(--paper); padding: 2px 10px; }
+.stub span { font-size: 16px; font-weight: 700; color: var(--ink-soft); }
+.stub[hidden] { display: none; }
+/* while the backend is writing, the stub trembles like a printer at work */
+.stub.working { animation: shiver .18s linear infinite; }
+@keyframes shiver { 50% { transform: translateY(2px); } }
+
+.strip {
+  bottom: 70px; display: flex; flex-direction: column;
+  box-shadow: 0 14px 28px rgba(35, 38, 43, .14), 0 2px 4px rgba(35, 38, 43, .08);
+  outline-offset: -8px;
+}
+.strip[hidden] { display: none; }
+.strip.feeding { animation: feed 1.6s var(--ease-out) both; }
+.strip.pulling { animation: pull .35s cubic-bezier(.5, 0, .75, 0) both; }
+@keyframes feed { from { clip-path: inset(0 -20px 100% -20px); } to { clip-path: inset(0 -20px -30px -20px); } }
+@keyframes pull { from { clip-path: inset(0 -20px -30px -20px); } to { clip-path: inset(0 -20px 100% -20px); } }
+
+.strip-head {
+  flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+  margin: 26px clamp(20px, 2vw, 44px) 0; padding-bottom: 12px; border-bottom: 3px dashed var(--ink);
+}
+.stamp { font-family: var(--hand); font-size: clamp(24px, 2vw, 30px); line-height: 1; }
+.offline { font-size: 17px; font-weight: 800; border: 3px solid var(--ink); border-radius: var(--radius); background: #FFF6D6; padding: 3px 12px; }
+.offline[hidden] { display: none; }
+/* "more below" cue: a paper fade over the last lines while the text still scrolls */
+.strip.more::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 56px; z-index: 2; pointer-events: none;
+  background: linear-gradient(rgba(255, 255, 255, 0), var(--paper) 85%);
+}
+/* Monospace on purpose: the backend lines its columns up with spaces. */
+.text {
+  flex: 1; min-height: 0; overflow-y: auto;
+  margin: 0; padding: 16px clamp(20px, 2vw, 44px) 28px;
+  font: 400 clamp(17px, 1.3vw, 21px)/1.5 Consolas, "Cascadia Mono", Menlo, monospace;
+  color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4;
+}
+
+/* ---------- right: the companion on the floor ---------- */
+.stage { position: relative; z-index: 1; min-width: 0; }
+.pet {
+  --s: .64;
+  position: absolute; bottom: 54px; left: 50%;
+  width: min(44vh, 22vw, 400px); aspect-ratio: 1; margin-left: calc(min(44vh, 22vw, 400px) / -2);
+  transform: scale(var(--s)); transform-origin: 50% 100%;
+}
+.pet img { width: 100%; height: 100%; display: block; overflow: visible; }
+.pet.hop { animation: hop .5s var(--ease-out); }
+@keyframes hop { 40% { transform: scale(var(--s)) scaleY(.9) scaleX(1.06); } }
+
+.bubble {
+  position: absolute; width: max-content; max-width: min(240px, 92%); z-index: 2;
+  background: var(--paper); border: 3px solid var(--ink); border-radius: 14px;
+  padding: 12px 16px; font-size: 19px; font-weight: 600; line-height: 1.3;
+  animation: write-in .4s var(--ease-out) both;
+}
+.bubble::before, .bubble::after { content: ""; position: absolute; left: 28px; clip-path: polygon(0 0, 100% 0, 15% 100%); }
+.bubble::before { bottom: -19px; width: 26px; height: 19px; background: var(--ink); }
+.bubble::after { bottom: -13px; left: 32px; width: 18px; height: 13px; background: var(--paper); }
+@keyframes write-in { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+
+@media (max-height: 800px) {
+  .text { line-height: 1.38; }
+}
+@media (min-width: 1600px) {
+  .intro { padding-top: 12vh; }
+  .saved, .stub span { font-size: 20px; }
+  .saved code { font-size: 18px; }
+  .intro .btn { font-size: 21px; height: 64px; }
+}
+
+@media (max-width: 1200px) {
+  .report { grid-template-columns: clamp(270px, 30vw, 360px) minmax(0, 1fr); }
+  .stage { display: none; }
+}
+@media (max-width: 900px) {
+  .report { grid-template-columns: 1fr; height: auto; }
+  .intro { padding-bottom: 24px; }
+  .feed { height: 80vh; margin: 0 16px 90px; }
+}
