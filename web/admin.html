@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudyPal · Admin</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="admin.html">StudyPal</a>
+  <nav aria-label="Main">
+    <a href="admin.html" aria-current="page">Admin</a>
+  </nav>
+  <span class="spacer"></span>
+  <a class="logout" href="index.html">Logout</a>
+</header>
+
+<main class="admin">
+  <h1>Admin</h1>
+  <div class="notice" id="notice" role="status" aria-live="polite" hidden></div>
+
+  <div class="top">
+    <!-- What the shop sells right now -->
+    <section class="sheet" aria-labelledby="items-title">
+      <div class="sheet-head">
+        <h2 id="items-title">Shop items</h2>
+        <span class="count" id="items-count"></span>
+      </div>
+      <div class="scroll">
+        <table class="table items">
+          <thead><tr><th scope="col"><span class="sr">Picture</span></th><th scope="col">ID</th><th scope="col">Item</th><th scope="col">Effect</th><th scope="col" class="num">Price</th><th scope="col"><span class="sr">Delete</span></th></tr></thead>
+          <tbody id="items"><tr class="empty"><td colspan="6">Loading items…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Add a new FOOD or TOY: the backend checks every value -->
+    <form class="sheet add" id="add-form" autocomplete="off" aria-labelledby="add-title">
+      <h2 id="add-title">Add an item</h2>
+      <fieldset class="type">
+        <legend>Type</legend>
+        <label><input type="radio" name="type" value="FOOD" checked> Food</label>
+        <label><input type="radio" name="type" value="TOY"> Toy</label>
+      </fieldset>
+      <label class="stack">Name<input class="field" name="name" id="f-name" maxlength="40"></label>
+      <label class="stack"><span>Price <small>in coins</small></span><input class="field" name="price" id="f-price" inputmode="numeric"></label>
+      <label class="stack" id="xp-wrap">XP it gives<input class="field" id="f-xp" inputmode="numeric"></label>
+      <label class="stack" id="effect-wrap" hidden>Effect
+        <select class="field" id="f-effect">
+          <option value="XP_BOOST">XP boost (XP_BOOST)</option>
+          <option value="COIN_BOOST">Coin boost (COIN_BOOST)</option>
+          <option value="STREAK_SHIELD">Streak shield (STREAK_SHIELD)</option>
+        </select>
+      </label>
+      <button class="btn" id="add-btn" type="submit">Add to shop</button>
+    </form>
+  </div>
+
+  <!-- Every student account and its companion -->
+  <section class="sheet" aria-labelledby="students-title">
+    <div class="sheet-head">
+      <h2 id="students-title">Students</h2>
+      <span class="count" id="students-count"></span>
+    </div>
+    <div class="scroll">
+      <table class="table students">
+        <thead><tr><th scope="col">Student</th><th scope="col">Companion</th><th scope="col" class="num">Level</th><th scope="col" class="num">Coins</th><th scope="col" class="num">Streak</th><th scope="col" class="num">Day</th></tr></thead>
+        <tbody id="students"><tr class="empty"><td colspan="6">Loading students…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/items.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

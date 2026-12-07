@@ -1,0 +1,97 @@
+/* Admin: plain working tables and one form on the wall.
+   Same paper, 3px ink strokes and 5px rules as the rest of StudyPal; no companion here. */
+
+.admin {
+  max-width: 1500px; margin: 0 auto;
+  padding: clamp(22px, 4vh, 40px) clamp(20px, 3.4vw, 56px) 56px;
+  display: flex; flex-direction: column; gap: clamp(16px, 2.4vh, 28px);
+}
+.admin h1 { font-size: clamp(44px, 4.4vw, 68px); font-weight: 800; letter-spacing: -.035em; line-height: .95; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.top { display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 28vw, 420px); gap: clamp(16px, 2vw, 28px); align-items: start; }
+
+/* a sheet = one paper panel with a heading and a 5px ink rule under it */
+.sheet { background: var(--paper); border: 3px solid var(--ink); border-radius: var(--radius); padding: 18px 22px 22px; min-width: 0; }
+.sheet-head { display: flex; align-items: baseline; gap: 14px; }
+.sheet h2 { font-size: 22px; font-weight: 800; line-height: 1.15; }
+.sheet .count { font-size: 17px; font-weight: 700; color: var(--ink-soft); }
+.scroll { overflow-x: auto; margin-top: 12px; }
+
+/* ---------- tables ---------- */
+.table { width: 100%; border-collapse: collapse; font-size: 18px; }
+.table th {
+  text-align: left; font-size: 15px; font-weight: 800; color: var(--ink-soft);
+  padding: 0 12px 8px; border-bottom: 5px solid var(--ink); white-space: nowrap;
+}
+.table td { padding: 10px 12px; border-bottom: 3px solid var(--wall-line); vertical-align: middle; }
+.table tr:last-child td { border-bottom: 0; }
+.table .num { text-align: right; }
+.table tbody tr { transition: background-color .2s var(--ease-out); }
+.table tbody tr:hover { background: #FAF8F2; }
+.table .empty td { color: var(--ink-soft); font-weight: 600; padding: 18px 12px; }
+.table .muted { color: var(--ink-soft); font-weight: 600; }
+.table .id { font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
+
+.items .art { width: 48px; padding-right: 0; }
+.items .art svg { display: block; width: 44px; height: 44px; }
+.items .name { font-weight: 800; white-space: nowrap; }
+.items .name small { display: block; font-size: 15px; font-weight: 600; color: var(--ink-soft); }
+.items .effect { color: var(--frame); font-weight: 700; }
+.items .price { font-weight: 800; font-size: 22px; white-space: nowrap; }
+.items .price small { font-size: 15px; font-weight: 700; color: var(--ink-soft); margin-left: 4px; }
+.items .act { width: 1%; text-align: right; white-space: nowrap; }
+.items .btn.secondary { height: 44px; padding: 0 18px; font-size: 17px; }
+/* second press confirms: the outline goes solid ink so the change is unmissable */
+.items .btn.secondary.confirm { border-color: var(--ink); color: var(--ink); background: var(--wall-line); }
+
+/* the signature: a newly added item gets the doorframe's fresh pencil mark under its row */
+.items tr.fresh td { position: relative; }
+.items tr.fresh td::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 5px; background: var(--ink);
+  animation: pencil-in .8s var(--ease-out) both;
+}
+.items tr.fresh td:first-child::after { border-radius: 3px 0 0 3px; }
+.items tr.fresh td:last-child::after { border-radius: 0 3px 3px 0; }
+.items tr.fresh .name { animation: write-in .5s var(--ease-out) .5s both; }
+@keyframes pencil-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes write-in { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+
+.students .who { font-weight: 800; }
+.students .species { font-size: 15px; font-weight: 700; color: var(--ink-soft); margin-left: 6px; }
+
+/* ---------- add form ---------- */
+.add { display: flex; flex-direction: column; gap: 14px; }
+.add h2 { padding-bottom: 8px; border-bottom: 5px solid var(--ink); }
+.stack { display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 800; }
+.stack small { font-size: 15px; font-weight: 600; color: var(--ink-soft); }
+.stack[hidden] { display: none; }
+.stack .field { width: 100%; }
+
+/* Food / Toy as a two-part switch built from real radio buttons */
+.type { border: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+.type legend { font-size: 15px; font-weight: 800; margin-bottom: 6px; }
+.type label {
+  height: 52px; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
+  border: 3px solid var(--ink); font-weight: 800; font-size: 19px; background: var(--paper); color: var(--ink-soft);
+  transition: background-color .15s var(--ease-out), color .15s var(--ease-out);
+}
+.type label:first-of-type { border-radius: var(--radius) 0 0 var(--radius); border-right-width: 0; }
+.type label:last-of-type { border-radius: 0 var(--radius) var(--radius) 0; }
+.type label:hover { color: var(--ink); background: #F1EEE5; }
+.type input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.type label:has(input:checked) { background: var(--ink); color: var(--wall); }
+.type label:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 7px var(--pencil); position: relative; z-index: 1; }
+.add .btn { margin-top: 4px; }
+
+/* bigger desk text on a 1920 projector */
+@media (min-width: 1600px) {
+  .sheet h2 { font-size: 27px; }
+  .table { font-size: 20px; }
+  .table th, .stack, .type legend { font-size: 17px; }
+  .sheet .count { font-size: 20px; }
+}
+
+@media (max-width: 1000px) {
+  .top { grid-template-columns: minmax(0, 1fr); }
+}
