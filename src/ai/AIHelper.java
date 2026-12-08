@@ -65,12 +65,20 @@ public class AIHelper {
         }
 
         int colon = json.indexOf(':', indexContent);
-        // the value must be a string: the char right after the colon must be '"'
-        int valueStart = json.indexOf('"', colon + 1);
-        if (valueStart != colon + 1) {
+        // the value must be a string: skip whitespace after the colon, then require '"'
+        int p = colon + 1;
+        while (p < json.length()) {
+            char c = json.charAt(p);
+            if (c == ' ' || c == '\t' || c == '\n' || c == '\r') {
+                p++;
+            } else {
+                break;
+            }
+        }
+        if (p >= json.length() || json.charAt(p) != '"') {
             throw new AIServiceException("AI reply content is not text (null or refusal).");
         }
-        int open = valueStart;
+        int open = p;
 
         // step 2: scan forward for the closing quote.
         // A backslash means the next char is escaped (\" or \n) - skip the pair,
