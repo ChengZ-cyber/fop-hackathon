@@ -45,5 +45,4 @@ web/          HTML / CSS / JS pages and companion images
 seed/         Initial data, copied into data/ on first run
 data/         Runtime data (created automatically)
 reports/      Generated weekly reports
-docs/         Team design documents
 ```
