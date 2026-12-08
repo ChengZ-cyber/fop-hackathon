@@ -270,3 +270,50 @@ Claude Code 写完每个部分后，Cheng 要能自己讲清楚：
 - Exception 是在哪里 throw、在哪里 catch、怎么显示在网页上
 
 看不懂的地方先问清楚，不要直接交上去。
+
+---
+
+## 9. Phase 3 — 新功能（12/8 决定）
+
+> 共用合约在 `docs/phase3-plan.md`（新签名、新 API 字段、Home 的 hook）。组员的任务在 `docs/phase3-jiahao.md`、`phase3-yunxian.md`、`phase3-jianbao.md`。
+> 分工原则：功能尽量分给组员（commit 量平均），Cheng 只做 hook、`ApiServer` 接线和自己页面里的改动。
+
+### 9.0 先做的协调
+- [ ] 把 `phase3-plan.md` 发到群里确认；确认后把它第 6 节的内容补进 `FRAMEWORK.md`
+- [ ] `CLAUDE.md` 的负责人表加上新文件：`web/js/timer.js` + `web/css/timer.css` → Jianbao；`web/js/feedback.js` + `web/css/feedback.css` → Yunxian（不然组员的 Claude Code 会以为 `web/` 全部是 Cheng 的而拒绝改）
+- [ ] 提醒 Jiahao 先做 J0：现在 `main` 编译不过（7 个错误，名字和 FRAMEWORK 6.2 不一致）
+
+### 9.1 C0 Home 的 hook（Must，最先做，组员的前端要等它）
+一个小 PR，合并后在群里通知 Yunxian 和 Jianbao 开工。内容照 `phase3-plan.md` 第 5 节：
+- 建 4 个空白文件，开头写负责人和对应的任务文件：`web/js/timer.js`、`web/css/timer.css`（Jianbao）、`web/js/feedback.js`、`web/css/feedback.css`（Yunxian）
+- `home.html`：
+  - 引用两个 CSS
+  - script 顺序 `api.js` → `home.js` → `timer.js` → `feedback.js`
+  - 加 `<div id="timer-slot"></div>`（"Log it" 表单正上方）
+  - 加 `<div id="rest-slot"></div>`（`#entries` 下面）
+- `home.js`：
+  - `window.homeHooks = { username, getStatus(), openConfirm(prefill) }`
+    - `username` 从 `guard()` 回传的 `/api/me` 拿
+    - `openConfirm`：打开现有的确认表单、填好 minutes（以及 subject / mood，有的话）、隐藏 ask 表单，focus 到 subject；lead 文字改成 `Timer stopped at {N} min. What did you study?`
+  - `renderStatus` 最后发 `studypal:status`（`detail.status`）
+  - log 成功、`#result` 写好之后发 `studypal:logged`（`detail.result`、`detail.entry`、`detail.status`、`detail.before`）。`before` = 更新之前的那个 `status`
+- 测试：页面照常运作，Console 没有错误（空白文件不能 404）
+
+### 9.2 C1 `ApiServer` 新字段（Must，等对应的后端 PR 合并后各加各的）
+照 `phase3-plan.md` 第 4 节：
+- `/api/status`：`needsRest`（`s.needsRest()`，Yunxian Y1）、`restMinutes`（`Student.REST_MINUTES`，**不能写死 200**）、`restLine`（needsRest 时用 `c.getRestLine()`，Jianbao B1，否则 `""`）
+- `studyResultJson`：`breakdown` 对象（5 个 getter，Jiahao J1）
+- `/api/report/weekly`：`subjects[]`（`getWeekSubjects` + `getWeekMinutes`，Jiahao J3）；两个 array 长度不一样时只取较短的，不能 crash
+- 同时更新本文件第 4 节的 JSON 例子
+
+### 9.3 C2 周报科目横条（Must，等 C1 的 `subjects` 有了才能接）
+- `report.html` / `report.js` / `report.css`：在报告纸条旁边，每个科目一条横条，宽度 = 这个科目的分钟 ÷ 最多的那个科目的分钟（纯显示比例，不是游戏规则），旁边写分钟数
+- `subjects` 是空 array 时显示 `No study logged this week yet.`；字段不存在时整块不显示
+
+### 9.4 C3 Home 刻度分段（Must，随时可以做）
+- 等级无限后，`renderMarks` 每一级画一条刻度，Lv 30 时会挤在一起
+- 照 Story 页的做法：刻度太多时只显示最近几级 + 最下面一条 `earlier` 标签（`Lv 1–N`），数量按墙的高度算
+
+### 9.5 合并前检查组员的前端
+- `timer.js` / `feedback.js` 合并前用网页看一遍：颜色、字体、间距要符合 `DESIGN.md`，不符合就在 PR 里留言，或者合并后再调（只改 CSS）
+- 最后照 `phase3-plan.md` 第 7 节的清单全部测一次
