@@ -23,6 +23,9 @@
 .marks .label { font-family: var(--hand); font-size: clamp(21px, 1.9vw, 27px); line-height: 1; margin-left: 14px; white-space: nowrap; color: var(--ink); }
 .marks li.future .line { background: repeating-linear-gradient(90deg, var(--ink) 0 12px, transparent 12px 20px); opacity: .5; }
 .marks li.future .label { color: var(--ink-soft); }
+/* "earlier" stands for the old marks that no longer fit: a solid (already reached) but faded line */
+.marks li.earlier .line { opacity: .35; }
+.marks li.earlier .label { color: var(--ink-soft); }
 .marks li.fresh .line { animation: pencil-in .8s var(--ease-out) both; }
 .marks li.fresh .label { animation: write-in .5s var(--ease-out) .55s both; }
 @keyframes pencil-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
