@@ -15,6 +15,7 @@ import model.Toy;
  */
 public class ShopManager {
 
+    private static final int MAX_NAME_LENGTH = 20;
     private static final int MAX_ITEMS = 50;
     private static final String SHOP_FILE = "data" + java.io.File.separator + "shop.txt";
     private static final String INVENTORY_FILE = "data" + java.io.File.separator + "inventory.txt";
@@ -80,6 +81,9 @@ public class ShopManager {
         // into two lines, so neither is allowed in a name.
         if (name.indexOf('|') != -1 || name.indexOf('\n') != -1 || name.indexOf('\r') != -1) {
             throw new InvalidInputException("Name cannot contain '|' or line breaks.");
+        }
+        if (name.length() > MAX_NAME_LENGTH) {
+            throw new InvalidInputException("Name cannot be longer than " + MAX_NAME_LENGTH + " characters.");
         }
         if (price <= 0) {
             throw new InvalidInputException("Price must be greater than 0.");
@@ -178,6 +182,9 @@ public class ShopManager {
                 System.out.println("Warning: bad item in inventory.txt skipped: " + invLines[i]);
                 continue;
             }
+            // An ID that is still in a bag must never be handed out again,
+            // even if the shop no longer sells that item.
+            updateNextNumbers(item.getId());
             Student s = um.findStudent(username);
             if (s == null) {
                 System.out.println("Warning: unknown student '" + username + "' in inventory.txt, skipped.");
