@@ -8,9 +8,15 @@
   background: var(--brick-wash);
 }
 
-/* the reminder note, handwriting style like the doorframe theme */
+#tape.rest span { 
+  background: var(--brick); 
+}
+
+/* the reminder as a paper note pinned under the tape */
 .rest-note {
-  background: var(--frame);
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: var(--radius);
   color: var(--ink);
   font-family: var(--hand);
   padding: 10px 14px;
@@ -18,14 +24,15 @@
 }
 
 .rest-note small {
-  color: var(--pencil);
+  color: var(--ink-soft);
+  font-family: var(--sans);          /* small info text: regular font, the hand font is hard to read at that size */
 }
 
 /* F2d: the XP breakdown line under #result */
 .breakdown {
-  color: var(--pencil);
+  font-size: 16px; 
+  color: var(--ink-soft);
   font-family: var(--sans);
-  font-size: 13px;
   margin: 4px 0 0;
 }
 
@@ -33,7 +40,7 @@
 .xp-float {
   position: absolute;
   right: 0;
-  top: -22px;
+  top: -6px;
   color: var(--ink);
   font-family: var(--hand);
   font-weight: bold;
@@ -41,12 +48,11 @@
   animation: xp-float-up 1.2s ease-out forwards;
 }
 
+/* the host wrapper gets position:relative so the float anchors to the bar area */
+.xp-float-host { position: relative; }
+
 @keyframes xp-float-up {
   from { opacity: 1; transform: translateY(0); }
   to   { opacity: 0; transform: translateY(-28px); }
 }
 
-/* no animation for users who turned them off: show nothing moving */
-@media (prefers-reduced-motion: reduce) {
-  .xp-float { animation: none; opacity: 0; }
-}
