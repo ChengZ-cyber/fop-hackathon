@@ -2,10 +2,6 @@ package model;
 
 import exception.InvalidInputException;
 
-/**
- * STUB - base class for an item sold in the shop (Food or Toy).
- * Owner: Jianbao
- */
 public abstract class ShopItem {
 
     private String id;
