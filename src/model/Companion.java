@@ -60,4 +60,7 @@ public abstract class Companion {
 
     /** Preset line used when the AI is unavailable */
     public abstract String getFallbackLine();
+    
+    /** A line the companion says when the student has studied a lot today and should rest. */
+    public abstract String getRestLine();
 }

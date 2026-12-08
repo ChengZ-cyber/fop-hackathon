@@ -16,6 +16,14 @@ public class Dragon extends Companion {
         "Together we'll climb to the top of the mountain!",
         "Victory is ours, partner! Rest, then roar again!"
     };
+
+    private static final String[] REST_LINES = {
+        "Even dragons land to rest their wings! Take five, partner!",
+        "A fierce day of study! Now rest, so tomorrow we roar louder!",
+        "Even fire needs fuel. Eat, drink, and recover!",
+        "You crushed it today! Recharge, and the next challenge is ours!"
+    };
+
     public Dragon(String name, int totalXp) {
         super(name, totalXp);
     }
@@ -47,5 +55,9 @@ public class Dragon extends Companion {
     /** Picks one line at random. nextInt(n) gives a number from 0 to n-1. */
     public String getFallbackLine() {
         return LINES[RANDOM.nextInt(LINES.length)];
+    }
+    /** Picks one rest line at random, in the dragon's bold voice. */
+    public String getRestLine() {
+        return REST_LINES[RANDOM.nextInt(REST_LINES.length)];
     }
 }
