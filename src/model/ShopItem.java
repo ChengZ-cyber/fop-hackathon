@@ -2,6 +2,11 @@ package model;
 
 import exception.InvalidInputException;
 
+/**
+ * Base class for an item sold in the shop (Food or Toy).
+ * Owner: Jianbao
+ */
+
 public abstract class ShopItem {
 
     private String id;
