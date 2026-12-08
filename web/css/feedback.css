@@ -3,4 +3,50 @@
    Use only the colour and font variables in style.css (see DESIGN.md); no new colours.
    Support @media (prefers-reduced-motion: reduce). */
 
-/* TODO(yunxian) */
+/* F3: the today-tape turns to the warning colour while the student should rest */
+#tape.rest {
+  background: var(--brick-wash);
+}
+
+/* the reminder note, handwriting style like the doorframe theme */
+.rest-note {
+  background: var(--frame);
+  color: var(--ink);
+  font-family: var(--hand);
+  padding: 10px 14px;
+  margin-top: 10px;
+}
+
+.rest-note small {
+  color: var(--pencil);
+}
+
+/* F2d: the XP breakdown line under #result */
+.breakdown {
+  color: var(--pencil);
+  font-family: var(--sans);
+  font-size: 13px;
+  margin: 4px 0 0;
+}
+
+/* F2b: "+N XP" floats up from the XP bar and fades out */
+.xp-float {
+  position: absolute;
+  right: 0;
+  top: -22px;
+  color: var(--ink);
+  font-family: var(--hand);
+  font-weight: bold;
+  pointer-events: none;          /* never blocks clicks */
+  animation: xp-float-up 1.2s ease-out forwards;
+}
+
+@keyframes xp-float-up {
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(-28px); }
+}
+
+/* no animation for users who turned them off: show nothing moving */
+@media (prefers-reduced-motion: reduce) {
+  .xp-float { animation: none; opacity: 0; }
+}
