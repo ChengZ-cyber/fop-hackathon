@@ -6,8 +6,8 @@
 #    StudyPal still runs: every AI feature switches to offline (fallback) content.
 
 # Your API key (the team shares one; get it by private message)
-API_KEY=
+API_KEY=your_key_here
 # Full URL of the chat API endpoint (to be confirmed from the ILMUCode docs)
-API_URL=
+API_URL=https://api.ilmu.ai/v1/chat/completions 
 # Model name to send in each request (to be confirmed from the ILMUCode docs)
-MODEL=
+MODEL=ilmu-glm-5.3

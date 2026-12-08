@@ -42,8 +42,8 @@ public class AIHelper {
             if(checkpos < 0){
                 continue;    // malformed line (no '='): skip, never crash
             }
-            String key = line.substring(0, checkpos);
-            String keyValue = line.substring(checkpos + 1);
+            String key = line.substring(0, checkpos).trim();
+            String keyValue = line.substring(checkpos + 1).trim();
             if(key.equals("API_KEY") && !keyValue.trim().equals("")){
                 apiKey = keyValue;
             }else if(key.equals("API_URL") && !keyValue.trim().equals("")){
@@ -63,8 +63,14 @@ public class AIHelper {
         if (indexContent < 0) {
             throw new AIServiceException("AI reply has no content field.");
         }
+
         int colon = json.indexOf(':', indexContent);
-        int open  = json.indexOf('"', colon + 1);
+        // the value must be a string: the char right after the colon must be '"'
+        int valueStart = json.indexOf('"', colon + 1);
+        if (valueStart != colon + 1) {
+            throw new AIServiceException("AI reply content is not text (null or refusal).");
+        }
+        int open = valueStart;
 
         // step 2: scan forward for the closing quote.
         // A backslash means the next char is escaped (\" or \n) - skip the pair,
@@ -79,6 +85,10 @@ public class AIHelper {
             }else {
                 close++;
             }
+        }
+        if (!found) {
+            // scanned to the end without a closing quote -> the reply is truncated
+            throw new AIServiceException("AI reply was truncated (no closing quote).");
         }
 
         // step 3: raw text between the quotes (escapes still encoded)
@@ -100,7 +110,13 @@ public class AIHelper {
                 }else if (next == '"') {
                     contentItem = contentItem + "\"";    // \" → "
                     i = i + 2;
-                }else if (next == 'u' && i + 5 < raw.length()) {
+                }else if (next == 't') {
+                    contentItem = contentItem + "\t";     // \t -> tab character
+                    i = i + 2;
+                }else if (next == '/') {
+                    contentItem = contentItem + "/";      // \/ -> forward slash
+                    i = i + 2;
+                }else if(next == 'u' && i + 5 < raw.length()){
                     // unicode escape: the next 4 chars are hex digits of a character code
                     String hex = raw.substring(i + 2, i + 6);
                     try{
