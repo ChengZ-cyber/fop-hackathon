@@ -110,11 +110,13 @@ public class GameEngine {
         }
 
         // XP = round(base x mood x species x streak x buff)
-        double species = c.getSpeciesMultiplier(minutes, mood);
-        double xpValue = baseXp(minutes) * moodMultiplier(mood) * species
-                * streakMultiplier(s.getStreak())
-                * (s.hasXpBoost() ? xpBoostMultiplier() : 1.0);
-        int xp = (int) Math.round(xpValue);
+        // Each part is kept in its own variable so it can also be sent to the web page
+        int base = baseXp(minutes);
+        double moodX = moodMultiplier(mood);
+        double speciesX = c.getSpeciesMultiplier(minutes, mood);   // Cat / Dragon (polymorphism)
+        double streakX = streakMultiplier(s.getStreak());
+        double buffX = s.hasXpBoost() ? xpBoostMultiplier() : 1.0;
+        int xp = (int) Math.round(base * moodX * speciesX * streakX * buffX);
 
         // Study coins: 1 per 10 minutes, doubled by COIN_BOOST
         int studyCoins = minutes / 10;
@@ -142,6 +144,12 @@ public class GameEngine {
 
         StudyResult result = new StudyResult();
         result.setAiAvailable(true);
+        // XP breakdown for the web page (useItem leaves these at 0)
+        result.setBaseXp(base);
+        result.setMoodMultiplier(moodX);
+        result.setSpeciesMultiplier(speciesX);
+        result.setStreakMultiplier(streakX);
+        result.setBuffMultiplier(buffX);
 
         // Companion reaction (fallback line if the AI fails)
         String reaction;
@@ -344,8 +352,9 @@ public class GameEngine {
     }
 
     // XP formula pieces (values from FRAMEWORK.md section 3)
-    private double baseXp(int minutes) {
-        return minutes / 5.0;
+    /** Base XP = minutes / 5 with integer division (47 minutes -> 9, not 9.4). */
+    private int baseXp(int minutes) {
+        return minutes / 5;
     }
 
     private double moodMultiplier(String mood) {
