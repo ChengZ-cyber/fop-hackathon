@@ -1,0 +1,116 @@
+/* Create Companion: two cards, name below.
+   Each card is a small piece of floor with the baby standing on it, its personality,
+   its XP bonus and its three stage names. The chosen card gets a thick ink border
+   and a pencil "Chosen" tag; the name field and the one yellow button sit below. */
+
+.choose {
+  --floor: 56px;
+  position: relative; min-height: calc(100vh - 64px);
+  display: flex; flex-direction: column;   /* the form sits in the middle of the wall */
+  padding: 0 24px calc(var(--floor) + 6px + 28px);
+  overflow: hidden;  /* the floor band runs to the bottom edge */
+}
+.floor { position: absolute; left: 0; right: 0; bottom: var(--floor); border-top: 6px solid var(--ink); }
+.floor::after { content: ""; position: absolute; inset: 0 0 auto; height: var(--floor); background: #EFEBDF; }
+
+.page { width: min(1080px, 100%); margin: auto; padding-top: 28px; }
+
+/* ---------- title over the 5px rule ---------- */
+.head {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 32px;
+  border-bottom: var(--rule) solid var(--ink); padding-bottom: 16px;
+}
+.head h1 { font-size: clamp(48px, 4.6vw, 76px); font-weight: 800; letter-spacing: -.035em; line-height: .95; }
+.head .lead { font-size: clamp(19px, 1.5vw, 22px); font-weight: 600; color: var(--ink-soft); max-width: 23ch; flex: none; text-align: right; line-height: 1.4; }
+
+/* ---------- the two cards ---------- */
+.cards { border: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 28px; }
+
+.card {
+  position: relative; cursor: pointer;
+  display: grid; grid-template-columns: clamp(150px, 14vw, 200px) minmax(0, 1fr); grid-auto-rows: min-content;
+  column-gap: 22px; align-content: start;
+  background: var(--paper); border: 3px solid var(--ink); border-radius: var(--radius);
+  padding: 20px 24px 22px;
+  transition: box-shadow .2s var(--ease-out);
+}
+/* hover on the other card: a grey second stroke, the same place the chosen stroke goes */
+.card:hover { box-shadow: inset 0 0 0 3px #A9A79F; }
+/* chosen: the border thickens inward, so nothing moves */
+.card:has(input:checked) { box-shadow: inset 0 0 0 3px var(--ink); }
+.card:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: inset 0 0 0 3px var(--ink), 0 0 0 7px var(--pencil); }
+
+/* the radio itself stays in the page for keyboards and screen readers, but is not drawn */
+.card input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+
+/* the baby standing on its own bit of floor */
+.art { grid-row: 1 / span 5; align-self: start; display: flex; align-items: flex-end; aspect-ratio: 1; border-bottom: 4px solid var(--ink); }
+.art img { display: block; width: 100%; height: auto; transform-origin: 50% 100%; }
+.card.hop .art img { animation: hop .5s var(--ease-out); }
+@keyframes hop { 40% { transform: scaleY(.9) scaleX(1.06); } 70% { transform: translateY(-12px); } }
+
+.name { display: flex; align-items: center; gap: 10px; font-size: clamp(28px, 2.4vw, 36px); font-weight: 800; letter-spacing: -.03em; line-height: 1.1; }
+.tag {
+  font-size: 15px; font-weight: 800; letter-spacing: 0; line-height: 1.5; color: var(--ink);
+  background: var(--pencil); padding: 1px 8px; border-radius: 3px;
+  visibility: hidden; opacity: 0; transform: translateX(-6px);
+  transition: opacity .2s var(--ease-out), transform .2s var(--ease-out), visibility 0s linear .2s;
+}
+.card:has(input:checked) .tag { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+
+.pers { font-size: 17px; font-weight: 600; color: var(--ink-soft); margin-top: 6px; line-height: 1.4; }
+.bonus { font-size: 16px; font-weight: 700; margin-top: 10px; }
+.evo { font-size: 15px; font-weight: 800; color: var(--frame); margin-top: 6px; }
+.evo span { white-space: nowrap; }  /* breaks only at the arrows */
+
+/* ---------- name + button ---------- */
+.choose .notice { margin-top: 24px; }
+.foot { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 14px; margin-top: 28px; align-items: end; }
+.stack { display: block; font-size: 15px; font-weight: 800; margin-bottom: 6px; }
+.foot .field { width: 100%; }
+.foot .btn { width: 100%; padding: 0 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* bigger desk text on a 1920 projector */
+@media (min-width: 1600px) {
+  .page { width: 1280px; }
+  .head h1 { font-size: 76px; }
+  .head .lead { font-size: 23px; }
+  .cards { gap: 32px; margin-top: 32px; }
+  .card { grid-template-columns: 240px minmax(0, 1fr); column-gap: 26px; padding: 24px 28px 26px; }
+  .name { font-size: 40px; }
+  .pers { font-size: 19px; }
+  .bonus { font-size: 18px; }
+  .evo, .stack { font-size: 17px; }
+  .foot { grid-template-columns: minmax(0, 1fr) 300px; }
+  .foot .field, .foot .btn { height: 64px; font-size: 21px; }
+}
+
+/* short laptop screens: tighten so the button clears the floor */
+@media (max-height: 700px) and (min-width: 761px) {
+  .choose { padding-bottom: calc(var(--floor) + 6px + 16px); }
+  .page { padding-top: 18px; }
+  .head h1 { font-size: 56px; }
+  .head { padding-bottom: 12px; }
+  .cards { margin-top: 20px; }
+  .card { padding: 16px 20px 18px; grid-template-columns: 150px minmax(0, 1fr); }
+  .foot { margin-top: 18px; }
+}
+
+/* narrow screens: everything in one column, the cards stacked */
+@media (max-width: 760px) {
+  .choose { padding-left: 16px; padding-right: 16px; }
+  .head { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .head .lead { text-align: left; }
+  .page { padding-top: 20px; }
+  .head h1 { font-size: 44px; }
+  .head .lead { font-size: 17px; max-width: none; }
+  .head { padding-bottom: 12px; }
+  .cards { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 14px; }
+  .card { grid-template-columns: 88px minmax(0, 1fr); column-gap: 14px; padding: 12px 14px 14px; }
+  .name { font-size: 26px; }
+  .pers { font-size: 15px; margin-top: 2px; line-height: 1.35; }
+  .bonus { font-size: 15px; margin-top: 6px; }
+  .evo { margin-top: 4px; }
+  .choose .notice { margin-top: 14px; }
+  .foot { grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 16px; }
+}

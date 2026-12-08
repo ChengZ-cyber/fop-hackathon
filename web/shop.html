@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudyPal · Shop</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/shop.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="home.html">StudyPal</a>
+  <nav aria-label="Main">
+    <a href="home.html">Home</a>
+    <a href="shop.html" aria-current="page">Shop</a>
+    <a href="story.html">Story</a>
+    <a href="report.html">Report</a>
+  </nav>
+  <span class="spacer"></span>
+  <span class="coins" aria-label="Coins">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FBFAF6" stroke="#23262B" stroke-width="2.5"/><path d="M12 6.5v11M9 9.5h4.5a2 2 0 010 4H10a2 2 0 000 4h5" fill="none" stroke="#23262B" stroke-width="2" stroke-linecap="round"/></svg>
+    <span id="coins">—</span>
+  </span>
+  <a class="logout" href="index.html">Logout</a>
+</header>
+
+<main class="shop">
+  <div class="floor" aria-hidden="true"></div>
+
+  <!-- Left: the shop and the backpack, as two tabs -->
+  <section class="counter" aria-label="Shop and backpack">
+    <div class="tabs" role="tablist" aria-label="Shop or backpack">
+      <button class="tab" role="tab" id="tab-shop" aria-selected="true" aria-controls="panel-shop" type="button">Shop</button>
+      <button class="tab" role="tab" id="tab-bag" aria-selected="false" aria-controls="panel-bag" tabindex="-1" type="button">Backpack <span class="count" id="bag-count">—</span></button>
+    </div>
+
+    <div class="notice" id="notice" role="status" aria-live="polite" hidden></div>
+    <div class="result" id="result" hidden></div>
+
+    <div class="panel" role="tabpanel" id="panel-shop" aria-labelledby="tab-shop">
+      <ul class="items" id="items"></ul>
+    </div>
+    <div class="panel" role="tabpanel" id="panel-bag" aria-labelledby="tab-bag" hidden>
+      <ul class="slots" id="slots"></ul>
+      <p class="hint">Food gives XP straight away. Toys work on your next study session.</p>
+    </div>
+  </section>
+
+  <!-- Right: coins, the companion's progress, and the companion itself -->
+  <aside class="side" aria-label="Companion">
+    <dl class="figure"><div><dt>coins to spend</dt><dd id="coin-fig">—</dd></div></dl>
+    <div class="who">
+      <h2><span id="pet-name"></span> <small id="pet-sub"></small></h2>
+      <div class="xpbar" role="progressbar" aria-label="XP into this level" aria-valuemin="0" id="xpbar"><i id="xpfill"></i></div>
+      <p id="xp-line">—</p>
+      <p class="buffs" id="buffs"></p>
+    </div>
+    <div class="pet" id="pet"></div>
+    <p class="bubble" id="bubble" hidden></p>
+  </aside>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/items.js"></script>
+<script src="js/shop.js"></script>
+</body>
+</html>

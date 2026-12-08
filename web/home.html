@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudyPal · Home</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/home.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="home.html">StudyPal</a>
+  <nav aria-label="Main">
+    <a href="home.html" aria-current="page">Home</a>
+    <a href="shop.html">Shop</a>
+    <a href="story.html">Story</a>
+    <a href="report.html">Report</a>
+  </nav>
+  <span class="spacer"></span>
+  <span class="coins" aria-label="Coins">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FBFAF6" stroke="#23262B" stroke-width="2.5"/><path d="M12 6.5v11M9 9.5h4.5a2 2 0 010 4H10a2 2 0 000 4h5" fill="none" stroke="#23262B" stroke-width="2" stroke-linecap="round"/></svg>
+    <span id="coins">—</span>
+  </span>
+  <a class="logout" href="index.html">Logout</a>
+</header>
+
+<main class="home">
+  <!-- Left half: the wall and the doorframe with the growth marks -->
+  <section class="wall" aria-label="Companion">
+    <div class="frame" aria-hidden="true"></div>
+    <ol class="marks" id="marks" aria-label="Level marks"></ol>
+    <div class="who">
+      <h1 id="pet-name">&nbsp;</h1>
+      <p id="pet-sub">&nbsp;</p>
+    </div>
+    <div class="pet" id="pet"></div>
+    <p class="bubble" id="bubble" hidden></p>
+    <div class="floor" aria-hidden="true"></div>
+  </section>
+
+  <!-- Right half: numbers and the study log -->
+  <section class="desk" aria-label="Today">
+    <dl class="figures">
+      <div><dt>day</dt><dd id="day">—</dd></div>
+      <div><dt>day streak</dt><dd id="streak">—</dd></div>
+      <div><dt>minutes today</dt><dd><span id="minutes">—</span><small id="limit"></small></dd></div>
+    </dl>
+
+    <div class="next-mark">
+      <div class="next-text">
+        <h2 id="next-title">Next mark: Level 5</h2>
+        <div class="xpbar" role="progressbar" aria-label="XP into this level" aria-valuemin="0" aria-valuemax="100" id="xpbar"><i id="xpfill"></i></div>
+        <p id="xp-line">—</p>
+      </div>
+      <ol class="stages" id="stages" aria-label="Evolution stages"></ol>
+    </div>
+
+    <div class="log">
+      <div class="log-head">
+        <h2>Today's log</h2>
+        <span id="left" class="left"></span>
+      </div>
+      <div class="tape" id="tape" aria-hidden="true"></div>
+      <ul class="entries" id="entries"></ul>
+
+      <div class="notice" id="notice" role="status" aria-live="polite" hidden></div>
+      <form class="ask" id="ask-form" autocomplete="off">
+        <label class="sr" for="ask">What did you study?</label>
+        <input class="field" id="ask" name="text" placeholder="e.g. 1 hour of Java, feeling good">
+        <button class="btn" id="ask-btn" type="submit">Log it</button>
+      </form>
+
+      <form class="confirm" id="confirm-form" hidden>
+        <p class="confirm-lead" id="confirm-lead">Here's what I understood. Fix anything that's wrong.</p>
+        <div class="confirm-row">
+          <label>Subject<input class="field" name="subject" id="f-subject" required></label>
+          <label>Minutes<input class="field" name="minutes" id="f-minutes" inputmode="numeric" required></label>
+          <label>Mood<select class="field" name="mood" id="f-mood"><option value="HAPPY">Happy</option><option value="NORMAL">Normal</option><option value="TIRED">Tired</option></select></label>
+        </div>
+        <div class="confirm-actions">
+          <button class="btn" id="log-btn" type="submit">Confirm &amp; log</button>
+          <button class="btn quiet" id="cancel-btn" type="button">Cancel</button>
+        </div>
+      </form>
+
+      <div class="result" id="result" hidden></div>
+    </div>
+
+    <div class="day-row">
+      <button class="btn secondary" id="next-day" type="button">Next Day <svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5"/></svg></button>
+      <span id="buffs" class="buffs"></span>
+    </div>
+  </section>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/home.js"></script>
+</body>
+</html>
