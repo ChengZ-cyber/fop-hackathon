@@ -4,12 +4,15 @@ import ai.AIHelper;
 import exception.AIServiceException;
 import exception.DailyLimitExceededException;
 import exception.InvalidInputException;
+import model.Companion;
+import model.ShopItem;
+import model.StoryChapter;
 import model.StudyLog;
 import model.StudyResult;
 import model.Student;
 
 /**
- * STUB - game rules: XP, logging study, next day, using items, AI study parsing.
+ * Game rules: XP, logging study, next day, using items, AI study parsing.
  * Owner: Jiahao
  */
 public class GameEngine {
@@ -70,8 +73,7 @@ public class GameEngine {
 
     public StudyResult logStudy(Student s, String subject, int minutes, String mood)
             throws InvalidInputException, DailyLimitExceededException {
-        // 'var' lets the compiler fill in the type (Java 10+), so no extra imports are needed
-        var c = s.getCompanion();
+        Companion c = s.getCompanion();
         if (c == null) {
             throw new InvalidInputException("You need a companion before you can study.");
         }
@@ -79,8 +81,8 @@ public class GameEngine {
             throw new InvalidInputException("Subject cannot be empty.");
         }
         subject = subject.trim();
-        if (subject.indexOf('|') >= 0) {
-            throw new InvalidInputException("Subject cannot contain the '|' character.");
+        if (subject.indexOf('|') >= 0 || subject.indexOf('\n') >= 0 || subject.indexOf('\r') >= 0) {
+            throw new InvalidInputException("Subject cannot contain '|' or line breaks.");
         }
         if (minutes < 1 || minutes > 240) {
             throw new InvalidInputException("Minutes must be between 1 and 240.");
@@ -111,18 +113,18 @@ public class GameEngine {
         double species = c.getSpeciesMultiplier(minutes, mood);
         double xpValue = baseXp(minutes) * moodMultiplier(mood) * species
                 * streakMultiplier(s.getStreak())
-                * (s.isXpBoost() ? xpBoostMultiplier() : 1.0);
+                * (s.hasXpBoost() ? xpBoostMultiplier() : 1.0);
         int xp = (int) Math.round(xpValue);
 
         // Study coins: 1 per 10 minutes, doubled by COIN_BOOST
         int studyCoins = minutes / 10;
-        if (s.isCoinBoost()) {
+        if (s.hasCoinBoost()) {
             studyCoins = studyCoins * 2;
         }
 
         // Add XP, then +20 coins per level gained (NOT doubled by COIN_BOOST)
         int oldLevel = c.getLevel();
-        var oldStage = c.getStage();
+        int oldStage = c.getStage();
         c.addXp(xp);
         int newLevel = c.getLevel();
         int levelsGained = Math.max(0, newLevel - oldLevel);
@@ -159,7 +161,7 @@ public class GameEngine {
 
         // One story chapter per level gained
         if (levelsGained > 0) {
-            var chapters = storyManager.generateChapters(s, oldLevel + 1, newLevel,
+            StoryChapter[] chapters = storyManager.generateChapters(s, oldLevel + 1, newLevel,
                     recentSubjects(s.getUsername(), subject));
             for (int i = 0; i < chapters.length; i++) {
                 if (!chapters[i].isFromAI()) {
@@ -193,7 +195,7 @@ public class GameEngine {
             s.setStreak(streak);
             message = "Day " + newDay + " begins. Streak: " + streak
                     + (streak == 1 ? " day!" : " days!");
-        } else if (s.isStreakShield()) {
+        } else if (s.hasStreakShield()) {
             // Missed a day, but the shield protects the streak (and is used up)
             s.setStreakShield(false);
             message = "You missed a day, but your Streak Charm protected your "
@@ -210,18 +212,18 @@ public class GameEngine {
 
     /** slot starts from 0 */
     public StudyResult useItem(Student s, int slot) throws InvalidInputException {
-        var c = s.getCompanion();
+        Companion c = s.getCompanion();
         if (c == null) {
             throw new InvalidInputException("You need a companion to use items.");
         }
-        var items = s.getInventory().getItems();
+        ShopItem[] items = s.getInventory().getItems();
         if (slot < 0 || slot >= items.length) {
             throw new InvalidInputException("That inventory slot does not exist.");
         }
 
         int oldLevel = c.getLevel();
-        var oldStage = c.getStage();
-        int oldXp = c.getXp();
+        int oldStage = c.getStage();
+        int oldXp = c.getTotalXp();
 
         // use() FIRST, remove AFTER: if use() throws (e.g. a Toy buff is already active),
         // the item stays in the inventory.
@@ -236,7 +238,7 @@ public class GameEngine {
         result.setAiAvailable(true);   // no AI call here unless a story is generated
         if (levelsGained > 0) {
             s.addCoins(bonusCoins);
-            var chapters = storyManager.generateChapters(s, oldLevel + 1, newLevel,
+            StoryChapter[] chapters = storyManager.generateChapters(s, oldLevel + 1, newLevel,
                     recentSubjects(s.getUsername(), ""));
             for (int i = 0; i < chapters.length; i++) {
                 if (!chapters[i].isFromAI()) {
@@ -248,7 +250,7 @@ public class GameEngine {
         }
 
         result.setMessage(msg);
-        result.setXpEarned(Math.max(0, c.getXp() - oldXp));
+        result.setXpEarned(Math.max(0, c.getTotalXp() - oldXp));
         result.setCoinsEarned(bonusCoins);
         result.setLeveledUp(levelsGained > 0);
         result.setNewLevel(newLevel);
@@ -271,14 +273,8 @@ public class GameEngine {
     public void loadLogs() {
         logs = new StudyLog[MAX_LOGS];
         logCount = 0;
-        String[] lines;
-        try {
-            // Catch Exception so this compiles whether or not FileManager.readLines
-            // still declares "throws InvalidInputException". A missing file means no logs.
-            lines = FileManager.readLines(LOGS_FILE);
-        } catch (Exception e) {
-            return;
-        }
+        // A missing file means no logs
+        String[] lines = FileManager.readLines(LOGS_FILE);
         if (lines == null) {
             return;
         }
@@ -306,11 +302,7 @@ public class GameEngine {
         for (int i = 0; i < logCount; i++) {
             lines[i] = logs[i].toFileLine();
         }
-        try {
-            FileManager.writeLines(LOGS_FILE, lines);
-        } catch (Exception e) {
-            System.out.println("Could not save study logs.");
-        }
+        FileManager.writeLines(LOGS_FILE, lines, logCount);
     }
 
     // ------------------------------------------------------------------
@@ -351,9 +343,7 @@ public class GameEngine {
         return text;
     }
 
-    // XP formula pieces.
-    // TODO(Jiahao): PLACEHOLDER numbers! Replace with the values in FRAMEWORK.md section 3,
-    // then check the three worked examples (19 / 17 / 9 XP).
+    // XP formula pieces (values from FRAMEWORK.md section 3)
     private double baseXp(int minutes) {
         return minutes / 5.0;
     }

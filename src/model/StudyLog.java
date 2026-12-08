@@ -1,7 +1,7 @@
 package model;
 
 /**
- * STUB - one study record.
+ * One study record.
  * Owner: Jiahao
  */
 public class StudyLog {
@@ -33,7 +33,9 @@ public class StudyLog {
     public int getCoins() { return coins; }
 
     public String toFileLine() {
-        // TODO(Jiahao): username|day|subject|minutes|mood|xp|coins
-        return "";
+        // One line of data/study_logs.txt: username|day|subject|minutes|mood|xp|coins
+        // (coins = all coins earned from this log; GameEngine rejects '|' in the subject)
+        return username + "|" + day + "|" + subject + "|" + minutes + "|"
+                + mood + "|" + xp + "|" + coins;
     }
 }
