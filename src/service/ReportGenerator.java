@@ -31,7 +31,7 @@ public class ReportGenerator {
         String username = s.getUsername();
         int total = (allLogs == null) ? 0 : allLogs.length;
 
-        // Statistics (no Map or other Collection: subjects use two parallel arrays)
+        // Statistics (no Map or other Collection)
         int totalMinutes = 0;
         int sessions = 0;
         int totalXp = 0;
@@ -39,14 +39,10 @@ public class ReportGenerator {
         int normal = 0;
         int tired = 0;
         boolean[] studied = new boolean[7];          // index 0 = fromDay
-        String[] subjects = new String[total + 1];   // subject names
-        int[] minutes = new int[total + 1];          // minutes for subjects[i]
-        int subjectCount = 0;
 
         for (int i = 0; i < total; i++) {
             StudyLog log = allLogs[i];
-            if (log == null || !log.getUsername().equals(username)
-                    || log.getDay() < fromDay || log.getDay() > today) {
+            if (!isInLastWeek(log, s)) {
                 continue;
             }
             sessions++;
@@ -62,22 +58,12 @@ public class ReportGenerator {
             } else {
                 normal++;
             }
-
-            // Find this subject in the parallel arrays (case-insensitive)
-            int index = -1;
-            for (int j = 0; j < subjectCount; j++) {
-                if (subjects[j].equalsIgnoreCase(log.getSubject())) {
-                    index = j;
-                }
-            }
-            if (index == -1) {
-                subjects[subjectCount] = log.getSubject();
-                minutes[subjectCount] = 0;
-                index = subjectCount;
-                subjectCount++;
-            }
-            minutes[index] += log.getMinutes();
         }
+
+        // Minutes per subject, most minutes first (same order as the bars on the web page)
+        String[] subjects = getWeekSubjects(s, allLogs);
+        int[] minutes = getWeekMinutes(s, allLogs);
+        int subjectCount = subjects.length;
 
         int studyDays = 0;
         for (int i = 0; i < 7; i++) {
@@ -138,5 +124,105 @@ public class ReportGenerator {
             report.append("\n(The report file could not be saved.)\n");
         }
         return report.toString();
+    }
+
+    /** Subjects studied in the last 7 days, no repeats, most minutes first. Length 0 if none. */
+    public String[] getWeekSubjects(Student s, StudyLog[] allLogs) {
+        int size = (allLogs == null) ? 0 : allLogs.length;
+        String[] names = new String[size];
+        int[] mins = new int[size];
+        int count = collectWeekSubjects(s, allLogs, names, mins);
+
+        // Copy into a new array with exactly count elements
+        String[] result = new String[count];
+        for (int i = 0; i < count; i++) {
+            result[i] = names[i];
+        }
+        return result;
+    }
+
+    /** Total minutes of each subject, same order as getWeekSubjects. */
+    public int[] getWeekMinutes(Student s, StudyLog[] allLogs) {
+        int size = (allLogs == null) ? 0 : allLogs.length;
+        String[] names = new String[size];
+        int[] mins = new int[size];
+        int count = collectWeekSubjects(s, allLogs, names, mins);
+
+        int[] result = new int[count];
+        for (int i = 0; i < count; i++) {
+            result[i] = mins[i];
+        }
+        return result;
+    }
+
+    // ------------------------------------------------------------------
+    // Private helpers
+    // ------------------------------------------------------------------
+
+    /**
+     * True if this log belongs to the student and is from the last 7 game days
+     * (day s.getDay() - 6 to s.getDay(), both included).
+     * generateWeekly, getWeekSubjects and getWeekMinutes all use this, so "last 7 days"
+     * always means the same thing.
+     */
+    private boolean isInLastWeek(StudyLog log, Student s) {
+        if (log == null || !log.getUsername().equals(s.getUsername())) {
+            return false;
+        }
+        return log.getDay() >= s.getDay() - 6 && log.getDay() <= s.getDay();
+    }
+
+    /**
+     * Fills the two parallel arrays with this week's subjects and their total minutes,
+     * sorted from most to fewest minutes. Returns how many subjects were found.
+     * names and mins must be at least allLogs.length long.
+     * Subjects are compared with equalsIgnoreCase ("java" = "Java");
+     * the spelling of the first log is kept.
+     */
+    private int collectWeekSubjects(Student s, StudyLog[] allLogs, String[] names, int[] mins) {
+        int count = 0;
+        int total = (allLogs == null) ? 0 : allLogs.length;
+
+        for (int i = 0; i < total; i++) {
+            StudyLog log = allLogs[i];
+            if (!isInLastWeek(log, s)) {
+                continue;
+            }
+            // Find this subject in the arrays
+            int index = -1;
+            for (int j = 0; j < count; j++) {
+                if (names[j].equalsIgnoreCase(log.getSubject())) {
+                    index = j;
+                    break;
+                }
+            }
+            if (index == -1) {
+                names[count] = log.getSubject();
+                mins[count] = 0;
+                index = count;
+                count++;
+            }
+            mins[index] += log.getMinutes();
+        }
+
+        // Selection sort, most minutes first. Both arrays swap together so they stay matched.
+        for (int i = 0; i < count - 1; i++) {
+            int maxIndex = i;
+            for (int j = i + 1; j < count; j++) {
+                if (mins[j] > mins[maxIndex]) {
+                    maxIndex = j;
+                }
+            }
+            if (maxIndex != i) {
+                int tempMin = mins[i];
+                mins[i] = mins[maxIndex];
+                mins[maxIndex] = tempMin;
+
+                String tempName = names[i];
+                names[i] = names[maxIndex];
+                names[maxIndex] = tempName;
+            }
+        }
+        return count;
     }
 }
