@@ -8,6 +8,12 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.PrintWriter;
 
+/**
+ * Reads and writes the txt save files (UTF-8), one line at a time.
+ * Also splits lines at '|', escapes/unescapes text, appends to ai_log.txt,
+ * and copies the seed/ files into data/ on the first run.
+ * Owner: Yunxian
+ */
 public class FileManager {
 
     /**
