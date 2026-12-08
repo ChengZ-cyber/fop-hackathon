@@ -2,6 +2,8 @@
 // "type a sentence -> AI parses it -> confirm -> log" flow, plus Next Day.
 // Every number shown comes from an API response; this file does no game math.
 // APIs used: /api/status, /api/study/parse, /api/study/log, /api/day/next
+// It also gives timer.js and feedback.js window.homeHooks and two page events
+// ("studypal:status", "studypal:logged"), see docs/phase3-plan.md section 5.
 
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -128,7 +130,38 @@
     } else {
       drawPet(c);
     }
+    emit("studypal:status", { status: st });
   }
+
+  // ---------- hooks for timer.js and feedback.js (docs/phase3-plan.md section 5) ----------
+
+  // Sends a page event that other scripts can listen to with document.addEventListener.
+  // CustomEvent is a browser built-in: it carries our data in ev.detail.
+  function emit(name, detail) {
+    document.dispatchEvent(new CustomEvent(name, { detail: detail }));
+  }
+
+  // Opens the confirm form with some fields already filled in (used by the study timer).
+  // prefill = { minutes: 25, subject: "", mood: "NORMAL" }; subject and mood may be left out.
+  // Logging, loading and errors are then handled by the confirm-form submit handler below.
+  function openConfirm(prefill) {
+    prefill = prefill || {};
+    clearNotice(); $("result").hidden = true;
+    $("confirm-lead").textContent = "Timer stopped at " + prefill.minutes + " min. What did you study?";
+    $("f-minutes").value = prefill.minutes;
+    $("f-subject").value = prefill.subject || "";
+    $("f-mood").value = prefill.mood || "NORMAL";
+    $("ask-form").hidden = true; $("confirm-form").hidden = false;
+    $("f-subject").focus();
+  }
+
+  // username is "" until the login check finishes; it is filled in before the
+  // first "studypal:status" event, so read it there (not when your file loads).
+  window.homeHooks = {
+    username: "",
+    getStatus: function () { return status; },   // latest /api/status reply, or null before it loads
+    openConfirm: openConfirm
+  };
 
   // Speech bubble above the companion's head, kept inside the wall.
   function say(text, offline) {
@@ -191,6 +224,7 @@
         entry.minutes = parseInt(entry.minutes, 10);
         sessionEntries.push(entry);
         $("confirm-form").hidden = true; $("ask-form").hidden = false; $("ask").value = "";
+        var before = status;   // the status from before this log, for feedback.js animations
         renderStatus(st, {
           fresh: r.leveledUp ? { level: r.newLevel, day: st.day } : null,
           grow: r.evolved, freshMinutes: entry.minutes
@@ -208,6 +242,7 @@
             ' <svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5"/></svg></a>';
         });
         $("result").innerHTML = html; $("result").hidden = false;
+        emit("studypal:logged", { result: r, entry: entry, status: st, before: before });
       });
     });
   });
@@ -226,5 +261,8 @@
   });
 
   window.addEventListener("resize", function () { if (status) placeMarks(); });
-  guard("student").then(function () { refresh(); });
+  guard("student").then(function (me) {
+    if (me && me.username) window.homeHooks.username = me.username;
+    refresh();
+  });
 })();

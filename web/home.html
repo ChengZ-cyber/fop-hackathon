@@ -6,6 +6,8 @@
 <title>StudyPal · Home</title>
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/home.css">
+<link rel="stylesheet" href="css/timer.css">
+<link rel="stylesheet" href="css/feedback.css">
 </head>
 <body>
 <header class="topbar">
@@ -62,8 +64,12 @@
       </div>
       <div class="tape" id="tape" aria-hidden="true"></div>
       <ul class="entries" id="entries"></ul>
+      <!-- Rest reminder: filled by js/feedback.js (Yunxian) -->
+      <div id="rest-slot"></div>
 
       <div class="notice" id="notice" role="status" aria-live="polite" hidden></div>
+      <!-- Study timer: filled by js/timer.js (Jianbao) -->
+      <div id="timer-slot"></div>
       <form class="ask" id="ask-form" autocomplete="off">
         <label class="sr" for="ask">What did you study?</label>
         <input class="field" id="ask" name="text" placeholder="e.g. 1 hour of Java, feeling good">
@@ -95,5 +101,7 @@
 
 <script src="js/api.js"></script>
 <script src="js/home.js"></script>
+<script src="js/timer.js"></script>
+<script src="js/feedback.js"></script>
 </body>
 </html>
