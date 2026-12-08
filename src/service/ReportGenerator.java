@@ -12,7 +12,7 @@ import java.io.OutputStreamWriter;
 import java.io.Writer;
 
 /**
- * weekly report: last 7 days of stats + AI advice, saved to reports/.
+ * STUB - weekly report: last 7 days of stats + AI advice, saved to reports/.
  * Owner: Jiahao
  */
 public class ReportGenerator {

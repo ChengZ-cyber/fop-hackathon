@@ -1,7 +1,7 @@
 package model;
 
 /**
- * what logStudy / useItem return (XP, coins, level up, reaction, new chapters).
+ * STUB - what logStudy / useItem return (XP, coins, level up, reaction, new chapters).
  * Owner: Jiahao
  */
 public class StudyResult {
@@ -23,6 +23,7 @@ public class StudyResult {
         this.newStageName = "";
         this.reaction = "";
         this.newChapters = new StoryChapter[0];
+        // TODO(Jiahao): check the default values
     }
 
     public String getMessage() { return message; }
