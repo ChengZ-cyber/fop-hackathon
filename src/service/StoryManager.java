@@ -2,11 +2,12 @@ package service;
 
 import ai.AIHelper;
 import exception.AIServiceException;
+import model.Companion;
 import model.StoryChapter;
 import model.Student;
 
 /**
- * STUB - story chapters: generate (AI + offline fallback), load/save stories.txt.
+ * Story chapters: generate (AI + offline fallback), load/save stories.txt.
  * Owner: Jiahao
  */
 public class StoryManager {
@@ -24,8 +25,7 @@ public class StoryManager {
 
     /** One chapter per level from fromLevel+1 to toLevel; catches AIServiceException inside -> fallback */
     public StoryChapter[] generateChapters(Student s, int fromLevel, int toLevel, String recentSubjects) {
-        // 'var' lets the compiler fill in the type (Java 10+), so no extra import is needed
-        var c = s.getCompanion();
+        Companion c = s.getCompanion();
         String username = s.getUsername();
 
         int levels = Math.max(0, toLevel - fromLevel + 1);
@@ -101,14 +101,8 @@ public class StoryManager {
     public void loadAll() {
         chapters = new StoryChapter[500];
         count = 0;
-        String[] lines;
-        try {
-            // Catch Exception so this compiles whether or not FileManager.readLines
-            // still declares "throws InvalidInputException". A missing file means no stories.
-            lines = FileManager.readLines(STORIES_FILE);
-        } catch (Exception e) {
-            return;
-        }
+        // A missing file means no stories
+        String[] lines = FileManager.readLines(STORIES_FILE);
         if (lines == null) {
             return;
         }
@@ -138,11 +132,7 @@ public class StoryManager {
             lines[i] = ch.getUsername() + "|" + ch.getChapterNo() + "|" + ch.getLevel()
                     + "|" + ch.isFromAI() + "|" + FileManager.escape(ch.getText());
         }
-        try {
-            FileManager.writeLines(STORIES_FILE, lines);
-        } catch (Exception e) {
-            System.out.println("Could not save stories.");
-        }
+        FileManager.writeLines(STORIES_FILE, lines, count);
     }
 
     // ------------------------------------------------------------------
@@ -210,8 +200,8 @@ public class StoryManager {
     };
 
     /** Picks a preset story by species and chapter number, and puts the companion's name in. */
-    private String fallbackStory(Object species, String name, int chapterNo) {
-        boolean dragon = String.valueOf(species).toLowerCase().contains("dragon");
+    private String fallbackStory(String species, String name, int chapterNo) {
+        boolean dragon = species.equals("DRAGON");
         String[] pool = dragon ? DRAGON_STORIES : CAT_STORIES;
         return pool[(chapterNo - 1) % pool.length].replace("{name}", name);
     }
