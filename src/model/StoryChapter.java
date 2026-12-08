@@ -1,7 +1,7 @@
 package model;
 
 /**
- * STUB - one chapter of a companion's story.
+ * one chapter of a companion's story.
  * Owner: Jiahao
  */
 public class StoryChapter {
@@ -25,5 +25,4 @@ public class StoryChapter {
     public int getLevel() { return level; }
     public String getText() { return text; }
     public boolean isFromAI() { return fromAI; }
-    // TODO(Jiahao): check these getters, add anything else you need
 }
