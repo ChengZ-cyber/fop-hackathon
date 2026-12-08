@@ -157,6 +157,11 @@ public class GameEngine {
             String prompt = c.getPersonality() + " The student just studied " + subject
                     + " for " + minutes + " minutes and feels " + mood
                     + ". React in 1-2 short sentences, in character.";
+            // todayMinutes already includes this log, so the log that reaches
+            // Student.REST_MINUTES also gets the reminder
+            if (s.needsRest()) {
+                prompt = prompt + " The student has studied a lot today, so also remind them to take a short break.";
+            }
             reaction = ai.ask("REACTION", prompt);
             if (reaction == null || reaction.trim().isEmpty()) {
                 reaction = c.getFallbackLine();
