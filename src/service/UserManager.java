@@ -62,7 +62,7 @@ public class UserManager {
 
         // gate 4: username taken (uses findUser: admins occupy names too)
         if(findUser(username) != null){
-            throw new AuthException("This username already been taken.");
+            throw new AuthException("This username is already taken.");
         }
 
         // gate 5: capacity
@@ -127,7 +127,7 @@ public class UserManager {
         // creates the student's one and only companion (S2: once per student)
         // gate 1: already has one (S2: only once per student)
         if(s.getCompanion() != null){
-            throw new InvalidInputException("Companion is already exist.");
+            throw new InvalidInputException("You already have a companion.");
         }
 
         // gate 2: species must be CAT or DRAGON
@@ -135,15 +135,14 @@ public class UserManager {
             throw new InvalidInputException("Invalid species! Currently only allow Cat or Dragon.");
         }
 
-        // gate 3: name 1-12 chars, no '|'
+        // trim first, so a name of only spaces fails the length check
+        name = name.trim();
         if (name.length() < 1 || name.length() > 12) {
             throw new InvalidInputException("Pet name must be 1-12 characters.");
         }
-        for(int i = 0; i < name.length(); i++){
-            char u = name.charAt(i);
-            if(u == '|'){
-                throw new InvalidInputException("Error symbol \"|\" in name pet.");
-            }
+        // '|' breaks the save line; '\n'/'\r' break the whole line
+        if (name.indexOf('|') != -1 || name.indexOf('\n') != -1 || name.indexOf('\r') != -1) {
+            throw new InvalidInputException("Pet name cannot contain '|' or line breaks.");
         }
 
         // all gates passed -> create the companion and attach it
@@ -164,6 +163,10 @@ public class UserManager {
         String[] lines = FileManager.readLines("data/users.txt");
 
         for(String x : lines){
+            if (userCount >= users.length) {
+                System.out.println("Warning: users.txt has more than " + users.length + " lines, stopped loading.");
+                break;
+            }
             try{
                 String[] parts = FileManager.splitByPipe(x);
 
@@ -224,6 +227,11 @@ public class UserManager {
                     continue;
                 }
 
+                if (!parts[1].equals("CAT") && !parts[1].equals("DRAGON")) {
+                    System.out.println("Warning: unknown species in companions.txt, skipped: " + x);
+                    continue;
+                }
+
                 int xp = Integer.parseInt(parts[3]);
                 if(parts[1].equals("CAT")){
                     owner.setCompanion(new Cat(parts[2], xp));
@@ -232,7 +240,7 @@ public class UserManager {
                 }
             }catch(NumberFormatException e){
                 // bad number in this line -> warn and skip, never crash
-                System.out.println("Warning: bad number in users.txt, skipped: " + x);
+                System.out.println("Warning: bad number in companions.txt, skipped: " + x);
             }
         }
     }
