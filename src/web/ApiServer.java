@@ -23,6 +23,7 @@ import model.Inventory;
 import model.ShopItem;
 import model.StoryChapter;
 import model.Student;
+import model.StudyLog;
 import model.StudyResult;
 import model.User;
 import service.GameEngine;
@@ -254,7 +255,24 @@ public class ApiServer {
                 + "," + JsonUtil.field("todayMinutes", s.getTodayMinutes())
                 + "," + JsonUtil.field("dailyLimit", GameEngine.DAILY_LIMIT)
                 + "," + JsonUtil.field("streak", s.getStreak())
-                + "," + JsonUtil.fieldJson("buffs", buffs));
+                + "," + JsonUtil.fieldJson("buffs", buffs)
+                + "," + restFields(s));
+    }
+
+    /**
+     * The rest reminder for /api/status: needsRest, restMinutes and restLine.
+     * The rule (REST_MINUTES or more today) lives in Student.needsRest();
+     * the line is the companion's own (Cat and Dragon say different things).
+     */
+    private String restFields(Student s) {
+        boolean needsRest = s.needsRest();
+        String restLine = "";
+        if (needsRest && s.getCompanion() != null) {
+            restLine = s.getCompanion().getRestLine();
+        }
+        return JsonUtil.field("needsRest", needsRest)
+                + "," + JsonUtil.field("restMinutes", Student.REST_MINUTES)
+                + "," + JsonUtil.field("restLine", restLine);
     }
 
     /**
@@ -341,9 +359,13 @@ public class ApiServer {
      */
     private String weeklyReport() throws AuthException {
         Student s = requireStudent();
-        String text = reportGenerator.generateWeekly(s, gameEngine.getAllLogs());
+        StudyLog[] logs = gameEngine.getAllLogs();
+        String text = reportGenerator.generateWeekly(s, logs);
         String filePath = "reports/weekly_" + s.getUsername() + "_day" + s.getDay() + ".txt";
-        return ok(JsonUtil.field("reportText", text) + "," + JsonUtil.field("filePath", filePath));
+        String subjects = subjectsJson(reportGenerator.getWeekSubjects(s, logs),
+                reportGenerator.getWeekMinutes(s, logs));
+        return ok(JsonUtil.field("reportText", text) + "," + JsonUtil.field("filePath", filePath)
+                + "," + JsonUtil.fieldJson("subjects", subjects));
     }
 
     // ----- admin routes -----
@@ -524,7 +546,43 @@ public class ApiServer {
                 + "," + JsonUtil.field("newStageName", r.getNewStageName())
                 + "," + JsonUtil.field("reaction", r.getReaction())
                 + "," + JsonUtil.field("aiAvailable", r.isAiAvailable())
-                + "," + JsonUtil.fieldJson("newChapters", chaptersJson(r.getNewChapters())));
+                + "," + JsonUtil.fieldJson("newChapters", chaptersJson(r.getNewChapters()))
+                + "," + JsonUtil.fieldJson("breakdown", breakdownJson(r)));
+    }
+
+    /**
+     * Each part of the XP formula, so the page can show how the XP was worked out:
+     * {"baseXp":12,"mood":1.2,"species":1.2,"streak":1.1,"buff":1.0}.
+     * GameEngine.logStudy fills these in; useItem leaves them all 0.
+     */
+    private String breakdownJson(StudyResult r) {
+        return "{" + JsonUtil.field("baseXp", r.getBaseXp())
+                + "," + JsonUtil.field("mood", r.getMoodMultiplier())
+                + "," + JsonUtil.field("species", r.getSpeciesMultiplier())
+                + "," + JsonUtil.field("streak", r.getStreakMultiplier())
+                + "," + JsonUtil.field("buff", r.getBuffMultiplier()) + "}";
+    }
+
+    /**
+     * This week's minutes per subject for the report bars:
+     * [{"name":"Java","minutes":180}, ...], most minutes first (ReportGenerator sorts them).
+     * The two arrays should have the same length; if they ever don't, only the
+     * shorter length is used so a bad pair can never crash the server.
+     */
+    private String subjectsJson(String[] names, int[] minutes) {
+        if (names == null || minutes == null) {
+            return "[]";
+        }
+        int count = Math.min(names.length, minutes.length);
+        String array = "[";
+        for (int i = 0; i < count; i++) {
+            if (i > 0) {
+                array = array + ",";
+            }
+            array = array + "{" + JsonUtil.field("name", names[i])
+                    + "," + JsonUtil.field("minutes", minutes[i]) + "}";
+        }
+        return array + "]";
     }
 
     // ----- request helpers -----
