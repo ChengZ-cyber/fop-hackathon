@@ -3,18 +3,21 @@
 FOP Hackathon / WIX1002 小组项目。Java backend（只用 JDK 25 自带的东西）+ 纯 HTML/CSS/JS 前端。
 
 ## 动手之前
+> `docs/` 不在 repo 里（`.gitignore`）：这些文件由 Cheng 在群里发，每个人放进自己电脑 repo 根目录的 `docs/` 资料夹。找不到的话，先请用户去群里拿，不要自己猜内容。
+
 1. **先读 `docs/FRAMEWORK.md`**：全组的合约，class 名、method 签名、数值、文件格式都以它为准
 2. **再读自己的 scope**：`docs/scope-<名字>.md`（cheng / yunxian / jianbao / jiahao）
-3. scope 和 FRAMEWORK 不一致 → **以 FRAMEWORK 为准**，并提醒用户在群里提出。FRAMEWORK 没写清楚的接口，不要自己决定，先问用户
+3. **Phase 3 新功能**：读 `docs/phase3-plan.md`（共用合约）和自己的 `docs/phase3-<名字>.md`（Cheng 的在 `scope-cheng.md` 第 9 节）。`phase3-plan.md` 里的新 method、新 API 字段、新文件是对 FRAMEWORK 的**补充**，群里确认后会补进 FRAMEWORK；在那之前这些新东西以 `phase3-plan.md` 为准
+4. scope 和 FRAMEWORK 不一致 → **以 FRAMEWORK 为准**，并提醒用户在群里提出。FRAMEWORK 和 `phase3-plan.md` 都没写清楚的接口，不要自己决定，先问用户
 
 ## 只改自己负责的文件
-负责人见 `FRAMEWORK.md` 第 5.2 节。简表：
+负责人见 `FRAMEWORK.md` 第 5.2 节（Phase 3 的新文件见 `phase3-plan.md` 第 5.1 节）。简表：
 
 | 负责人 | 文件 |
 |---|---|
-| Cheng | `src/Main.java`、`src/web/*`、`web/`、`seed/`、`CLAUDE.md`、`README.md`、`config.example.txt`、`.gitignore` |
-| Yunxian | `model/User`、`Student`、`Admin`；`service/UserManager`、`FileManager`；`ai/AIHelper` |
-| Jianbao | `model/Companion`、`Cat`、`Dragon`、`ShopItem`、`Food`、`Toy`、`Inventory`；`service/ShopManager` |
+| Cheng | `src/Main.java`、`src/web/*`、`web/`（下面分给组员的 4 个文件除外）、`seed/`、`CLAUDE.md`、`README.md`、`config.example.txt`、`.gitignore` |
+| Yunxian | `model/User`、`Student`、`Admin`；`service/UserManager`、`FileManager`；`ai/AIHelper`；Phase 3：`web/js/feedback.js`、`web/css/feedback.css` |
+| Jianbao | `model/Companion`、`Cat`、`Dragon`、`ShopItem`、`Food`、`Toy`、`Inventory`；`service/ShopManager`；Phase 3：`web/js/timer.js`、`web/css/timer.css` |
 | Jiahao | `model/StudyLog`、`StudyResult`、`StoryChapter`；`service/GameEngine`、`StoryManager`、`ReportGenerator` |
 
 - 每个 class 都已经有 stub（假数据 + `// TODO(名字)`）。**直接在 stub 文件里改**，不要另外建同名的新文件
@@ -33,7 +36,9 @@ FOP Hackathon / WIX1002 小组项目。Java backend（只用 JDK 25 自带的东
 9. 尽量只用课程 Ch2–8 教过的 Java。必须用课外的东西（`HttpServer`、`HttpURLConnection`、lambda、`URLDecoder`）时，在 comment 里用简单英文解释，video 要讲
 10. 每个 class 和重要的 method 都写 comment，命名清楚
 
-## 前端规则（Cheng）
+## 前端规则（`web/` 里所有文件，包括组员 Phase 3 的新文件）
+- 组员的 `timer.js` / `feedback.js` **不改** `home.html`、`home.js`、`style.css`、`home.css`：需要的东西都通过 `window.homeHooks` 和 `studypal:status` / `studypal:logged` 两个事件拿（`phase3-plan.md` 第 5 节）
+- 样式照 `DESIGN.md`：只用 `style.css` 里已有的颜色变量、字体和 `.btn` / `.notice` 类别，不加新颜色
 - 只用纯 HTML / CSS / JavaScript：不能用 React、Vue、Tailwind、npm 或任何 build 工具
 - 不能用外部 CDN、Google Fonts 或任何网络资源（现场评审可能没网）
 - JS 不能有游戏逻辑，所有数字和规则判断都来自 API
