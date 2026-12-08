@@ -21,15 +21,40 @@
 
   // ---------- drawing ----------
 
+  var MARK_MIN_STEP = 56;   // marks are never packed closer than this (px)
+  var MARK_MAX_STEP = 160;  // and never spread further apart than this
+
+  // The space on the wall the marks may use: from just above the floor
+  // up to just under the companion's name.
+  function markSpace() {
+    var wall = document.querySelector(".wall"), who = document.querySelector(".who");
+    var base = 56 + 70, top = who.offsetTop + who.offsetHeight + 36;
+    return { base: base, height: Math.max(0, wall.clientHeight - base - top) };
+  }
+
   // One pencil mark per level reached, plus a dashed mark for the next level.
+  // Levels have no cap, so when there are more marks than fit at MARK_MIN_STEP,
+  // only the newest ones are drawn and one "earlier" mark at the bottom stands
+  // for the rest (the same idea as the "earlier" slip on the Story page).
   // fresh = { level, day } when a level was just reached: that mark draws in.
   function renderMarks(level, fresh) {
     var marks = $("marks"); marks.innerHTML = "";
     var evolveAt = STAGE_LEVELS.indexOf(level + 1) > 0;
-    for (var lv = 1; lv <= level + 1; lv++) {
+    var room = Math.max(3, Math.floor(markSpace().height / MARK_MIN_STEP) + 1);  // rows that fit
+    var total = level + 1, first = 1;                                           // marks Lv 1 .. level+1
+    if (total > room) {
+      first = total - (room - 2);   // keep one row for the "earlier" mark
+      var hidden = first - 1;
+      var earlier = document.createElement("li");
+      earlier.className = "earlier";
+      earlier.innerHTML = '<span class="line"></span><span class="label">Lv 1' + (hidden > 1 ? "–" + hidden : "") +
+        '<span class="sr"> (earlier marks)</span></span>';
+      marks.appendChild(earlier);
+    }
+    for (var lv = first; lv <= total; lv++) {
       var li = document.createElement("li");
       var label = "Lv " + lv;
-      if (lv === level + 1) { li.className = "future"; label += evolveAt ? " · evolves" : ""; }
+      if (lv === total) { li.className = "future"; label += evolveAt ? " · evolves" : ""; }
       if (fresh && lv === fresh.level) { li.className = "fresh"; label += " · Day " + fresh.day + "!"; }
       li.dataset.level = lv;
       li.innerHTML = '<span class="line"></span><span class="label">' + label + "</span>";
@@ -38,14 +63,11 @@
     placeMarks();
   }
 
-  // Spread the marks up the frame so the top one never hits the name block.
+  // Spread the marks evenly up the frame so the top one never hits the name block.
   function placeMarks() {
-    var wall = document.querySelector(".wall");
-    var items = $("marks").children, n = items.length;
-    var who = document.querySelector(".who");
-    var floor = 56, base = floor + 70, top = who.offsetTop + who.offsetHeight + 36;
-    var step = Math.min(160, (wall.clientHeight - base - top) / Math.max(1, n - 1));
-    for (var i = 0; i < n; i++) items[i].style.bottom = (base + i * step) + "px";
+    var space = markSpace(), items = $("marks").children, n = items.length;
+    var step = Math.min(MARK_MAX_STEP, space.height / Math.max(1, n - 1));
+    for (var i = 0; i < n; i++) items[i].style.bottom = (space.base + i * step) + "px";
   }
 
   // The three evolution stages side by side on one small floor.
@@ -260,7 +282,8 @@
     });
   });
 
-  window.addEventListener("resize", function () { if (status) placeMarks(); });
+  // A different wall height fits a different number of marks, so redraw them (no draw-in animation).
+  window.addEventListener("resize", function () { if (status) renderMarks(status.companion.level); });
   guard("student").then(function (me) {
     if (me && me.username) window.homeHooks.username = me.username;
     refresh();
