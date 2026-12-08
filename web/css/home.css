@@ -86,6 +86,8 @@
 .stages li.current .cap { background: var(--pencil); }
 
 .log { display: flex; flex-direction: column; gap: clamp(10px, 1.6vh, 14px); }
+/* slots for timer.js / feedback.js: take no space (and no flex gap) until they draw something */
+#timer-slot:empty, #rest-slot:empty { display: none; }
 .log-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .log-head h2 { font-size: 22px; font-weight: 800; }
 .buffs { font-size: 16px; font-weight: 700; color: var(--frame); }
