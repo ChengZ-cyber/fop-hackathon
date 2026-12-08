@@ -15,6 +15,13 @@ public class Cat extends Companion {
         "Not bad, human. Even a cat king started as a kitten."
     };
 
+    private static final String[] REST_LINES = {
+        "Even a Cat King naps. Go stretch, human.",
+        "You have studied enough. Rest, or I will sit on your keyboard.",
+        "Hmph. Take a break. I am not worried, I just want the lap.",
+        "Close the books. A tired human is a boring human."
+    };
+
     public Cat(String name, int totalXp) {
         super(name, totalXp);
     }
@@ -46,5 +53,9 @@ public class Cat extends Companion {
     /** Picks one line at random. nextInt(n) gives a number from 0 to n-1. */
     public String getFallbackLine() {
         return LINES[RANDOM.nextInt(LINES.length)];
+    }
+    /** Picks one rest line at random, in the cat's lazy and proud voice. */
+    public String getRestLine() {
+        return REST_LINES[RANDOM.nextInt(REST_LINES.length)];
     }
 }
