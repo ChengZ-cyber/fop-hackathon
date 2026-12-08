@@ -33,6 +33,13 @@
     <button class="btn" id="print" type="button">Print this week's report</button>
     <div class="notice" id="notice" role="status" aria-live="polite" hidden></div>
     <p class="saved" id="saved" hidden><span>Saved to</span> <code id="path"></code></p>
+    <!-- This week's minutes per subject. report.js fills both copies; CSS shows
+         this one only when the companion column is hidden (narrow screens). -->
+    <section class="subjects in-intro" aria-label="This week by subject" hidden>
+      <h2>This week by subject</h2>
+      <ol class="bars"></ol>
+      <p class="bars-more" hidden></p>
+    </section>
   </section>
 
   <!-- The printout: a strip of paper fed out from under the green lintel -->
@@ -48,6 +55,12 @@
   </div>
 
   <div class="stage">
+    <!-- The same subject bars, on the wall above the companion (wide screens) -->
+    <section class="subjects in-stage" aria-label="This week by subject" hidden>
+      <h2>This week by subject</h2>
+      <ol class="bars"></ol>
+      <p class="bars-more" hidden></p>
+    </section>
     <div class="pet" id="pet"></div>
     <p class="bubble" id="bubble" hidden></p>
   </div>
