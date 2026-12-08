@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudyPal · Story Book</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/story.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="home.html">StudyPal</a>
+  <nav aria-label="Main">
+    <a href="home.html">Home</a>
+    <a href="shop.html">Shop</a>
+    <a href="story.html" aria-current="page">Story</a>
+    <a href="report.html">Report</a>
+  </nav>
+  <span class="spacer"></span>
+  <a class="logout" href="index.html">Logout</a>
+</header>
+
+<main class="story">
+  <div class="floor" aria-hidden="true"></div>
+  <!-- The doorframe from Home: every chapter is a note taped beside the mark it was unlocked at -->
+  <nav class="wall" aria-label="Chapters">
+    <div class="frame" aria-hidden="true"></div>
+    <ol class="slips" id="slips"></ol>
+  </nav>
+
+  <!-- The open note -->
+  <section class="reader" aria-live="polite">
+    <article class="note" id="note" tabindex="-1">
+      <span class="tape" aria-hidden="true"></span>
+      <header class="note-head">
+        <h1 id="ch-title">Opening the story…</h1>
+        <p class="mark" id="ch-mark"></p>
+        <p class="offline" id="ch-offline" hidden>AI offline · backup chapter</p>
+      </header>
+      <div class="note-body" id="ch-text"></div>
+    </article>
+    <div class="turner">
+      <button class="btn secondary" id="prev" type="button"></button>
+      <button class="btn" id="next" type="button"></button>
+    </div>
+  </section>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/story.js"></script>
+</body>
+</html>

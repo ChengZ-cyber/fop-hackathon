@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudyPal · Log in</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/login.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html">StudyPal</a>
+</header>
+
+<main class="login">
+  <!-- The doorframe on day one: the frame, the first pencil mark, and both baby companions -->
+  <div class="wall" aria-hidden="true">
+    <div class="frame"></div>
+    <div class="mark" id="mark"><span class="line"></span><span class="label">Lv 1 · Day 1</span></div>
+    <div class="pets" id="pets">
+      <img src="images/cat-0.svg" alt="">
+      <img src="images/dragon-0.svg" alt="">
+    </div>
+  </div>
+  <div class="floor" aria-hidden="true"></div>
+
+  <section class="col" aria-labelledby="title">
+    <h1 id="title">StudyPal</h1>
+    <p class="lead">Log what you studied. Your companion grows a little every day.</p>
+
+    <div class="tabs" role="tablist" aria-label="Log in or register">
+      <button class="tab" role="tab" id="tab-login" aria-selected="true" aria-controls="panel" type="button">Log in</button>
+      <button class="tab" role="tab" id="tab-register" aria-selected="false" aria-controls="panel" tabindex="-1" type="button">Register</button>
+    </div>
+    <form class="panel" id="panel" role="tabpanel" aria-labelledby="tab-login" autocomplete="on">
+      <div class="notice" id="notice" role="status" aria-live="polite" hidden></div>
+      <label class="stack" for="username">Username</label>
+      <input class="field" id="username" name="username" autocomplete="username" autocapitalize="off" spellcheck="false">
+      <label class="stack" for="password">Password</label>
+      <input class="field" id="password" name="password" type="password" autocomplete="current-password">
+      <button class="btn" id="submit" type="submit">Log in</button>
+    </form>
+    <p class="demo">Demo accounts: <b>demo / demo123</b> · <b>admin / admin123</b></p>
+  </section>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/login.js"></script>
+</body>
+</html>

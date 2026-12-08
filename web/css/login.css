@@ -1,0 +1,106 @@
+/* Login / Register: the doorframe on day one.
+   Home's frame at the left with the first pencil mark and both baby companions,
+   and one paper form with the StudyPal title on the wall beside it. */
+
+.login {
+  --frame-x: clamp(20px, 2.3vw, 48px);
+  --frame-w: clamp(84px, 7vw, 120px);
+  --floor: 56px;
+  --pet-w: clamp(116px, 10.4vw, 176px);
+  position: relative; min-height: calc(100vh - 64px);
+  display: grid; grid-template-columns: clamp(440px, 41.5vw, 800px) minmax(0, 1fr);
+  padding-bottom: calc(var(--floor) + 6px);
+  overflow: hidden;
+}
+
+/* ---------- the wall: frame, first mark, companions ---------- */
+.wall { position: relative; }
+.frame {
+  position: absolute; top: 0; bottom: 0; left: var(--frame-x); width: var(--frame-w);
+  background: linear-gradient(90deg, var(--frame-light) 0 7%, var(--frame) 7% 80%, var(--frame-dark) 80% 100%);
+}
+.floor { position: absolute; left: 0; right: 0; bottom: var(--floor); border-top: 6px solid var(--ink); z-index: 1; }
+.floor::after { content: ""; position: absolute; inset: 0 0 auto; height: var(--floor); background: #EFEBDF; }
+
+/* the first pencil mark, just above the babies' heads (the kitten's head top is
+   about 84% of its picture height above the floor) */
+.mark {
+  position: absolute; left: var(--frame-x); bottom: calc(var(--pet-w) * .84 + 30px);
+  display: flex; align-items: center; transform: translateY(50%);
+}
+.mark .line { width: calc(var(--frame-w) + 36px); height: 5px; background: var(--ink); border-radius: 3px; }
+.mark .label { font-family: var(--hand); font-size: clamp(21px, 1.9vw, 27px); font-weight: 700; line-height: 1; margin-left: 14px; white-space: nowrap; }
+.mark.again .line { animation: pencil-in .8s var(--ease-out) both; }
+.mark.again .label { animation: write-in .5s var(--ease-out) .55s both; }
+@keyframes pencil-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes write-in { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+
+.pets {
+  position: absolute; bottom: -2px; left: calc(var(--frame-x) + var(--frame-w) + 40px);
+  display: flex; align-items: flex-end; gap: calc(var(--pet-w) * -.06); z-index: 2;
+}
+.pets img { display: block; width: var(--pet-w); height: auto; transform-origin: 50% 100%; }
+.pets.hop img { animation: hop .5s var(--ease-out); }
+.pets.hop img + img { animation-delay: .12s; }
+@keyframes hop { 40% { transform: scaleY(.9) scaleX(1.06); } 70% { transform: translateY(-10px); } }
+
+/* ---------- the form column ---------- */
+.col {
+  position: relative; z-index: 2; width: min(500px, 100%);
+  padding: clamp(28px, 7vh, 76px) 24px clamp(24px, 4vh, 40px) 0;
+}
+.col h1 { font-size: clamp(56px, 5vw, 88px); font-weight: 800; letter-spacing: -.035em; line-height: .95; }
+.lead { font-size: clamp(19px, 1.5vw, 22px); font-weight: 600; color: var(--ink-soft); margin: 14px 0 clamp(22px, 4vh, 36px); max-width: 30ch; line-height: 1.4; }
+
+/* Log in | Register: the Shop tabs, joined to the paper panel below the 5px rule */
+.tabs { display: flex; align-items: flex-end; border-bottom: 5px solid var(--ink); }
+.tab {
+  font: inherit; font-size: clamp(24px, 2vw, 30px); font-weight: 800; letter-spacing: -.02em; cursor: pointer;
+  color: var(--ink-soft); background: transparent; border: 3px solid transparent; border-bottom: 0;
+  border-radius: var(--radius) var(--radius) 0 0; padding: 8px 26px 10px; margin-right: 4px;
+  transition: color .2s var(--ease-out), background-color .2s var(--ease-out);
+}
+.tab:hover { color: var(--ink); background: #F1EEE5; }
+.tab[aria-selected="true"] { color: var(--ink); background: var(--paper); border-color: var(--ink); margin-bottom: -5px; padding-bottom: 15px; }
+.tab:focus-visible { outline-offset: -6px; }
+
+.panel {
+  background: var(--paper); border: 3px solid var(--ink); border-top: 0; border-radius: 0 0 var(--radius) var(--radius);
+  padding: 12px 28px 28px; display: flex; flex-direction: column;
+}
+.panel .notice { margin: 8px 0 6px; }
+.stack { font-size: 15px; font-weight: 800; margin: 14px 0 6px; }
+.panel .field { width: 100%; }
+.panel .btn { margin-top: 26px; width: 100%; }
+
+.demo { margin-top: 16px; font-size: 17px; font-weight: 600; color: var(--ink-soft); }
+.demo b { color: var(--ink); font-weight: 800; white-space: nowrap; }
+
+/* bigger desk text on a 1920 projector */
+@media (min-width: 1600px) {
+  .col { width: 560px; }
+  .col h1 { font-size: 100px; }
+  .lead { font-size: 24px; }
+  .stack { font-size: 17px; }
+  .demo { font-size: 20px; }
+  .panel .btn { height: 64px; font-size: 21px; }
+}
+
+/* short laptop screens: tighten the vertical rhythm so the form clears the floor */
+@media (max-height: 800px) and (min-width: 901px) {
+  .col { padding-top: 18px; padding-bottom: 12px; }
+  .col h1 { font-size: 76px; }
+  .lead { margin: 10px 0 18px; }
+  .panel { padding: 10px 28px 24px; }
+  .panel .notice { margin: 8px 0 0; padding: 8px 14px; }
+  .stack { margin: 10px 0 6px; }
+  .panel .btn { margin-top: 18px; }
+  .demo { margin-top: 10px; }
+}
+
+/* narrow screens: the form on top, the frame and companions on a band of floor below */
+@media (max-width: 900px) {
+  .login { grid-template-columns: minmax(0, 1fr); }
+  .wall { order: 2; height: calc(var(--pet-w) + 90px); }
+  .col { order: 1; margin: 0 auto; padding: 28px 20px 24px; }
+}

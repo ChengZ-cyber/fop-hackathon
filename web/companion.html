@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudyPal · Choose your companion</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/companion.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="companion.html">StudyPal</a>
+  <span class="spacer"></span>
+  <a class="logout" href="index.html">Logout</a>
+</header>
+
+<main class="choose">
+  <form class="page" id="form" autocomplete="off">
+    <div class="head">
+      <h1 id="title">Choose your companion</h1>
+      <p class="lead">It grows every time you study. Pick one and give it a name.</p>
+    </div>
+
+    <!-- The two species are radio buttons; each label is a whole card -->
+    <fieldset class="cards" aria-labelledby="title">
+      <label class="card" id="card-CAT">
+        <input type="radio" name="species" value="CAT" checked>
+        <span class="art"><img src="images/cat-0.svg" alt="A small orange kitten"></span>
+        <span class="name">Cat <mark class="tag" aria-hidden="true">Chosen</mark></span>
+        <span class="pers">Lazy, proud and secretly caring. Talks to you with a cool, teasing tone.</span>
+        <span class="bonus">Extra XP when you feel happy</span>
+        <span class="evo"><span>Kitten</span> → <span>Cat</span> → <span>Cat King</span></span>
+      </label>
+      <label class="card" id="card-DRAGON">
+        <input type="radio" name="species" value="DRAGON">
+        <span class="art"><img src="images/dragon-0.svg" alt="A cracked dragon egg with a face"></span>
+        <span class="name">Dragon <mark class="tag" aria-hidden="true">Chosen</mark></span>
+        <span class="pers">Hot-blooded and full of energy. Loves a challenge and cheers you on.</span>
+        <span class="bonus">Extra XP for 60+ minute sessions</span>
+        <span class="evo"><span>Dragon Egg</span> → <span>Baby Dragon</span> → <span>Great Dragon</span></span>
+      </label>
+    </fieldset>
+
+    <div class="notice" id="notice" role="status" aria-live="polite" hidden></div>
+
+    <div class="foot">
+      <div>
+        <label class="stack" for="name" id="name-label">Name your cat</label>
+        <input class="field" id="name" name="name" placeholder="e.g. Mochi" spellcheck="false">
+      </div>
+      <button class="btn" id="submit" type="submit">Meet your cat</button>
+    </div>
+  </form>
+  <div class="floor" aria-hidden="true"></div>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/companion.js"></script>
+</body>
+</html>
