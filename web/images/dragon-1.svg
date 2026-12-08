@@ -1,13 +1,24 @@
 <!-- StudyPal companion: DRAGON stage 1 (Baby Dragon). Original drawing. 320x320 box, feet on the floor line y=314. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320" role="img" aria-label="Baby Dragon">
 <title>Baby Dragon</title>
+<style>
+  .tail { transform-origin: 214px 296px; animation: tail-sway 3.5s ease-in-out infinite; }
+  @keyframes tail-sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } }
+
+  .eye { transform-box: fill-box; transform-origin: center; animation: blink 4s infinite; }
+  @keyframes blink { 0%, 96%, 100% { transform: scaleY(1); } 98% { transform: scaleY(.1); } }
+
+  @media (prefers-reduced-motion: reduce) { .tail, .eye { animation: none; } }
+</style>
 <!-- small wings behind the body -->
 <path d="M106 220 C70 204 44 174 40 140 C58 150 72 152 86 146 C82 168 92 190 114 206 Z" fill="#B8CCE4" stroke="#23262B" stroke-width="6" stroke-linejoin="round"/>
 <path d="M214 220 C250 204 276 174 280 140 C262 150 248 152 234 146 C238 168 228 190 206 206 Z" fill="#B8CCE4" stroke="#23262B" stroke-width="6" stroke-linejoin="round"/>
 <!-- tail: an ink stroke with a scale stroke on top, ending in a spade -->
+<g class="tail">
 <path d="M214 296 C276 296 292 252 272 218" fill="none" stroke="#23262B" stroke-width="30" stroke-linecap="round"/>
 <path d="M214 296 C276 296 292 252 272 218" fill="none" stroke="#7FA7CF" stroke-width="18" stroke-linecap="round"/>
 <path d="M256 220 L270 190 L288 216 L272 228 Z" fill="#7FA7CF" stroke="#23262B" stroke-width="5" stroke-linejoin="round"/>
+</g>
 <!-- body -->
 <path d="M86 314 C70 250 96 196 160 192 C224 196 250 250 234 314 Z" fill="#7FA7CF" stroke="#23262B" stroke-width="6" stroke-linejoin="round"/>
 <ellipse cx="160" cy="272" rx="38" ry="40" fill="#FCE3C4"/>
@@ -23,10 +34,14 @@
 <ellipse cx="160" cy="170" rx="34" ry="20" fill="#A9C6E3" stroke="#23262B" stroke-width="4"/>
 <circle cx="150" cy="166" r="3.5" fill="#23262B"/>
 <circle cx="170" cy="166" r="3.5" fill="#23262B"/>
+<g class="eye">
 <ellipse cx="124" cy="130" rx="12" ry="15" fill="#23262B"/>
-<ellipse cx="196" cy="130" rx="12" ry="15" fill="#23262B"/>
 <circle cx="128" cy="124" r="4" fill="#fff"/>
+</g>
+<g class="eye">
+<ellipse cx="196" cy="130" rx="12" ry="15" fill="#23262B"/>
 <circle cx="200" cy="124" r="4" fill="#fff"/>
+</g>
 <ellipse cx="102" cy="160" rx="10" ry="6" fill="#EE9C98"/>
 <ellipse cx="218" cy="160" rx="10" ry="6" fill="#EE9C98"/>
 <path d="M148 194 q12 8 24 0" fill="none" stroke="#23262B" stroke-width="4" stroke-linecap="round"/>

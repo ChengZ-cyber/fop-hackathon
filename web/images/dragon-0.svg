@@ -1,6 +1,12 @@
 <!-- StudyPal companion: DRAGON stage 0 (Dragon Egg). Original drawing. 320x320 box, bottom on the floor line y=314. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320" role="img" aria-label="Dragon Egg">
 <title>Dragon Egg</title>
+<style>
+  .eye { transform-box: fill-box; transform-origin: center; animation: blink 4s infinite; }
+  @keyframes blink { 0%, 96%, 100% { transform: scaleY(1); } 98% { transform: scaleY(.1); } }
+
+  @media (prefers-reduced-motion: reduce) { .tail, .eye { animation: none; } }
+</style>
 <!-- the egg -->
 <path d="M160 62 C226 62 256 172 256 232 C256 286 214 314 160 314 C106 314 64 286 64 232 C64 172 94 62 160 62 Z" fill="#F6E7C8" stroke="#23262B" stroke-width="6" stroke-linejoin="round"/>
 <!-- blue dragon spots -->
@@ -13,10 +19,14 @@
 <!-- the crack -->
 <path d="M78 158 L102 144 L120 164 L142 142 L160 160 L178 140 L198 162 L220 144 L242 156" fill="none" stroke="#23262B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
 <!-- face -->
+<g class="eye">
 <ellipse cx="130" cy="214" rx="12" ry="15" fill="#23262B"/>
-<ellipse cx="190" cy="214" rx="12" ry="15" fill="#23262B"/>
 <circle cx="134" cy="208" r="4" fill="#fff"/>
+</g>
+<g class="eye">
+<ellipse cx="190" cy="214" rx="12" ry="15" fill="#23262B"/>
 <circle cx="194" cy="208" r="4" fill="#fff"/>
+</g>
 <ellipse cx="108" cy="238" rx="11" ry="6" fill="#EE9C98"/>
 <ellipse cx="212" cy="238" rx="11" ry="6" fill="#EE9C98"/>
 <path d="M150 240 q10 9 20 0" fill="none" stroke="#23262B" stroke-width="4" stroke-linecap="round"/>
