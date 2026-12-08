@@ -1,5 +1,10 @@
 package model;
 
+/**
+ * Base class for every account (Student or Admin).
+ * Owner: Yunxian
+ */
+
 public abstract class User {
 
     private String username;
