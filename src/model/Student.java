@@ -18,6 +18,14 @@ public class Student extends User {
     private Companion companion;      // null until the student creates one
     private Inventory inventory;
 
+    /** Minutes in one day after which the companion reminds the student to rest. */
+    public static final int REST_MINUTES = 200;
+
+    /** True when the student has studied REST_MINUTES or more today. */
+    public boolean needsRest() {
+        return todayMinutes >= REST_MINUTES;
+    }
+
     /** New student: coins 0, day 1, everything else 0 / false (FRAMEWORK 6.2). */
     public Student(String username, String password) {
         super(username, password);
