@@ -1,21 +1,21 @@
 // Create Companion page.
-// The student picks Cat or Dragon (two radio cards) and types a name, then
+// The student picks one of five companions (radio cards) and types a name, then
 // /api/companion/create makes the companion and the page moves on to Home.
-// The backend checks everything (species must be CAT or DRAGON, name 1-12
+// The backend checks everything (species must be one of the five, name 1-12
 // characters with no "|"): a bad name comes back as InvalidInputException and is
 // shown as "ExceptionName: message". JS only changes labels and plays the hop.
 // APIs used: /api/me (through guard), /api/companion/create
 
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var WORD = { CAT: "cat", DRAGON: "dragon" };
+  var WORD = { CAPYBARA: "capybara", HIGHLAND: "highland calf", FROG: "frog", GHOST: "ghost", SEAL: "seal" };
 
   function species() { return document.querySelector('input[name="species"]:checked').value; }
 
   function notice(html) { var n = $("notice"); n.className = "notice error"; n.innerHTML = html; n.hidden = false; }
   function clearNotice() { $("notice").hidden = true; }
 
-  // "Name your cat" / "Meet Mochi": the label and button follow the choice and the name.
+  // "Name your capybara" / "Meet Mochi": the label and button follow the choice and the name.
   function relabel() {
     var word = WORD[species()], name = $("name").value.trim();
     $("name-label").textContent = "Name your " + word;

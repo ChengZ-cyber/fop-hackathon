@@ -1,7 +1,7 @@
 package model;
 
 /**
- * Base class for a student's companion (Cat or Dragon).
+ * Base class for a student's companion (Capybara, HighlandCow, Frog, Ghost or Seal).
  * Level, stage and XP progress are all calculated from totalXp.
  */
 public abstract class Companion {
@@ -53,9 +53,9 @@ public abstract class Companion {
         totalXp += amount;
     }
 
-    /** "CAT" or "DRAGON" */
+    /** "CAPYBARA", "HIGHLAND", "FROG", "GHOST" or "SEAL" */
     public abstract String getSpecies();
-    /** Species bonus used in the XP formula (Cat looks at mood, Dragon at minutes). */
+    /** Species bonus used in the XP formula (each subclass looks at mood and/or minutes). */
     public abstract double getSpeciesMultiplier(int minutes, String mood);
     /** Name of the current evolution stage, different for each species. */
     public abstract String getStageName();

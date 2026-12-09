@@ -2,7 +2,7 @@
 
 WIX1002 FOP Hackathon · Track 6 Creative Content & Media · SDG 4 Quality Education
 
-Raise an AI study companion (a cat or a dragon). Every study session you log gives
+Raise an AI study companion (a capybara, highland calf, frog, ghost or seal). Every study session you log gives
 your companion XP; it levels up, evolves, and with every new level the AI writes
 the next chapter of your companion's own story book.
 
@@ -33,7 +33,7 @@ On the first run, missing files in `data/` are copied from `seed/`.
 ## 3. Accounts
 | Role | Username | Password | Notes |
 |---|---|---|---|
-| Student (demo) | `demo` | `demo123` | Day 8, 6-day streak, Lv4 cat close to evolving, has study history and story chapters |
+| Student (demo) | `demo` | `demo123` | Day 8, 6-day streak, Lv4 capybara close to evolving, has study history and story chapters |
 | Admin | `admin` | `admin123` | Manage shop items, view all students |
 
 You can also register a new student account on the login page.

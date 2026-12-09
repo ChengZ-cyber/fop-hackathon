@@ -106,7 +106,7 @@
     var html = "";
     students.forEach(function (s) {
       var companion = s.companionName
-        ? esc(s.companionName) + '<span class="species">' + (s.species === "DRAGON" ? "Dragon" : "Cat") + "</span>"
+        ? esc(s.companionName) + '<span class="species">' + ({ CAPYBARA: "Capybara", HIGHLAND: "Highland Cow", FROG: "Frog", GHOST: "Ghost", SEAL: "Seal" }[s.species] || s.species) + "</span>"
         : '<span class="muted">No companion yet</span>';
       html += '<tr><td class="who">' + esc(s.username) + "</td><td>" + companion + "</td>" +
         '<td class="num">' + (s.companionName ? s.level : "–") + '</td><td class="num">' + s.coins +

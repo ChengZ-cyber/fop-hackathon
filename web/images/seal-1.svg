@@ -1,0 +1,16 @@
+<!-- StudyPal companion: SEAL stage 1 (Mochi Seal). Original drawing. 320x320 box, feet on the floor line y=314. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320" role="img" aria-label="Mochi Seal">
+<title>Mochi Seal</title>
+<style>
+  .eye { transform-box: fill-box; transform-origin: center; animation: blink 4s infinite; }
+  @keyframes blink { 0%, 96%, 100% { transform: scaleY(1); } 98% { transform: scaleY(.1); } }
+  .sway { transform-origin: 160px 300px; animation: sway 3.5s ease-in-out infinite; }
+  @keyframes sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+  .bob { animation: bob 3s ease-in-out infinite; }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  .glow { animation: glow 2.6s ease-in-out infinite; }
+  @keyframes glow { 0%, 100% { opacity: .55; } 50% { opacity: .9; } }
+  @media (prefers-reduced-motion: reduce) { .eye, .sway, .bob, .glow { animation: none; } }
+</style>
+<path d="M70 314 C56 250 96 196 160 194 C224 196 264 250 250 314 Z" fill="#DDE3EA" stroke="#23262B" stroke-width="6" stroke-linejoin="round"/><path d="M84 270 C60 276 54 300 72 306 Z M236 270 C260 276 266 300 248 306 Z" fill="#C4CDD8" stroke="#23262B" stroke-width="5" stroke-linejoin="round"/><ellipse cx="160" cy="160" rx="88" ry="74" fill="#DDE3EA" stroke="#23262B" stroke-width="6"/><g class="eye"><ellipse cx="126" cy="160" rx="13" ry="16" fill="#23262B"/><circle cx="130" cy="155" r="4" fill="#fff"/></g><g class="eye"><ellipse cx="194" cy="160" rx="13" ry="16" fill="#23262B"/><circle cx="198" cy="155" r="4" fill="#fff"/></g><ellipse cx="108" cy="186" rx="12" ry="7" fill="#F2B3C8" opacity=".75"/><ellipse cx="212" cy="186" rx="12" ry="7" fill="#F2B3C8" opacity=".75"/><ellipse cx="160" cy="184" rx="9" ry="6" fill="#23262B"/><path d="M148 194 q6 6 12 0 q6 6 12 0" fill="none" stroke="#23262B" stroke-width="4" stroke-linecap="round"/><path d="M126 186 L94 180 M126 194 L96 200 M194 186 L226 180 M194 194 L224 200" stroke="#23262B" stroke-width="3" stroke-linecap="round"/><path d="M86 124 C86 60 234 60 234 124 Z" fill="#7FB3D5" stroke="#23262B" stroke-width="6" stroke-linejoin="round"/><rect x="80" y="112" width="160" height="24" rx="10" fill="#5C93BB" stroke="#23262B" stroke-width="5"/><path d="M100 116 v16" stroke="#7FB3D5" stroke-width="3"/><path d="M120 116 v16" stroke="#7FB3D5" stroke-width="3"/><path d="M140 116 v16" stroke="#7FB3D5" stroke-width="3"/><path d="M160 116 v16" stroke="#7FB3D5" stroke-width="3"/><path d="M180 116 v16" stroke="#7FB3D5" stroke-width="3"/><path d="M200 116 v16" stroke="#7FB3D5" stroke-width="3"/><path d="M220 116 v16" stroke="#7FB3D5" stroke-width="3"/><circle cx="160" cy="58" r="16" fill="#F4F1E8" stroke="#23262B" stroke-width="5"/><path d="M92 222 C130 238 190 238 228 222 L232 246 C190 262 130 262 88 246 Z" fill="#F28C8C" stroke="#23262B" stroke-width="5" stroke-linejoin="round"/><path d="M200 240 l10 40 l18 -6 l-10 -38 Z" fill="#F28C8C" stroke="#23262B" stroke-width="5" stroke-linejoin="round"/><path d="M206 266 h18" stroke="#FFF" stroke-width="3"/>
+</svg>

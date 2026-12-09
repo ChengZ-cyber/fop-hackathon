@@ -173,37 +173,23 @@ public class StoryManager {
         return text.length() > 150 ? text.substring(0, 150) + "..." : text;
     }
 
-    // Offline fallback stories: original, 10 per species, chosen by chapterNo (loops after 10)
-    private static final String[] CAT_STORIES = {
-        "{name} blinked awake in a sunny corner of the room, tail curled around a brand-new notebook. The pages smelled like adventure. Today, the two of you would begin.",
-        "A tiny paw tapped the page again and again until you finally looked up. {name} had invented a study method: write it down, then nap on it. Strangely, it worked.",
+    // Offline fallback stories (used when the AI is down): original, written so they fit
+    // every companion, chosen by chapterNo (loops after 10)
+    private static final String[] STORIES = {
+        "{name} blinked awake on the corner of your desk, next to a brand-new notebook. The pages smelled like adventure. Today, the two of you would begin.",
+        "{name} tapped the page again and again until you finally looked up. A new study method had been invented: write it down, then rest on it. Strangely, it worked.",
         "Rain drummed on the window. {name} watched one drop race down the glass and decided that patience is a kind of studying too. By the time it reached the bottom, a hard idea suddenly made sense.",
-        "{name} chased a dust bunny across the floor and found an old bookmark underneath. It read: small steps still count. {name} tucked it into the notebook, very proud.",
-        "Late at night the desk lamp hummed softly. {name} sat on the stack of books, guarding them from the dark. 'Just ten more minutes,' you said. {name} purred, which meant yes.",
-        "A thunderstorm sent {name} under the blanket, but only for a moment. Peeking out, {name} saw you still working and stepped back into the light. Courage, it turns out, is contagious.",
-        "{name} learned a new trick: knocking a pencil off the desk to remind you to rest. You laughed, stretched and drank some water. The next lesson went much better.",
-        "One morning a mysterious box arrived. Inside was only a ribbon, and {name} was perfectly happy with that. Sometimes the best reward is playing with what you have already earned.",
-        "{name} climbed to the highest shelf and looked down at the room where you had spent so many hours. Everything looked smaller from up there, even the hardest problems. A soft meow said: look how far we have come.",
+        "{name} found an old bookmark under the desk. It read: small steps still count. {name} tucked it into the notebook, very proud.",
+        "Late at night the desk lamp hummed softly. {name} sat on the stack of books, guarding them from the dark. 'Just ten more minutes,' you said. {name} nodded, which meant yes.",
+        "A thunderstorm made {name} hide for a moment. Peeking out, {name} saw you still working and stepped back into the light. Courage, it turns out, is contagious.",
+        "{name} nudged your water glass closer to remind you to rest. You laughed, stretched and drank some water. The next lesson went much better.",
+        "One morning a mysterious box arrived. Inside was only a ribbon, and {name} was perfectly happy with that. Sometimes the best reward is enjoying what you have already earned.",
+        "{name} climbed to the highest shelf and looked down at the room where you had spent so many hours. Everything looked smaller from up there, even the hardest problems. Look how far we have come.",
         "At last the notebook was full. {name} curled up on the final page, warm and content. A new notebook waited on the shelf, and both of you knew the story was only beginning."
     };
 
-    private static final String[] DRAGON_STORIES = {
-        "{name} hatched with a tiny hiccup of smoke and stared at the glowing screen in front of you. 'What is that?' the little dragon seemed to ask. 'Knowledge,' you said. {name} wanted to hoard all of it.",
-        "{name} tried to light a candle for your late-night session and set the eraser on fire instead. After the laughter, you opened your book. Even small flames can light a long evening.",
-        "High in the mountains, {name} remembered a rule of the old dragons: a treasure is only worth what it took to earn. You turned the page. Today's treasure was one more solved problem.",
-        "A cold wind swept through the room and {name} puffed up proudly, warming your desk with a gentle glow. Together you finished a chapter that had seemed impossible that morning.",
-        "{name} spread small, wobbly wings and managed a single flap before landing in your pile of notes. 'Practice,' said the dragon, a little dizzy. You nodded. Flying, like studying, starts with one flap.",
-        "In a dusty corner, {name} found a scale that did not belong to any dragon. It shimmered like a star. The old stories say it belongs to whoever keeps going when it gets hard.",
-        "A rival dragon boasted about a mountain of gold. {name} only pointed to your tidy notes and smiled. Some hoards cannot be counted, and nobody can ever take them away.",
-        "Smoke curled from {name}'s nose as a tough problem refused to give way. You took a deep breath, tried a different angle, and it cracked open. {name} roared, a very small and very happy roar.",
-        "{name} carried you on a dream-flight above clouds made of paper and rivers of ink. Below, every lesson you had learned glittered like a city at night. You woke up ready to learn more.",
-        "The sky glowed gold as {name} stretched wings that now spanned the whole room. The little hatchling was gone, and so was the beginner you used to be. Another adventure waited beyond the horizon."
-    };
-
-    /** Picks a preset story by species and chapter number, and puts the companion's name in. */
+    /** Picks a preset story by chapter number and puts the companion's name in (species kept for later use). */
     private String fallbackStory(String species, String name, int chapterNo) {
-        boolean dragon = species.equals("DRAGON");
-        String[] pool = dragon ? DRAGON_STORIES : CAT_STORIES;
-        return pool[(chapterNo - 1) % pool.length].replace("{name}", name);
+        return STORIES[(chapterNo - 1) % STORIES.length].replace("{name}", name);
     }
 }
