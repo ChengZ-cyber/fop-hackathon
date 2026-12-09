@@ -53,11 +53,25 @@ public class ApiServer {
     private StoryManager storyManager;
     private ReportGenerator reportGenerator;
 
+    /** Every browser's login (sid cookie -> User), so many people can use StudyPal at once. */
+    private Sessions sessions = new Sessions();
+
     /**
-     * Who is logged in right now (null = nobody).
-     * StudyPal runs on one computer for one player, so one field is enough.
+     * Who sent the request being handled right now (null = not logged in), and its sid.
+     * handleApi sets these from the request's cookie before routing. Requests run one at a
+     * time (handleApi is synchronized), so plain fields are safe here.
      */
     private User currentUser;
+    private String currentSid;
+    /** A Set-Cookie header to add to the reply being built (login / logout), or null. */
+    private String replyCookie;
+    /** "; Secure" when the site is served over HTTPS (COOKIE_SECURE=true in config.txt), else "". */
+    private String cookieSecure = "";
+
+    /** Online behind HTTPS: the browser then only sends the login cookie over encrypted connections. */
+    public void setSecureCookies(boolean secure) {
+        cookieSecure = secure ? "; Secure" : "";
+    }
 
     public ApiServer(UserManager um, ShopManager sm, GameEngine ge, StoryManager st, ReportGenerator rg) {
         this.userManager = um;
@@ -66,6 +80,7 @@ public class ApiServer {
         this.storyManager = st;
         this.reportGenerator = rg;
         this.currentUser = null;
+        this.currentSid = null;
     }
 
     /**
@@ -127,6 +142,11 @@ public class ApiServer {
                 params = parseParams(readBody(exchange));
             }
 
+            // who is this? (the sid cookie from login)
+            currentSid = readCookie(exchange, "sid");
+            currentUser = sessions.find(currentSid);
+            replyCookie = null;
+
             json = route(method, path, params);
 
             // FRAMEWORK.md 6.1: save everything after every successful POST
@@ -162,8 +182,7 @@ public class ApiServer {
         } else if (post && path.equals("/api/login")) {
             return login(params);
         } else if (post && path.equals("/api/logout")) {
-            currentUser = null;
-            return ok("");
+            return logout();
         } else if (get && path.equals("/api/me")) {
             return me();
         } else if (post && path.equals("/api/profile")) {
@@ -232,10 +251,52 @@ public class ApiServer {
         return ok(JsonUtil.field("message", "Account created for " + s.getUsername() + ". You can log in now."));
     }
 
-    /** POST /api/login  username, password */
+    /** POST /api/login  username, password. Starts a session and sends its sid cookie. */
     private String login(String[][] params) throws AuthException {
         currentUser = userManager.login(getParam(params, "username"), getParam(params, "password"));
+        startSession(currentUser);
         return ok(userFields(currentUser));
+    }
+
+    /** POST /api/logout : ends this browser's session and clears its cookie. */
+    private String logout() {
+        if (currentSid != null) {
+            sessions.remove(currentSid);
+        }
+        currentUser = null;
+        // Max-Age=0 tells the browser to delete the cookie
+        replyCookie = "sid=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax" + cookieSecure;
+        return ok("");
+    }
+
+    /**
+     * Logs a user in on this browser: a new random sid, sent back as a cookie.
+     * HttpOnly = page scripts cannot read it; SameSite=Lax = other sites cannot send it in
+     * their forms; Max-Age = it lasts 7 days.
+     */
+    private void startSession(User user) {
+        if (currentSid != null) {
+            sessions.remove(currentSid);   // a fresh sid on every login
+        }
+        currentSid = sessions.create(user);
+        replyCookie = "sid=" + currentSid + "; Path=/; Max-Age=" + (Sessions.MAX_AGE_MS / 1000)
+                + "; HttpOnly; SameSite=Lax" + cookieSecure;
+    }
+
+    /** The value of one cookie from the request ("" if it is not there). */
+    private String readCookie(HttpExchange exchange, String name) {
+        String header = exchange.getRequestHeaders().getFirst("Cookie");
+        if (header == null) {
+            return "";
+        }
+        String[] parts = header.split(";");
+        for (int i = 0; i < parts.length; i++) {
+            String[] kv = parts[i].trim().split("=", 2);
+            if (kv.length == 2 && kv[0].equals(name)) {
+                return kv[1];
+            }
+        }
+        return "";
     }
 
     /** GET /api/me : who is logged in (every page calls this when it loads) */
@@ -316,6 +377,7 @@ public class ApiServer {
     private String changePassword(String[][] params) throws AuthException, InvalidInputException {
         Student s = requireStudent();
         userManager.changePassword(s, getParam(params, "oldPassword"), getParam(params, "newPassword"));
+        sessions.removeOthers(s, currentSid);   // other browsers logged in as this user must log in again
         return ok(JsonUtil.field("message", "Password changed."));
     }
 
@@ -810,6 +872,12 @@ public class ApiServer {
 
     /** Sends a JSON reply: HTTP 200, UTF-8. */
     private void sendJson(HttpExchange exchange, String json) {
+        if (replyCookie != null) {
+            exchange.getResponseHeaders().add("Set-Cookie", replyCookie);
+            replyCookie = null;
+        }
+        // API replies are about one person: never keep them in a shared cache
+        exchange.getResponseHeaders().set("Cache-Control", "no-store");
         sendBytes(exchange, 200, "application/json; charset=utf-8", json.getBytes(StandardCharsets.UTF_8));
     }
 
@@ -828,7 +896,10 @@ public class ApiServer {
         try {
             exchange.getResponseHeaders().set("Content-Type", contentType);
             // no-cache: the browser always checks with us again, so it never shows old data or old pages
-            exchange.getResponseHeaders().set("Cache-Control", "no-cache");
+            // (API replies already set no-store in sendJson: that one stays)
+            if (!exchange.getResponseHeaders().containsKey("Cache-Control")) {
+                exchange.getResponseHeaders().set("Cache-Control", "no-cache");
+            }
             if (headOnly) {
                 exchange.sendResponseHeaders(code, -1);   // -1 = no body
             } else {
