@@ -2,8 +2,8 @@
 // The text is shown exactly as the backend wrote it (newlines and spacing kept),
 // together with where the .txt file was saved. No numbers are worked out here.
 // APIs used: /api/report/weekly, /api/status (coins pill, companion, "Printed on Day N").
-// Note: aiAvailable is not in the report reply yet (FRAMEWORK section 13, still open).
-// The offline label only shows if the backend sends "aiAvailable":false.
+// aiAvailable comes from ReportGenerator.isLastAiAvailable() (false = offline tips).
+// When it is false the page shows the offline label.
 
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -104,7 +104,7 @@
     $("print").innerHTML = "Print again";
     printed = true;
     var pet = $("pet"); pet.classList.remove("hop"); void pet.offsetWidth; pet.classList.add("hop");
-    setTimeout(function () { say(r.aiAvailable === false ? "No AI today, so the advice is a simple tip." : "Fresh off the press. Read the advice!"); }, 900);
+    setTimeout(function () { say(r.aiAvailable === false ? "No AI today, so these are simple tips." : "Fresh off the press. Read the advice!"); }, 900);
     // When the feed finishes, roll the paper on to the end so the advice is in view.
     updateCue();
     setTimeout(function () {

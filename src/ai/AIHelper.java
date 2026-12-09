@@ -189,6 +189,14 @@ public class AIHelper {
             out.write(json.getBytes("UTF-8"));
             out.close();
 
+            // an HTTP error code (wrong key, server problem) gets a message the user can understand
+            int code = conn.getResponseCode();
+            if (code == 401 || code == 403) {
+                throw new AIServiceException("The AI service refused the API key (check config.txt).");
+            } else if (code != 200) {
+                throw new AIServiceException("The AI service had a problem (HTTP " + code + "). Please try again later.");
+            }
+
             // read the whole reply body line by line (same loop shape as readLines)
             BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream(), "UTF-8"));
             StringBuilder sb = new StringBuilder();
@@ -205,7 +213,7 @@ public class AIHelper {
             try{
                 answer = extractContent(sb.toString());
             }catch(AIServiceException e){
-                throw new AIServiceException("Failed to parse AI reply: " + e.getMessage());
+                throw new AIServiceException("The AI sent a reply we could not read.");
             }
 
             // log it: timestamp|feature|escaped reply (escape keeps it on one line)
@@ -213,9 +221,12 @@ public class AIHelper {
             FileManager.appendLine("data/ai_log.txt", timestamp + "|" + feature + "|" + FileManager.escape(answer));
             return answer;
 
+        } catch (java.net.SocketTimeoutException e) {
+            // no answer within the timeouts set above
+            throw new AIServiceException("The AI took too long to answer.");
         } catch (java.io.IOException e) {
-            // network error, timeout, or HTTP error code
-            throw new AIServiceException("AI request failed: " + e.getMessage());
+            // no internet, or the server could not be reached
+            throw new AIServiceException("Could not reach the AI service. Check your internet connection.");
         }
     }
     

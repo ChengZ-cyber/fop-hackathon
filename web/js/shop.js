@@ -22,6 +22,8 @@
   // ---------- tabs ----------
   function selectTab(which, focus) {
     var bag = which === "bag";
+    // a message from the other tab ("bag is full", "ate Star Candy") no longer fits
+    if (bag === $("panel-bag").hidden) clearMessages();
     $("tab-shop").setAttribute("aria-selected", !bag); $("tab-bag").setAttribute("aria-selected", bag);
     $("tab-shop").tabIndex = bag ? -1 : 0; $("tab-bag").tabIndex = bag ? 0 : -1;
     $("panel-shop").hidden = bag; $("panel-bag").hidden = !bag;

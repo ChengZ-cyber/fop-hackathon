@@ -19,6 +19,23 @@
   function clearNotice() { $("notice").hidden = true; }
   function showError(r) { notice("error", errorHtml(r)); }
 
+  // ---------- one request at a time ----------
+  // A real AI reply can take ~30 s. While one request runs, the other buttons in the log
+  // panel (timer, Next Day, ...) are disabled too, so Next Day can't run in the middle of a log.
+  var held = [];
+  function holdOthers(except) {
+    held = [].filter.call(document.querySelectorAll(".log button, .day-row button"), function (b) {
+      return b !== except && !b.disabled;
+    });
+    held.forEach(function (b) { b.disabled = true; });
+  }
+  function releaseOthers() {
+    held.forEach(function (b) { b.disabled = false; });
+    held = [];
+  }
+  function start(btn, label) { busy(btn, label); holdOthers(btn); }
+  function done(btn) { idle(btn); releaseOthers(); }
+
   // ---------- drawing ----------
 
   var MARK_MIN_STEP = 56;   // marks are never packed closer than this (px)
@@ -256,9 +273,9 @@
   $("ask-form").addEventListener("submit", function (ev) {
     ev.preventDefault();
     var btn = $("ask-btn"); clearNotice(); $("result").hidden = true;
-    busy(btn, "Reading…");
+    start(btn, "Reading…");
     api("/api/study/parse", { text: $("ask").value }).then(function (r) {
-      idle(btn);
+      done(btn);
       if (r.ok) {
         $("confirm-lead").textContent = "Here's what I understood. Fix anything that's wrong.";
         $("f-subject").value = r.subject; $("f-minutes").value = r.minutes; $("f-mood").value = r.mood;
@@ -282,11 +299,11 @@
     ev.preventDefault();
     var btn = $("log-btn"); clearNotice();
     var entry = { subject: $("f-subject").value.trim(), minutes: $("f-minutes").value.trim(), mood: $("f-mood").value };
-    busy(btn, "Logging…");
+    start(btn, "Logging…");
     api("/api/study/log", entry).then(function (r) {
-      if (!r.ok) { idle(btn); showError(r); return; }
+      if (!r.ok) { done(btn); showError(r); return; }
       return api("/api/status").then(function (st) {
-        idle(btn);
+        done(btn);
         if (!st.ok) { showError(st); return; }
         // the backend accepted these minutes, so list them in today's log
         entry.minutes = parseInt(entry.minutes, 10);
@@ -318,9 +335,9 @@
   // Next Day: the backend moves the day on and updates the streak; its message says what happened.
   $("next-day").addEventListener("click", function () {
     var btn = this; clearNotice(); say(""); $("result").hidden = true;
-    busy(btn, "Sleeping…");
+    start(btn, "Sleeping…");
     api("/api/day/next", {}).then(function (r) {
-      idle(btn);
+      done(btn);
       if (!r.ok) { showError(r); return; }
       sessionEntries = [];
       notice("", esc(r.message));
