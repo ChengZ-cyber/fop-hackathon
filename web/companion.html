@@ -24,21 +24,45 @@
 
     <!-- The two species are radio buttons; each label is a whole card -->
     <fieldset class="cards" aria-labelledby="title">
-      <label class="card" id="card-CAT">
-        <input type="radio" name="species" value="CAT" checked>
-        <span class="art"><img src="images/cat-0.svg" alt="A small orange kitten"></span>
-        <span class="name">Cat <mark class="tag" aria-hidden="true">Chosen</mark></span>
-        <span class="pers">Lazy, proud and secretly caring. Talks to you with a cool, teasing tone.</span>
-        <span class="bonus">Extra XP when you feel happy</span>
-        <span class="evo"><span>Kitten</span> → <span>Cat</span> → <span>Cat King</span></span>
+      <label class="card" id="card-CAPYBARA">
+        <input type="radio" name="species" value="CAPYBARA" checked>
+        <span class="art"><img src="images/capybara-0.svg" alt="a calm capybara with a yuzu on its head"></span>
+        <span class="name">Capybara <mark class="tag" aria-hidden="true">Chosen</mark></span>
+        <span class="pers">Calm, unbothered and cosy. Nothing ever worries it.</span>
+        <span class="bonus">Extra XP when you feel normal</span>
+        <span class="evo"><span>Capy Pup</span> → <span>Capybara</span> → <span>Hot Spring King</span></span>
       </label>
-      <label class="card" id="card-DRAGON">
-        <input type="radio" name="species" value="DRAGON">
-        <span class="art"><img src="images/dragon-0.svg" alt="A cracked dragon egg with a face"></span>
-        <span class="name">Dragon <mark class="tag" aria-hidden="true">Chosen</mark></span>
-        <span class="pers">Hot-blooded and full of energy. Loves a challenge and cheers you on.</span>
-        <span class="bonus">Extra XP for 60+ minute sessions</span>
-        <span class="evo"><span>Dragon Egg</span> → <span>Baby Dragon</span> → <span>Great Dragon</span></span>
+      <label class="card" id="card-HIGHLAND">
+        <input type="radio" name="species" value="HIGHLAND">
+        <span class="art"><img src="images/highland-0.svg" alt="a shy highland calf behind its fringe"></span>
+        <span class="name">Highland Cow <mark class="tag" aria-hidden="true">Chosen</mark></span>
+        <span class="pers">Shy, gentle and very loyal. Quiet but always there.</span>
+        <span class="bonus">A small XP boost on every session</span>
+        <span class="evo"><span>Calf</span> → <span>Highland Cow</span> → <span>Highland Chief</span></span>
+      </label>
+      <label class="card" id="card-FROG">
+        <input type="radio" name="species" value="FROG">
+        <span class="art"><img src="images/frog-0.svg" alt="a frog in a red mushroom cap"></span>
+        <span class="name">Frog <mark class="tag" aria-hidden="true">Chosen</mark></span>
+        <span class="pers">Cheerful forest frog who loves rainy days.</span>
+        <span class="bonus">Extra XP for 45–89 min sessions</span>
+        <span class="evo"><span>Froglet</span> → <span>Toadstool</span> → <span>Forest Sage</span></span>
+      </label>
+      <label class="card" id="card-GHOST">
+        <input type="radio" name="species" value="GHOST">
+        <span class="art"><img src="images/ghost-0.svg" alt="a little ghost holding a lantern"></span>
+        <span class="name">Ghost <mark class="tag" aria-hidden="true">Chosen</mark></span>
+        <span class="pers">Gentle night-time helper. A bit shy, likes warm light.</span>
+        <span class="bonus">Extra XP when you feel tired</span>
+        <span class="evo"><span>Wisp</span> → <span>Boo</span> → <span>Lantern Spirit</span></span>
+      </label>
+      <label class="card" id="card-SEAL">
+        <input type="radio" name="species" value="SEAL">
+        <span class="art"><img src="images/seal-0.svg" alt="a round seal pup in a knitted beanie"></span>
+        <span class="name">Seal <mark class="tag" aria-hidden="true">Chosen</mark></span>
+        <span class="pers">Round, squishy and easily delighted.</span>
+        <span class="bonus">Extra XP for sessions up to 20 min</span>
+        <span class="evo"><span>Mochi Pup</span> → <span>Mochi Seal</span> → <span>Moon Mochi</span></span>
       </label>
     </fieldset>
 
@@ -46,10 +70,10 @@
 
     <div class="foot">
       <div>
-        <label class="stack" for="name" id="name-label">Name your cat</label>
+        <label class="stack" for="name" id="name-label">Name your capybara</label>
         <input class="field" id="name" name="name" placeholder="e.g. Mochi" spellcheck="false">
       </div>
-      <button class="btn" id="submit" type="submit">Meet your cat</button>
+      <button class="btn" id="submit" type="submit">Meet your capybara</button>
     </div>
   </form>
   <div class="floor" aria-hidden="true"></div>

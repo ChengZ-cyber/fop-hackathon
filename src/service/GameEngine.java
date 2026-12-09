@@ -142,7 +142,7 @@ public class GameEngine {
         // Each part is kept in its own variable so it can also be sent to the web page
         int base = baseXp(minutes);
         double moodX = moodMultiplier(mood);
-        double speciesX = c.getSpeciesMultiplier(minutes, mood);   // Cat / Dragon (polymorphism)
+        double speciesX = c.getSpeciesMultiplier(minutes, mood);   // each companion has its own (polymorphism)
         double streakX = streakMultiplier(s.getStreak());
         double buffX = s.hasXpBoost() ? xpBoostMultiplier() : 1.0;
         int xp = (int) Math.round(base * moodX * speciesX * streakX * buffX);

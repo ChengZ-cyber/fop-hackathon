@@ -3,8 +3,12 @@ package service;
 import exception.AuthException;
 import exception.InvalidInputException;
 import model.Admin;
-import model.Cat;
-import model.Dragon;
+import model.Capybara;
+import model.Companion;
+import model.Frog;
+import model.Ghost;
+import model.HighlandCow;
+import model.Seal;
 import model.Student;
 import model.User;
 
@@ -217,6 +221,28 @@ public class UserManager {
         return name;
     }
 
+    /** The companions a student can choose (the species names saved in companions.txt). */
+    public static final String[] SPECIES = { "CAPYBARA", "HIGHLAND", "FROG", "GHOST", "SEAL" };
+
+    /**
+     * Makes the companion object for a species (polymorphism: each subclass has its own
+     * XP bonus, stage names and voice). Returns null for an unknown species.
+     */
+    private Companion makeCompanion(String species, String name, int totalXp) {
+        if (species.equals("CAPYBARA")) {
+            return new Capybara(name, totalXp);
+        } else if (species.equals("HIGHLAND")) {
+            return new HighlandCow(name, totalXp);
+        } else if (species.equals("FROG")) {
+            return new Frog(name, totalXp);
+        } else if (species.equals("GHOST")) {
+            return new Ghost(name, totalXp);
+        } else if (species.equals("SEAL")) {
+            return new Seal(name, totalXp);
+        }
+        return null;
+    }
+
     public void createCompanion(Student s, String species, String name) throws InvalidInputException {
         // creates the student's one and only companion (S2: once per student)
         // gate 1: already has one (S2: only once per student)
@@ -224,20 +250,16 @@ public class UserManager {
             throw new InvalidInputException("You already have a companion.");
         }
 
-        // gate 2: species must be CAT or DRAGON
-        if(!species.equalsIgnoreCase("Cat") && !species.equalsIgnoreCase("Dragon")){
-            throw new InvalidInputException("Invalid species! Currently only allow Cat or Dragon.");
+        // gate 2: species must be one of SPECIES
+        if (species == null || makeCompanion(species.trim().toUpperCase(), "x", 0) == null) {
+            throw new InvalidInputException("Please choose one of the companions.");
         }
 
         // gate 3: name rules (shared with renameCompanion)
         name = checkPetName(name);
 
         // all gates passed -> create the companion and attach it
-        if(species.equalsIgnoreCase("Cat")){
-            s.setCompanion(new Cat(name, 0));
-        }else{
-            s.setCompanion(new Dragon(name, 0));
-        }
+        s.setCompanion(makeCompanion(species.trim().toUpperCase(), name, 0));
         
     }
 
@@ -312,7 +334,7 @@ public class UserManager {
         for(String x : companionLines){
             try{
                 String[] parts = FileManager.splitByPipe(x);
-                // parts: [0]username [1]CAT/DRAGON [2]name [3]totalXp
+                // parts: [0]username [1]species [2]name [3]totalXp
                 
                 if(parts.length != 4){
                     System.out.println("Warning: bad line in companions.txt, skipped: " + x);
@@ -326,17 +348,20 @@ public class UserManager {
                     continue;
                 }
 
-                if (!parts[1].equals("CAT") && !parts[1].equals("DRAGON")) {
+                // saves from before the new companions: the cat becomes a capybara and the
+                // dragon a frog (name and XP are kept); they are written back in the new form
+                String species = parts[1];
+                if (species.equals("CAT")) {
+                    species = "CAPYBARA";
+                } else if (species.equals("DRAGON")) {
+                    species = "FROG";
+                }
+                Companion c = makeCompanion(species, parts[2], Integer.parseInt(parts[3]));
+                if (c == null) {
                     System.out.println("Warning: unknown species in companions.txt, skipped: " + x);
                     continue;
                 }
-
-                int xp = Integer.parseInt(parts[3]);
-                if(parts[1].equals("CAT")){
-                    owner.setCompanion(new Cat(parts[2], xp));
-                }else{
-                    owner.setCompanion(new Dragon(parts[2], xp));
-                }
+                owner.setCompanion(c);
             }catch(NumberFormatException e){
                 // bad number in this line -> warn and skip, never crash
                 System.out.println("Warning: bad number in companions.txt, skipped: " + x);
