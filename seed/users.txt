@@ -1,2 +1,2 @@
 ADMIN|admin|admin123
-STUDENT|demo|demo123|59|8|30|6|false|true|false
+STUDENT|demo|demo123|59|8|30|6|false|true|false|true|60|UNDERGRAD|10|false

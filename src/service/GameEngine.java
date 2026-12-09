@@ -17,7 +17,11 @@ import model.Student;
  */
 public class GameEngine {
 
-    public static final int DAILY_LIMIT = 240;
+    /**
+     * There is no study limit per day any more (students set their own daily target).
+     * A day still only has 24 hours, so more than this in one day is refused.
+     */
+    public static final int MAX_DAY_MINUTES = 24 * 60;
 
     private StoryManager storyManager;
     private AIHelper ai;
@@ -33,19 +37,26 @@ public class GameEngine {
         this.ai = ai;
     }
 
-    /** Returns {subject, minutes, mood} */
+    /**
+     * Returns {subject, minutes, mood}.
+     * subject or minutes is "" when the message does not say it (e.g. "one hour" has no
+     * subject), so the page can ask the student instead of using a made-up value.
+     */
     public String[] parseStudyText(String text) throws AIServiceException, InvalidInputException {
         if (text == null || text.trim().isEmpty()) {
             throw new InvalidInputException("Study text cannot be empty.");
         }
         String prompt = "Read the student's message and reply with ONE line only, in the format "
                 + "subject|minutes|mood. minutes must be a whole number from 1 to 240. "
-                + "mood must be exactly one of HAPPY, NORMAL, TIRED. "
+                + "mood must be exactly one of HAPPY, NORMAL, TIRED (NORMAL if the message does not say). "
+                + "If the message does not name a subject, leave subject empty; never guess one. "
+                + "If it does not say how long, leave minutes empty. "
+                + "Example for \"one hour, feeling good\": |60|HAPPY. "
                 + "No extra words, no quotes. Message: " + text;
         // AIServiceException is NOT caught: ApiServer turns it into fallback:true
         String reply = ai.ask("PARSE", prompt);
 
-        String bad = "AI reply was not in the expected format.";
+        String bad = "Could not find a study session in that sentence.";
         if (reply == null) {
             throw new InvalidInputException(bad);
         }
@@ -55,20 +66,41 @@ public class GameEngine {
         }
         String subject = parts[0].trim();
         String mood = parts[2].trim().toUpperCase();
-        if (subject.isEmpty()) {
-            throw new InvalidInputException(bad);
+        if (isPlaceholder(subject)) {
+            subject = "";   // the AI sometimes writes "General" or "Unknown" instead of leaving it empty
         }
-        int minutes;
-        try {
-            minutes = Integer.parseInt(parts[1].trim());
-        } catch (NumberFormatException e) {
-            throw new InvalidInputException(bad);
+        String minutesText = parts[1].trim();
+        if (!minutesText.isEmpty()) {
+            int minutes;
+            try {
+                minutes = Integer.parseInt(minutesText);
+            } catch (NumberFormatException e) {
+                throw new InvalidInputException(bad);
+            }
+            if (minutes < 1 || minutes > 240) {
+                throw new InvalidInputException(bad);
+            }
+            minutesText = String.valueOf(minutes);
         }
-        if (minutes < 1 || minutes > 240 || !isValidMood(mood)) {
+        if (mood.isEmpty()) {
+            mood = "NORMAL";
+        }
+        if (!isValidMood(mood)) {
             throw new InvalidInputException(bad);
         }
         // The daily limit is NOT checked here (logStudy does that)
-        return new String[] { subject, String.valueOf(minutes), mood };
+        return new String[] { subject, minutesText, mood };
+    }
+
+    /** True for words that mean "no subject given", e.g. "General", "unknown", "N/A". */
+    private boolean isPlaceholder(String subject) {
+        String[] words = { "general", "unknown", "none", "n/a", "na", "-", "study", "studying", "subject" };
+        for (int i = 0; i < words.length; i++) {
+            if (subject.equalsIgnoreCase(words[i])) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public StudyResult logStudy(Student s, String subject, int minutes, String mood)
@@ -99,14 +131,11 @@ public class GameEngine {
             throw new InvalidInputException("The study log is full.");
         }
 
-        // Daily limit
-        int remaining = DAILY_LIMIT - s.getTodayMinutes();
+        // A day only has 24 hours
+        int remaining = MAX_DAY_MINUTES - s.getTodayMinutes();
         if (minutes > remaining) {
-            if (remaining <= 0) {
-                throw new DailyLimitExceededException("You have reached today's study limit.");
-            }
-            throw new DailyLimitExceededException(
-                    "You can only study " + remaining + " more minutes today.");
+            throw new DailyLimitExceededException("A day only has 24 hours. You can log at most "
+                    + Math.max(0, remaining) + " more minutes today.");
         }
 
         // XP = round(base x mood x species x streak x buff)
@@ -137,6 +166,15 @@ public class GameEngine {
         s.setCoinBoost(false);
 
         s.setTodayMinutes(s.getTodayMinutes() + minutes);
+
+        // Daily target bonus: paid once, the first time today's minutes reach the target
+        int targetBonus = 0;
+        if (s.reachedTarget() && !s.isTargetBonusGiven()) {
+            targetBonus = Student.TARGET_BONUS_COINS;
+            s.setTargetBonusGiven(true);
+            coinsEarned += targetBonus;
+        }
+
         s.addCoins(coinsEarned);
         logs[logCount] = new StudyLog(s.getUsername(), s.getDay(), subject, minutes,
                 mood, xp, coinsEarned);
@@ -156,7 +194,12 @@ public class GameEngine {
         try {
             String prompt = c.getPersonality() + " The student just studied " + subject
                     + " for " + minutes + " minutes and feels " + mood
-                    + ". React in 1-2 short sentences, in character.";
+                    + "." + s.profileForAI()
+                    + " React in 1-2 short sentences, in character.";
+            if (targetBonus > 0) {
+                prompt = prompt + " This session just reached their daily target of "
+                        + s.getDailyTarget() + " minutes, so celebrate that.";
+            }
             // todayMinutes already includes this log, so the log that reaches
             // Student.REST_MINUTES also gets the reminder
             if (s.needsRest()) {
@@ -193,6 +236,7 @@ public class GameEngine {
         result.setEvolved(evolved);
         result.setNewStageName(evolved ? c.getStageName() : "");
         result.setReaction(reaction);
+        result.setTargetBonus(targetBonus);
         return result;
     }
 
@@ -220,6 +264,13 @@ public class GameEngine {
 
         s.setDay(newDay);
         s.setTodayMinutes(0);
+        s.setTargetBonusGiven(false);   // a new day, a new target bonus
+        int examIn = s.getExamInDays();
+        if (examIn == 0) {
+            message = message + " Exam day today. You've got this!";
+        } else if (examIn > 0) {
+            message = message + " Exam in " + examIn + (examIn == 1 ? " day." : " days.");
+        }
         return message;
     }
 
