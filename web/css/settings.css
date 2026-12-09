@@ -1,0 +1,32 @@
+/* Settings: a title over the 5px rule, then four paper panels on the wall
+   (theme, study goals, companion name, password). Flat panels, no shadows (DESIGN.md). */
+
+.settings { --floor: 56px; position: relative; min-height: calc(100vh - 64px); padding: 0 24px calc(var(--floor) + 6px + 32px); }
+.floor { position: absolute; left: 0; right: 0; bottom: var(--floor); border-top: 6px solid var(--ink); }
+.floor::after { content: ""; position: absolute; inset: 0 0 auto; height: var(--floor); background: var(--floor-band); }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.page { width: min(900px, 100%); margin: 0 auto; padding-top: 28px; display: flex; flex-direction: column; gap: 22px; }
+.head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; border-bottom: var(--rule) solid var(--ink); padding-bottom: 14px; }
+.head h1 { font-size: clamp(44px, 4.4vw, 68px); font-weight: 800; letter-spacing: -.035em; line-height: .95; }
+.head .lead { font-size: 18px; font-weight: 600; color: var(--ink-soft); max-width: 30ch; text-align: right; }
+
+.panel { background: var(--paper); border: 3px solid var(--ink); border-radius: var(--radius); padding: 20px 24px 22px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.panel h2 { font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
+.panel .sub { font-size: 16px; font-weight: 600; color: var(--ink-soft); margin-top: -8px; }
+.panel .notice { align-self: stretch; }
+
+/* ---------- forms ---------- */
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-self: stretch; }
+.stack { display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 800; }
+.stack small { font-weight: 600; color: var(--ink-soft); }
+.stack .field { width: 100%; }
+.row { display: flex; gap: 12px; align-self: stretch; }
+.row .field { flex: 1; max-width: 360px; }
+
+@media (max-width: 900px) {
+  .grid { grid-template-columns: 1fr; }
+  .head { flex-direction: column; align-items: flex-start; }
+  .head .lead { text-align: left; }
+}

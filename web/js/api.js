@@ -95,6 +95,8 @@
   window.guard = function (page) {
     return api("/api/me").then(function (me) {
       var go = null;
+      // the theme follows the account: logged out (login page) = the default theme
+      if (window.applyTheme && me.ok) applyTheme(me.loggedIn ? me.theme : "matcha");
       if (!me.ok) {
         go = null;                                   // server error: stay and let the page show it
       } else if (!me.loggedIn) {

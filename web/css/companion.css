@@ -11,7 +11,7 @@
   overflow: hidden;  /* the floor band runs to the bottom edge */
 }
 .floor { position: absolute; left: 0; right: 0; bottom: var(--floor); border-top: 6px solid var(--ink); }
-.floor::after { content: ""; position: absolute; inset: 0 0 auto; height: var(--floor); background: #EFEBDF; }
+.floor::after { content: ""; position: absolute; inset: 0 0 auto; height: var(--floor); background: var(--floor-band); }
 
 .page { width: min(1080px, 100%); margin: auto; padding-top: 28px; }
 
@@ -35,7 +35,7 @@
   transition: box-shadow .2s var(--ease-out);
 }
 /* hover on the other card: a grey second stroke, the same place the chosen stroke goes */
-.card:hover { box-shadow: inset 0 0 0 3px #A9A79F; }
+.card:hover { box-shadow: inset 0 0 0 3px var(--line-soft); }
 /* chosen: the border thickens inward, so nothing moves */
 .card:has(input:checked) { box-shadow: inset 0 0 0 3px var(--ink); }
 .card:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: inset 0 0 0 3px var(--ink), 0 0 0 7px var(--pencil); }
@@ -52,7 +52,7 @@
 .name { display: flex; align-items: center; gap: 10px; font-size: clamp(28px, 2.4vw, 36px); font-weight: 800; letter-spacing: -.03em; line-height: 1.1; }
 .tag {
   font-size: 15px; font-weight: 800; letter-spacing: 0; line-height: 1.5; color: var(--ink);
-  background: var(--pencil); padding: 1px 8px; border-radius: 3px;
+  background: var(--pencil); color: var(--on-pencil); padding: 1px 8px; border-radius: 3px;
   visibility: hidden; opacity: 0; transform: translateX(-6px);
   transition: opacity .2s var(--ease-out), transform .2s var(--ease-out), visibility 0s linear .2s;
 }
@@ -60,7 +60,7 @@
 
 .pers { font-size: 17px; font-weight: 600; color: var(--ink-soft); margin-top: 6px; line-height: 1.4; }
 .bonus { font-size: 16px; font-weight: 700; margin-top: 10px; }
-.evo { font-size: 15px; font-weight: 800; color: var(--frame); margin-top: 6px; }
+.evo { font-size: 15px; font-weight: 800; color: var(--frame-text); margin-top: 6px; }
 .evo span { white-space: nowrap; }  /* breaks only at the arrows */
 
 /* ---------- name + button ---------- */
