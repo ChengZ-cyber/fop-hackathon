@@ -77,7 +77,7 @@ public class UserManager {
         // same message for wrong username AND wrong password (prevents username enumeration)
         for (int i = 0; i < userCount; i++) {
             if (users[i].getUsername().equals(username)) {
-                if (users[i].getPassword().equals(password)) {
+                if (users[i].checkPassword(password)) {
                     return users[i];
                 }
                 // right person, wrong password
@@ -150,6 +150,18 @@ public class UserManager {
         s.setOnboarded(true);
     }
 
+    /**
+     * Sets the password of every ADMIN account (from ADMIN_PASSWORD in config.txt at start-up),
+     * so the public seed password admin123 stops working once StudyPal is online.
+     */
+    public void setAdminPassword(String plain) {
+        for (int i = 0; i < userCount; i++) {
+            if (users[i] instanceof Admin) {
+                users[i].setPassword(plain);
+            }
+        }
+    }
+
     // ----- settings page -----
 
     /** Saves the student's page theme (one of Student.THEMES). */
@@ -173,14 +185,14 @@ public class UserManager {
     /** Changes the password after checking the old one; the new one follows the register rules. */
     public void changePassword(User u, String oldPassword, String newPassword)
             throws AuthException, InvalidInputException {
-        if (oldPassword == null || !u.getPassword().equals(oldPassword)) {
+        if (!u.checkPassword(oldPassword)) {
             throw new AuthException("Your current password is not correct.");
         }
         if (newPassword == null) {
             newPassword = "";
         }
         checkPassword(newPassword);
-        if (newPassword.equals(oldPassword)) {
+        if (u.checkPassword(newPassword)) {
             throw new InvalidInputException("The new password is the same as the old one.");
         }
         u.setPassword(newPassword);
