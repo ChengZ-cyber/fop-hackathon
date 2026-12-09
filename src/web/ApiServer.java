@@ -199,8 +199,10 @@ public class ApiServer {
             return useItem(params);
         } else if (get && path.equals("/api/story")) {
             return story();
+        } else if (get && path.equals("/api/reports")) {
+            return reports();
         } else if (post && path.equals("/api/report/weekly")) {
-            return weeklyReport();
+            return weeklyReport(params);
         }
 
         // ----- admin -----
@@ -440,20 +442,62 @@ public class ApiServer {
     }
 
     /**
-     * POST /api/report/weekly
-     * ReportGenerator writes the file itself; the path below follows the file name
-     * rule in FRAMEWORK.md section 8 (reports/weekly_<username>_day<N>.txt).
+     * GET /api/reports : every week from Week 1 to the current week, newest first,
+     * plus currentWeek, today and daysToNextWeek (Next Day presses until the next week).
+     * Each week: week, fromDay, toDay, minutes (total), subjects[], hasReport, updatedDay,
+     * aiAvailable, canGenerate, reportText ("" if never written), filePath.
+     * The rules (week days, once a day) live in ReportGenerator.
      */
-    private String weeklyReport() throws AuthException {
+    private String reports() throws AuthException {
         Student s = requireStudent();
         StudyLog[] logs = gameEngine.getAllLogs();
-        String text = reportGenerator.generateWeekly(s, logs);
-        String filePath = "reports/weekly_" + s.getUsername() + "_day" + s.getDay() + ".txt";
-        String subjects = subjectsJson(reportGenerator.getWeekSubjects(s, logs),
-                reportGenerator.getWeekMinutes(s, logs));
-        return ok(JsonUtil.field("reportText", text) + "," + JsonUtil.field("filePath", filePath)
-                + "," + JsonUtil.field("aiAvailable", reportGenerator.isLastAiAvailable())
-                + "," + JsonUtil.fieldJson("subjects", subjects));
+        int current = ReportGenerator.weekOf(s.getDay());
+        String weeks = "[";
+        for (int w = current; w >= 1; w--) {
+            if (w < current) {
+                weeks = weeks + ",";
+            }
+            weeks = weeks + weekJson(s, logs, w);
+        }
+        // Next Day presses until the next week starts (Day 17 -> Day 22 is 5)
+        int daysToNextWeek = ReportGenerator.weekEnd(current) - s.getDay() + 1;
+        return ok(JsonUtil.field("currentWeek", current)
+                + "," + JsonUtil.field("today", s.getDay())
+                + "," + JsonUtil.field("daysToNextWeek", daysToNextWeek)
+                + "," + JsonUtil.fieldJson("weeks", weeks + "]"));
+    }
+
+    /**
+     * POST /api/report/weekly  week (empty = the current week)
+     * Writes or updates that week's report; the reply is the same week object as /api/reports.
+     */
+    private String weeklyReport(String[][] params) throws AuthException, InvalidInputException {
+        Student s = requireStudent();
+        StudyLog[] logs = gameEngine.getAllLogs();
+        String weekText = getParam(params, "week");
+        int week = weekText.trim().isEmpty() ? ReportGenerator.weekOf(s.getDay()) : toInt(weekText, "Week");
+        reportGenerator.generateWeek(s, logs, week);
+        return ok(JsonUtil.field("aiAvailable", reportGenerator.isLastAiAvailable())
+                + "," + JsonUtil.fieldJson("week", weekJson(s, logs, week)));
+    }
+
+    /** One week for the Report page (see reports()). */
+    private String weekJson(Student s, StudyLog[] logs, int week) {
+        String user = s.getUsername();
+        int updated = reportGenerator.getReportDay(user, week);
+        String subjects = subjectsJson(reportGenerator.getWeekSubjects(s, logs, week),
+                reportGenerator.getWeekMinutes(s, logs, week));
+        return "{" + JsonUtil.field("week", week)
+                + "," + JsonUtil.field("fromDay", ReportGenerator.weekStart(week))
+                + "," + JsonUtil.field("toDay", ReportGenerator.weekEnd(week))
+                + "," + JsonUtil.field("minutes", reportGenerator.getWeekTotalMinutes(s, logs, week))
+                + "," + JsonUtil.fieldJson("subjects", subjects)
+                + "," + JsonUtil.field("hasReport", updated > 0)
+                + "," + JsonUtil.field("updatedDay", updated)
+                + "," + JsonUtil.field("aiAvailable", reportGenerator.isReportAiAvailable(user, week))
+                + "," + JsonUtil.field("canGenerate", reportGenerator.canGenerate(s, week))
+                + "," + JsonUtil.field("reportText", reportGenerator.getReportText(user, week))
+                + "," + JsonUtil.field("filePath", "reports/weekly_" + user + "_week" + week + ".txt") + "}";
     }
 
     // ----- admin routes -----
@@ -757,6 +801,7 @@ public class ApiServer {
         shopManager.saveAll(userManager);
         gameEngine.saveLogs();
         storyManager.saveAll();
+        reportGenerator.saveAll();
     }
 
     // =====================================================================
