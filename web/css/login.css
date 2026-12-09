@@ -73,8 +73,6 @@
 .panel .field { width: 100%; }
 .panel .btn { margin-top: 26px; width: 100%; }
 
-.demo { margin-top: 16px; font-size: 17px; font-weight: 600; color: var(--ink-soft); }
-.demo b { color: var(--ink); font-weight: 800; white-space: nowrap; }
 
 /* bigger desk text on a 1920 projector */
 @media (min-width: 1600px) {
@@ -82,7 +80,6 @@
   .col h1 { font-size: 100px; }
   .lead { font-size: 24px; }
   .stack { font-size: 17px; }
-  .demo { font-size: 20px; }
   .panel .btn { height: 64px; font-size: 21px; }
 }
 
@@ -95,7 +92,6 @@
   .panel .notice { margin: 8px 0 0; padding: 8px 14px; }
   .stack { margin: 10px 0 6px; }
   .panel .btn { margin-top: 18px; }
-  .demo { margin-top: 10px; }
 }
 
 /* narrow screens: the form on top, the frame and companions on a band of floor below */
