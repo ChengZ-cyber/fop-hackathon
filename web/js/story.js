@@ -122,6 +122,7 @@
     if (!story.ok) { $("ch-title").textContent = story.error; $("ch-text").innerHTML = "<p>" + esc(story.message) + "</p>"; return; }
     chapters = story.chapters;
     level = status.ok ? status.companion.level : 0;
+    if (status.ok) $("coins").textContent = status.coins;   // coins pill, same as the other pages
     if (!chapters.length) { empty(); return; }
     var want = parseInt(location.hash.slice(1), 10);
     current = chapters.length - 1;
