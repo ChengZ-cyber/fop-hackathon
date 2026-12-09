@@ -15,15 +15,40 @@
   padding: clamp(28px, 6vh, 64px) clamp(20px, 2.4vw, 40px) 80px clamp(20px, 3.4vw, 64px);
   display: flex; flex-direction: column; align-items: flex-start; gap: clamp(14px, 2.4vh, 22px);
 }
+/* nothing in the column shrinks: when it is taller than the screen the column scrolls instead */
+.intro > * { flex-shrink: 0; }
 .intro h1 { font-size: clamp(44px, 4.2vw, 68px); font-weight: 800; letter-spacing: -.035em; line-height: .95; }
 .lead { font-size: clamp(18px, 1.4vw, 21px); font-weight: 600; max-width: 30ch; }
 .intro .btn { width: 100%; max-width: 340px; padding: 0 18px; white-space: nowrap; }
-.saved { font-size: 17px; font-weight: 600; display: flex; flex-direction: column; gap: 6px; }
-.saved[hidden] { display: none; }
-.saved code {
-  font: 700 15px/1.3 Consolas, "Cascadia Mono", Menlo, monospace; overflow-wrap: anywhere;
-  background: var(--paper); border: 3px solid var(--ink); border-radius: var(--radius); padding: 6px 10px;
+
+/* ---------- the weeks: one paper row per week, newest first ----------
+   Total minutes as a frame-colour bar (longest week = full width, a drawing scale only).
+   The open week gets the thick inner stroke and a pencil edge, like the chosen cards elsewhere. */
+.weeks { list-style: none; width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 8px;
+  max-height: 36vh; overflow-y: auto; padding: 2px 4px 2px 2px; }
+.weeks:empty { display: none; }
+.week {
+  font: inherit; color: var(--ink); cursor: pointer; width: 100%; text-align: left;
+  background: var(--paper); border: 3px solid var(--ink); border-radius: var(--radius); padding: 8px 12px 9px;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px;
+  transition: box-shadow .2s var(--ease-out);
 }
+.week:hover { box-shadow: inset 0 0 0 3px var(--line-soft); }
+.week[aria-current="true"] { box-shadow: inset 0 0 0 3px var(--ink); border-left: 10px solid var(--pencil); }
+.week b { font-size: 17px; font-weight: 800; }
+.week .m { font-size: 15px; font-weight: 800; text-align: right; }
+.week .bar { grid-column: 1 / -1; height: 12px; border: 2px solid var(--ink); border-radius: 3px; background: var(--paper); overflow: hidden; }
+.week .bar i { display: block; height: 100%; width: var(--w, 0%); background: var(--frame); }
+.week small { grid-column: 1 / -1; font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+.week small .ok { color: var(--frame-text); }
+/* "Week 4 starts in 5 days. Press Next Day on Home to move on." under the button */
+.next-week { font-size: 15px; font-weight: 600; color: var(--ink-soft); max-width: 340px; margin-top: -6px; }
+.next-week[hidden] { display: none; }
+.next-week b { color: var(--ink); font-weight: 800; }
+.next-week a { color: var(--frame-text); font-weight: 800; }
+
+/* the button when the open week can't be written now (already updated today / finished and saved) */
+.intro .btn.done[disabled] { cursor: default; }
 
 /* this week's minutes per subject: one gauge per subject, like the day tape on Home
    (paper trough, 3px ink, 4px corners, frame-green fill with an ink edge) */
@@ -139,8 +164,7 @@
 }
 @media (min-width: 1600px) {
   .intro { padding-top: 12vh; }
-  .saved, .stub span { font-size: 20px; }
-  .saved code { font-size: 18px; }
+  .stub span { font-size: 20px; }
   .intro .btn { font-size: 21px; height: 64px; }
   .subjects h2 { font-size: 27px; }
   .bars li { font-size: 20px; }
@@ -156,6 +180,7 @@
   /* with the bars added the column can be taller than a short screen: it stops at
      the floor line (56px band + 6px line) and scrolls inside instead */
   .intro { overflow-y: auto; height: calc(100% - 62px); padding-bottom: 24px; }
+  .weeks { max-height: none; overflow-y: visible; }   /* the column scrolls, so the list needn't */
   /* the paper now touches the window's right edge: keep the slot inside it (no sideways scroll) */
   .feed::before { right: 0; }
 }
