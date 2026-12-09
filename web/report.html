@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>StudyPal · Weekly Report</title>
+<title>StudyPal · Weekly Reports</title>
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/report.css">
 <script src="js/theme.js"></script>
@@ -32,15 +32,17 @@
   <div class="floor" aria-hidden="true"></div>
 
   <section class="intro">
-    <h1>Weekly Report</h1>
-    <p class="lead"><span id="lead-name">Your companion</span> sums up your last 7 days of study, adds some advice, and saves a copy as a text file.</p>
-    <button class="btn" id="print" type="button">Print this week's report</button>
+    <h1>Weekly Reports</h1>
+    <p class="lead">One report per week. <span id="lead-name">Your companion</span> can update this week's once a day.</p>
+    <button class="btn" id="print" type="button">Update this week's report</button>
+    <p class="next-week" id="next-week" hidden></p>
     <div class="notice" id="notice" role="status" aria-live="polite" hidden></div>
-    <p class="saved" id="saved" hidden><span>Saved to</span> <code id="path"></code></p>
+    <!-- One row per week (newest first): total minutes as a bar; click to open that week -->
+    <ol class="weeks" id="weeks" aria-label="Weeks"></ol>
     <!-- This week's minutes per subject. report.js fills both copies; CSS shows
          this one only when the companion column is hidden (narrow screens). -->
-    <section class="subjects in-intro" aria-label="This week by subject" hidden>
-      <h2>This week by subject</h2>
+    <section class="subjects in-intro" aria-label="Minutes by subject" hidden>
+      <h2 class="subjects-title">This week by subject</h2>
       <ol class="bars"></ol>
       <p class="bars-more" hidden></p>
     </section>
@@ -48,7 +50,7 @@
 
   <!-- The printout: a strip of paper fed out from under the green lintel -->
   <div class="feed">
-    <div class="stub" id="stub" aria-hidden="true"><span>Nothing printed yet</span></div>
+    <div class="stub" id="stub" aria-hidden="true"><span id="stub-text">Nothing printed yet</span></div>
     <article class="strip" id="strip" aria-live="polite" aria-label="Weekly report" tabindex="0" hidden>
       <header class="strip-head">
         <p class="stamp" id="stamp"></p>
@@ -60,8 +62,8 @@
 
   <div class="stage">
     <!-- The same subject bars, on the wall above the companion (wide screens) -->
-    <section class="subjects in-stage" aria-label="This week by subject" hidden>
-      <h2>This week by subject</h2>
+    <section class="subjects in-stage" aria-label="Minutes by subject" hidden>
+      <h2 class="subjects-title">This week by subject</h2>
       <ol class="bars"></ol>
       <p class="bars-more" hidden></p>
     </section>

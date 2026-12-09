@@ -39,6 +39,7 @@ public class Main {
         shopManager.loadAll(userManager);
         gameEngine.loadLogs();
         storyManager.loadAll();
+        reportGenerator.loadAll();   // saved weekly reports (data/reports.txt)
 
         // 4. start the web server (stops the program with a clear message if the port is taken)
         ApiServer server = new ApiServer(userManager, shopManager, gameEngine, storyManager, reportGenerator);
