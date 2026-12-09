@@ -62,6 +62,7 @@
     $("ch-title").textContent = "Chapter " + ch.chapterNo;
     $("ch-offline").hidden = ch.fromAI;
     $("ch-text").innerHTML = ch.text.split("\n\n").map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("");
+    $("ch-text").scrollTop = 0;   // a long chapter scrolls inside the note: start each one at the top
     var prev = chapters[current - 1], next = chapters[current + 1];
     $("prev").hidden = !prev;
     if (prev) $("prev").innerHTML = BACK + " Chapter " + prev.chapterNo;
