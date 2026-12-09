@@ -17,7 +17,11 @@ import model.Student;
  */
 public class GameEngine {
 
-    public static final int DAILY_LIMIT = 240;
+    /**
+     * There is no study limit per day any more (students set their own daily target).
+     * A day still only has 24 hours, so more than this in one day is refused.
+     */
+    public static final int MAX_DAY_MINUTES = 24 * 60;
 
     private StoryManager storyManager;
     private AIHelper ai;
@@ -127,14 +131,11 @@ public class GameEngine {
             throw new InvalidInputException("The study log is full.");
         }
 
-        // Daily limit
-        int remaining = DAILY_LIMIT - s.getTodayMinutes();
+        // A day only has 24 hours
+        int remaining = MAX_DAY_MINUTES - s.getTodayMinutes();
         if (minutes > remaining) {
-            if (remaining <= 0) {
-                throw new DailyLimitExceededException("You have reached today's study limit.");
-            }
-            throw new DailyLimitExceededException(
-                    "You can only study " + remaining + " more minutes today.");
+            throw new DailyLimitExceededException("A day only has 24 hours. You can log at most "
+                    + Math.max(0, remaining) + " more minutes today.");
         }
 
         // XP = round(base x mood x species x streak x buff)
@@ -165,6 +166,15 @@ public class GameEngine {
         s.setCoinBoost(false);
 
         s.setTodayMinutes(s.getTodayMinutes() + minutes);
+
+        // Daily target bonus: paid once, the first time today's minutes reach the target
+        int targetBonus = 0;
+        if (s.reachedTarget() && !s.isTargetBonusGiven()) {
+            targetBonus = Student.TARGET_BONUS_COINS;
+            s.setTargetBonusGiven(true);
+            coinsEarned += targetBonus;
+        }
+
         s.addCoins(coinsEarned);
         logs[logCount] = new StudyLog(s.getUsername(), s.getDay(), subject, minutes,
                 mood, xp, coinsEarned);
@@ -184,7 +194,12 @@ public class GameEngine {
         try {
             String prompt = c.getPersonality() + " The student just studied " + subject
                     + " for " + minutes + " minutes and feels " + mood
-                    + ". React in 1-2 short sentences, in character.";
+                    + "." + s.profileForAI()
+                    + " React in 1-2 short sentences, in character.";
+            if (targetBonus > 0) {
+                prompt = prompt + " This session just reached their daily target of "
+                        + s.getDailyTarget() + " minutes, so celebrate that.";
+            }
             // todayMinutes already includes this log, so the log that reaches
             // Student.REST_MINUTES also gets the reminder
             if (s.needsRest()) {
@@ -221,6 +236,7 @@ public class GameEngine {
         result.setEvolved(evolved);
         result.setNewStageName(evolved ? c.getStageName() : "");
         result.setReaction(reaction);
+        result.setTargetBonus(targetBonus);
         return result;
     }
 
@@ -248,6 +264,13 @@ public class GameEngine {
 
         s.setDay(newDay);
         s.setTodayMinutes(0);
+        s.setTargetBonusGiven(false);   // a new day, a new target bonus
+        int examIn = s.getExamInDays();
+        if (examIn == 0) {
+            message = message + " Exam day today. You've got this!";
+        } else if (examIn > 0) {
+            message = message + " Exam in " + examIn + (examIn == 1 ? " day." : " days.");
+        }
         return message;
     }
 

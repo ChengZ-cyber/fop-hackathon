@@ -44,7 +44,7 @@
       btn.textContent = "Welcome, " + name.trim();
       hop($("card-" + chosen));
       var quick = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      setTimeout(function () { location.href = "home.html"; }, quick ? 0 : 900);
+      setTimeout(function () { location.href = "onboarding.html"; }, quick ? 0 : 900);
     });
   });
 

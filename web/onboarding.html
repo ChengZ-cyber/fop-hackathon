@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudyPal · A few questions</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/companion.css">
+<link rel="stylesheet" href="css/onboarding.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="onboarding.html">StudyPal</a>
+  <span class="spacer"></span>
+  <a class="logout" href="index.html">Logout</a>
+</header>
+
+<!-- A few questions after choosing a companion, one at a time. The companion asks each
+     one in its speech bubble; the answers go to /api/profile at the end. -->
+<main class="choose">
+  <form class="q" id="form" autocomplete="off" novalidate>
+    <ol class="steps" id="steps" aria-hidden="true"></ol>
+    <div class="who">
+      <p class="say" id="say" aria-live="polite"><span id="question">&nbsp;</span><small id="hint"></small></p>
+      <div class="pet" id="pet"></div>
+    </div>
+
+    <div id="answer"></div>
+    <div class="notice" id="notice" role="status" aria-live="polite" hidden></div>
+
+    <div class="bar">
+      <button class="btn quiet" id="back" type="button">Skip for now</button>
+      <button class="btn" id="next" type="submit">Next</button>
+    </div>
+  </form>
+  <div class="floor" aria-hidden="true"></div>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/onboarding.js"></script>
+</body>
+</html>

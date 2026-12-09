@@ -130,6 +130,8 @@
 .result .gain { font-size: clamp(28px, 2.6vw, 38px); font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
 .result .evolved { font-size: 20px; font-weight: 800; }
 .result .evolved mark { background: var(--pencil); color: var(--ink); padding: 0 6px; border-radius: 3px; }
+/* "Target reached!" next to Today's log: the same pencil highlight */
+.left .reached { background: var(--pencil); color: var(--ink); font-weight: 800; padding: 1px 8px; border-radius: 3px; }
 .result .chapter { font-weight: 800; font-size: 19px; color: var(--frame); flex-basis: 100%; }
 
 .day-row { display: flex; align-items: center; gap: 20px; margin-top: 4px; }
