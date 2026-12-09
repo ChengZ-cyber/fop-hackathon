@@ -8,7 +8,7 @@
 //  - The screen is redrawn every second, but the time shown is always worked out from
 //    (now - start time), never added up second by second.
 //  - Stop & log hands the minutes to the existing confirm form. This file never calls an API
-//    and never checks the daily limit: the backend does that and home.js shows the error.
+//    and never checks any limit: the backend does that and home.js shows the error.
 
 (function () {
   var MINUTE_MS = 60000;            // milliseconds in one minute
@@ -89,11 +89,12 @@
     document.getElementById("timer-cancel").addEventListener("click", onCancel);
   }
 
-  // Shows "{N} min left today". The numbers come from the /api/status reply.
+  // Shows how far the daily target is ("{N} min to your target"). The numbers come from /api/status.
   function updateLeft(st) {
     st = st || window.homeHooks.getStatus();
     if (!st) return;
-    el.left.textContent = Math.max(0, st.dailyLimit - st.todayMinutes) + " min left today";
+    if (!st.dailyTarget) el.left.textContent = "";
+    else el.left.textContent = st.targetReached ? "Keep going if you like" : st.targetLeft + " min to your target";
   }
 
   // Shows or hides the short message under the timer.

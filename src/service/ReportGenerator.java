@@ -100,7 +100,9 @@ public class ReportGenerator {
         String advice = null;
         try {
             String prompt = "You are a friendly study coach. Here are a student's stats for the "
-                    + "last 7 days:\n" + stats + "Give exactly 3 short, specific tips to "
+                    + "last 7 days:\n" + stats + s.profileForAI().trim()
+                    + (s.getDailyTarget() > 0 ? " Their daily target is " + s.getDailyTarget() + " minutes." : "")
+                    + "\nGive exactly 3 short, specific tips to "
                     + "improve next week. English, numbered 1-3, no extra text.";
             advice = ai.ask("REPORT", prompt);
         } catch (AIServiceException e) {

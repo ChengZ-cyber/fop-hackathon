@@ -102,8 +102,10 @@
     }
   }
 
-  // The day tape: minutes logged today out of the daily limit (both from the API).
-  function renderTape(today, limit, fresh) {
+  // The day tape: minutes logged today. With a daily target it fills up to the target;
+  // without one it is just today's sessions side by side (numbers from the API).
+  function renderTape(today, target, fresh) {
+    var limit = Math.max(target, today, 1);
     var tape = $("tape"); tape.innerHTML = "";
     var before = fresh ? today - fresh : today;
     if (before > 0) tape.insertAdjacentHTML("beforeend", '<span style="width:' + (before / limit * 100) + '%"></span>');
@@ -118,7 +120,14 @@
       html += "<li><span>" + esc(e.subject) + ' <span class="muted">· ' + moodWord(e.mood) + '</span></span><span class="t">' + e.minutes + " min</span></li>";
     });
     ul.innerHTML = html;
-    $("left").textContent = (status.dailyLimit - today) + " min left today";
+    renderLeft(status);
+  }
+
+  // Next to "Today's log": how far the daily target is (the numbers come from /api/status).
+  function renderLeft(st) {
+    var left = $("left");
+    if (!st.dailyTarget) { left.textContent = "No daily target"; return; }
+    left.innerHTML = st.targetReached ? '<mark class="reached">Target reached!</mark>' : st.targetLeft + " min to your target";
   }
 
   function drawPet(c) {
@@ -135,7 +144,8 @@
     $("day").textContent = st.day;
     $("streak").textContent = st.streak;
     $("minutes").textContent = st.todayMinutes;
-    $("limit").textContent = "/" + st.dailyLimit;
+    $("limit").textContent = st.dailyTarget ? "/" + st.dailyTarget : "";
+    $("minutes-label").textContent = st.dailyTarget ? "of daily target" : "minutes today";
     $("pet-name").textContent = c.name;
     $("pet-sub").textContent = c.stageName + " · Level " + c.level;
     document.title = "StudyPal · " + c.name;
@@ -155,7 +165,7 @@
 
     renderMarks(c.level, opts.fresh);
     renderStages(c.species, c.stage, opts.grow);
-    renderTape(st.todayMinutes, st.dailyLimit, opts.freshMinutes);
+    renderTape(st.todayMinutes, st.dailyTarget, opts.freshMinutes);
     status = st;
     renderEntries(st.todayMinutes);
 
@@ -359,6 +369,7 @@
         var html = '<p class="gain">' + esc(r.message) + "</p>";
         if (r.evolved) html += '<p class="evolved">' + esc(st.companion.name) + " evolved into a <mark>" + esc(r.newStageName) + "</mark>!</p>";
         else if (r.leveledUp) html += '<p class="evolved">Level ' + r.newLevel + "!</p>";
+        if (r.targetBonus) html += '<p class="evolved">Daily target reached! <mark>+' + r.targetBonus + " bonus coins</mark></p>";
         (r.newChapters || []).forEach(function (ch) {
           html += '<a class="chapter" href="story.html#' + ch.chapterNo + '">New chapter unlocked: Chapter ' + ch.chapterNo +
             ' <svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5"/></svg></a>';

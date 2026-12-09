@@ -88,6 +88,7 @@
   // the visitor to the right page if this one is not for them:
   //   "login"     the login page: logged-in visitors move on
   //   "companion" Create Companion: students who still have no companion
+  //   "onboarding" the questions after that: students who have not answered them yet
   //   "student"   Home / Shop / Story / Report: students with a companion
   //   "admin"     Admin page: the admin only
   // Resolves with the /api/me reply when the visitor may stay.
@@ -102,6 +103,8 @@
         if (page !== "admin") go = "admin.html";
       } else if (!me.hasCompanion) {
         if (page !== "companion") go = "companion.html";
+      } else if (!me.onboarded) {
+        if (page !== "onboarding") go = "onboarding.html";
       } else if (page !== "student") {
         go = "home.html";
       }

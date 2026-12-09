@@ -123,6 +123,37 @@ public class UserManager {
         return result;
     }
 
+    /**
+     * Saves the answers from the questions after choosing a companion (in memory only).
+     * dailyTarget: 0 = no target, else 10-600 minutes. studyLevel: one of
+     * Student.STUDY_LEVELS or "" (skipped). examInDays: 0 = no exam, else 1-365 game days from today.
+     */
+    public void saveProfile(Student s, int dailyTarget, String studyLevel, int examInDays)
+            throws InvalidInputException {
+        if (dailyTarget != 0 && (dailyTarget < 10 || dailyTarget > 600)) {
+            throw new InvalidInputException("Daily target must be between 10 and 600 minutes.");
+        }
+        if (studyLevel == null) {
+            studyLevel = "";
+        }
+        boolean knownLevel = studyLevel.isEmpty();
+        for (int i = 0; i < Student.STUDY_LEVELS.length; i++) {
+            if (Student.STUDY_LEVELS[i].equals(studyLevel)) {
+                knownLevel = true;
+            }
+        }
+        if (!knownLevel) {
+            throw new InvalidInputException("Please choose where you are in your studies.");
+        }
+        if (examInDays < 0 || examInDays > 365) {
+            throw new InvalidInputException("Exam must be between 1 and 365 days away.");
+        }
+        s.setDailyTarget(dailyTarget);
+        s.setStudyLevel(studyLevel);
+        s.setExamDay(examInDays == 0 ? 0 : s.getDay() + examInDays);
+        s.setOnboarded(true);
+    }
+
     public void createCompanion(Student s, String species, String name) throws InvalidInputException {
         // creates the student's one and only companion (S2: once per student)
         // gate 1: already has one (S2: only once per student)
@@ -171,7 +202,8 @@ public class UserManager {
                 String[] parts = FileManager.splitByPipe(x);
 
                 if(parts[0].equals("STUDENT")){
-                    if (parts.length != 10){
+                    // 10 fields = saved before the onboarding questions existed (asked on next login)
+                    if (parts.length != 10 && parts.length != 15){
                         System.out.println("Warning: bad STUDENT line in users.txt, skipped: " + x);
                         continue;
                     }
@@ -185,6 +217,13 @@ public class UserManager {
                     s.setXpBoost(Boolean.parseBoolean(parts[7]));
                     s.setCoinBoost(Boolean.parseBoolean(parts[8]));
                     s.setStreakShield(Boolean.parseBoolean(parts[9]));
+                    if (parts.length == 15) {
+                        s.setOnboarded(Boolean.parseBoolean(parts[10]));
+                        s.setDailyTarget(Integer.parseInt(parts[11]));
+                        s.setStudyLevel(parts[12]);
+                        s.setExamDay(Integer.parseInt(parts[13]));
+                        s.setTargetBonusGiven(Boolean.parseBoolean(parts[14]));
+                    }
 
                     users[userCount] = s;
                     userCount++;

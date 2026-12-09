@@ -16,6 +16,7 @@ public class StudyResult {
     private String reaction;
     private boolean aiAvailable;
     private StoryChapter[] newChapters;
+    private int targetBonus;          // coins for reaching the daily target with this log (0 = none)
 
     // XP breakdown: the value of each part of the XP formula (FRAMEWORK.md section 3).
     // Filled by GameEngine.logStudy(); useItem() leaves them all 0.
@@ -60,6 +61,10 @@ public class StudyResult {
 
     public boolean isAiAvailable() { return aiAvailable; }
     public void setAiAvailable(boolean aiAvailable) { this.aiAvailable = aiAvailable; }
+
+    /** Coins paid for reaching the daily target with this log; already included in coinsEarned. */
+    public int getTargetBonus() { return targetBonus; }
+    public void setTargetBonus(int coins) { this.targetBonus = coins; }
 
     public StoryChapter[] getNewChapters() { return newChapters; }
     public void setNewChapters(StoryChapter[] newChapters) { this.newChapters = newChapters; }
