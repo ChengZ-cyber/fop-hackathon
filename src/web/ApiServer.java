@@ -287,9 +287,14 @@ public class ApiServer {
             if (parts == null || parts.length != 3) {
                 throw new InvalidInputException("Could not understand the study record.");
             }
-            int minutes = toInt(parts[1].trim(), "Minutes");
+            // subject or minutes is "" when the sentence did not say it; the page then
+            // leaves that box blank and the companion asks for it
+            String minutes = parts[1].trim();
+            String minutesJson = minutes.isEmpty()
+                    ? JsonUtil.field("minutes", "")
+                    : JsonUtil.field("minutes", toInt(minutes, "Minutes"));
             return ok(JsonUtil.field("subject", parts[0])
-                    + "," + JsonUtil.field("minutes", minutes)
+                    + "," + minutesJson
                     + "," + JsonUtil.field("mood", parts[2]));
         } catch (AIServiceException e) {
             return errorWithFallback(e);
