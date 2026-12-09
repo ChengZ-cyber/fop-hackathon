@@ -186,15 +186,61 @@
   };
 
   // Speech bubble above the companion's head, kept inside the wall.
+  // It never covers the name and stage line (DESIGN.md). A long reply (the real AI writes
+  // more than the offline lines) is tried in wider bubbles, which have fewer lines and so
+  // are shorter. Best: clear of the name AND the level-mark labels. Next best: clear of the
+  // name only. If no width clears the name, the bubble is hidden.
+  var lastSaid = null;   // what the companion last said, so a resize can re-place it
+  var BUBBLE_WIDTHS = [280, 330, 380, 430, 480];
   function say(text, offline) {
     var bubble = $("bubble"), pet = $("pet"), wall = document.querySelector(".wall");
+    lastSaid = text ? { text: text, offline: offline } : null;
     if (!text) { bubble.hidden = true; return; }
     bubble.innerHTML = esc(text) + (offline ? "<small>Offline reaction</small>" : "");
     bubble.hidden = false;
+    var nameBottom = document.querySelector(".who").getBoundingClientRect().bottom;
+    var fallback = -1;   // first width that clears the name but covers a label
+    for (var i = 0; i < BUBBLE_WIDTHS.length; i++) {
+      placeBubble(bubble, pet, wall, BUBBLE_WIDTHS[i]);
+      if (bubble.getBoundingClientRect().top < nameBottom + 8) continue;   // covers the name
+      if (!coversMarkLabel(bubble)) return;                                // clear of everything
+      if (fallback < 0) fallback = i;
+    }
+    if (fallback >= 0) placeBubble(bubble, pet, wall, BUBBLE_WIDTHS[fallback]);
+    else bubble.hidden = true;
+  }
+
+  // Puts the bubble above the companion's head at one width (never wider than the wall
+  // allows), moved right past any level-mark label at the same height when there is room.
+  function placeBubble(bubble, pet, wall, width) {
     var w = pet.offsetWidth, s = STAGE_SCALE[status.companion.stage];
-    var left = pet.offsetLeft + w * 0.5 - 30;
-    bubble.style.left = Math.max(16, Math.min(left, wall.clientWidth - bubble.offsetWidth - 16)) + "px";
+    bubble.style.maxWidth = Math.min(width, wall.clientWidth - 32) + "px";
     bubble.style.bottom = (wall.clientHeight - pet.offsetTop - pet.offsetHeight + w * s * 0.92 + 14) + "px";
+    var left = Math.max(pet.offsetLeft + w * 0.5 - 30, clearOfMarks(bubble, wall));
+    bubble.style.left = Math.max(16, Math.min(left, wall.clientWidth - bubble.offsetWidth - 16)) + "px";
+  }
+
+  // The left edge (in wall pixels) the bubble needs so it does not cover a level mark's
+  // label at the same height, e.g. a long "Lv 5 · Day 8!". 0 when no label is in the way.
+  // 20px spare: the newest label may still be sliding in from 8px to the left.
+  function clearOfMarks(bubble, wall) {
+    var b = bubble.getBoundingClientRect(), wallLeft = wall.getBoundingClientRect().left, need = 0;
+    var labels = document.querySelectorAll("#marks .label");
+    for (var i = 0; i < labels.length; i++) {
+      var r = labels[i].getBoundingClientRect();
+      if (r.bottom > b.top && r.top < b.bottom) need = Math.max(need, r.right - wallLeft + 20);
+    }
+    return need;
+  }
+
+  // True if the bubble, where it is now, overlaps a level-mark label.
+  function coversMarkLabel(bubble) {
+    var b = bubble.getBoundingClientRect(), labels = document.querySelectorAll("#marks .label");
+    for (var i = 0; i < labels.length; i++) {
+      var r = labels[i].getBoundingClientRect();
+      if (r.bottom > b.top && r.top < b.bottom && r.right > b.left && r.left < b.right) return true;
+    }
+    return false;
   }
 
   // ---------- flows ----------
@@ -283,7 +329,12 @@
   });
 
   // A different wall height fits a different number of marks, so redraw them (no draw-in animation).
-  window.addEventListener("resize", function () { if (status) renderMarks(status.companion.level); });
+  // The bubble is placed again too, repeating the last line said (DESIGN.md).
+  window.addEventListener("resize", function () {
+    if (!status) return;
+    renderMarks(status.companion.level);
+    if (lastSaid) say(lastSaid.text, lastSaid.offline);
+  });
   guard("student").then(function (me) {
     if (me && me.username) window.homeHooks.username = me.username;
     refresh();
