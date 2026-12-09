@@ -156,9 +156,12 @@
   /* with the bars added the column can be taller than a short screen: it stops at
      the floor line (56px band + 6px line) and scrolls inside instead */
   .intro { overflow-y: auto; height: calc(100% - 62px); padding-bottom: 24px; }
+  /* the paper now touches the window's right edge: keep the slot inside it (no sideways scroll) */
+  .feed::before { right: 0; }
 }
 @media (max-width: 900px) {
   .report { grid-template-columns: 1fr; height: auto; }
   .intro { padding-bottom: 24px; overflow-y: visible; height: auto; }
   .feed { height: 80vh; margin: 0 16px 90px; }
+  .feed::before { right: -14px; }   /* the 16px margin has room for it again */
 }

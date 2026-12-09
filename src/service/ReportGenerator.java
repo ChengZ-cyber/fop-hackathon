@@ -18,9 +18,16 @@ import java.io.Writer;
 public class ReportGenerator {
 
     private AIHelper ai;
+    // false when the last generateWeekly() had to use the offline tips instead of AI advice
+    private boolean lastAiAvailable = true;
 
     public ReportGenerator(AIHelper ai) {
         this.ai = ai;
+    }
+
+    /** True if the last report's advice came from the AI, false if it used the offline tips. */
+    public boolean isLastAiAvailable() {
+        return lastAiAvailable;
     }
 
     /** Returns the report text and also writes reports/weekly_<username>_day<N>.txt */
@@ -73,7 +80,7 @@ public class ReportGenerator {
         }
 
         StringBuilder stats = new StringBuilder();
-        stats.append("Total study time: ").append(totalMinutes).append(" minutes\n");
+        stats.append("Total study time: ").append(minutesText(totalMinutes)).append("\n");
         stats.append("Study sessions: ").append(sessions).append("\n");
         stats.append("Days with study: ").append(studyDays).append(" of 7\n");
         stats.append("Total XP earned: ").append(totalXp).append("\n");
@@ -85,22 +92,23 @@ public class ReportGenerator {
             stats.append("  (no study recorded)\n");
         }
         for (int i = 0; i < subjectCount; i++) {
-            stats.append("  ").append(subjects[i]).append(": ").append(minutes[i])
-                    .append(" minutes\n");
+            stats.append("  ").append(subjects[i]).append(": ").append(minutesText(minutes[i]))
+                    .append("\n");
         }
 
-        // AI advice; if the AI fails the report is still created
-        String advice;
+        // AI advice; if the AI fails the report is still created, with 3 simple offline tips
+        String advice = null;
         try {
             String prompt = "You are a friendly study coach. Here are a student's stats for the "
                     + "last 7 days:\n" + stats + "Give exactly 3 short, specific tips to "
                     + "improve next week. English, numbered 1-3, no extra text.";
             advice = ai.ask("REPORT", prompt);
-            if (advice == null || advice.trim().isEmpty()) {
-                advice = "AI advice unavailable";
-            }
         } catch (AIServiceException e) {
-            advice = "AI advice unavailable";
+            advice = null;
+        }
+        lastAiAvailable = advice != null && !advice.trim().isEmpty();
+        if (!lastAiAvailable) {
+            advice = offlineTips(studyDays, subjects, minutes, happy, tired);
         }
 
         StringBuilder report = new StringBuilder();
@@ -109,7 +117,8 @@ public class ReportGenerator {
         report.append("Days: ").append(Math.max(1, fromDay)).append(" to ").append(today)
                 .append("\n\n");
         report.append(stats).append("\n");
-        report.append("AI advice:\n").append(advice.trim()).append("\n");
+        report.append(lastAiAvailable ? "AI advice:\n" : "Tips (AI offline):\n")
+                .append(advice.trim()).append("\n");
 
         // Write reports/weekly_<username>_day<N>.txt (create reports/ first if needed)
         File dir = new File("reports");
@@ -158,6 +167,43 @@ public class ReportGenerator {
     // ------------------------------------------------------------------
     // Private helpers
     // ------------------------------------------------------------------
+
+    /** "1 minute" or "45 minutes". */
+    private String minutesText(int n) {
+        return n + (n == 1 ? " minute" : " minutes");
+    }
+
+    /**
+     * 3 simple tips made from this week's stats, used when the AI is not available.
+     * subjects/minutes are sorted most minutes first, so the last one got the least time.
+     */
+    private String offlineTips(int studyDays, String[] subjects, int[] minutes, int happy, int tired) {
+        String tip1;
+        if (studyDays >= 5) {
+            tip1 = "Great habit: you studied on " + studyDays + " of 7 days. Keep the streak going.";
+        } else {
+            tip1 = "You studied on " + studyDays + " of 7 days. Try short sessions on at least 5 days next week.";
+        }
+
+        String tip2;
+        int count = subjects.length;
+        if (count == 0) {
+            tip2 = "Log your first session this week so your companion can start growing.";
+        } else if (count == 1) {
+            tip2 = "All your time went to " + subjects[0] + ". Try adding a second subject next week.";
+        } else {
+            tip2 = subjects[count - 1] + " only got " + minutesText(minutes[count - 1])
+                    + ". Give it a little more time next week.";
+        }
+
+        String tip3;
+        if (tired > happy) {
+            tip3 = "You felt tired often. Shorter sessions with breaks can help you stay fresh.";
+        } else {
+            tip3 = "Take a short break every hour to keep your focus sharp.";
+        }
+        return "1. " + tip1 + "\n2. " + tip2 + "\n3. " + tip3;
+    }
 
     /**
      * True if this log belongs to the student and is from the last 7 game days
