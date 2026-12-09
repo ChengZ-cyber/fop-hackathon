@@ -1,8 +1,9 @@
 // Settings page: theme, study goals, companion name, password.
 // Each panel sends its own request; every rule (target range, name length, password rules,
 // the theme names) is checked by the backend, and its message is shown in that panel.
-// APIs used: /api/me (through guard: the current theme), /api/status (coins, name, goals),
-//            /api/settings/theme, /api/settings/goals, /api/settings/rename, /api/settings/password
+// APIs used: /api/me (through guard: the current theme), /api/status (coins, name, goals, recovery),
+//            /api/settings/theme, /api/settings/goals, /api/settings/rename, /api/settings/recovery,
+//            /api/settings/password
 
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -70,6 +71,17 @@
     send("f-name", "b-name", "n-name", "Saving…", "/api/settings/rename", { name: $("c-name").value });
   });
 
+  $("f-rec").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    $("code-card").hidden = true;
+    send("f-rec", "b-rec", "n-rec", "Making…", "/api/settings/recovery", { password: $("r-pass").value },
+      function (r) {
+        $("r-pass").value = "";
+        showRecoveryCode($("code-card"), r.recoveryCode);
+        $("rec-now").textContent = "Lets you set a new password if you forget it. Making a new one stops the old one working.";
+      });
+  });
+
   $("f-pass").addEventListener("submit", function (ev) {
     ev.preventDefault();
     // only checks that the two new boxes match (a typing check, not a password rule)
@@ -93,5 +105,6 @@
     $("g-target").value = st.dailyTarget > 0 ? st.dailyTarget : "";
     $("g-level").value = st.studyLevel || "";
     $("g-exam").value = st.examInDays > 0 ? st.examInDays : "";
+    if (!st.hasRecoveryCode) $("rec-now").innerHTML = "<b>You don't have a recovery code yet.</b> Make one now so a forgotten password is never a dead end.";
   });
 })();

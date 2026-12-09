@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudyPal · Forgot password</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/login.css">
+<script src="js/theme.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html">StudyPal</a>
+</header>
+
+<main class="login">
+  <!-- Same doorframe as the login page -->
+  <div class="wall" aria-hidden="true">
+    <div class="frame"></div>
+    <div class="mark"><span class="line"></span><span class="label">Lv 1 · Day 1</span></div>
+    <div class="pets">
+      <img src="images/seal-0.svg" alt="">
+      <img src="images/highland-0.svg" alt="">
+    </div>
+  </div>
+  <div class="floor" aria-hidden="true"></div>
+
+  <section class="col" aria-labelledby="title">
+    <h1 id="title">Forgot password</h1>
+    <p class="lead" id="lead">Use the recovery code you saved when you made your account.</p>
+
+    <!-- Main way: recovery code + new password -->
+    <form class="panel" id="rec-form" autocomplete="off">
+      <div class="notice" id="notice0" role="status" aria-live="polite" hidden></div>
+      <label class="stack" for="rec-account">Username</label>
+      <input class="field" id="rec-account" autocomplete="username" autocapitalize="off" spellcheck="false">
+      <label class="stack" for="rec-code">Recovery code</label>
+      <input class="field" id="rec-code" placeholder="XXXX-XXXX-XXXX" autocapitalize="characters" spellcheck="false">
+      <label class="stack" for="rec-new1">New password</label>
+      <input class="field" id="rec-new1" type="password" autocomplete="new-password">
+      <label class="stack" for="rec-new2">New password again</label>
+      <input class="field" id="rec-new2" type="password" autocomplete="new-password">
+      <button class="btn" id="rec-btn" type="submit">Set new password</button>
+      <p class="forgot"><a href="index.html">Back to log in</a></p>
+    </form>
+
+    <!-- After a reset: the NEW recovery code (the old one is used up) -->
+    <section class="code-card" id="code-card" aria-labelledby="code-title" hidden>
+      <h2 id="code-title">Your new recovery code</h2>
+      <p>Your password is changed. The old recovery code is used up; save this new one, it is shown <b>only now</b>.</p>
+      <div class="code-row"><span class="code-text"></span><button class="btn secondary copy" type="button">Copy</button></div>
+      <label class="ack"><input type="checkbox"> I saved my new recovery code</label>
+      <button class="btn go" type="button">Go to log in</button>
+    </section>
+
+  </section>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/forgot.js"></script>
+</body>
+</html>

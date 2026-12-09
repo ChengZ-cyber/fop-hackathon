@@ -24,6 +24,7 @@
 .stack .field { width: 100%; }
 .row { display: flex; gap: 12px; align-self: stretch; }
 .row .field { flex: 1; max-width: 360px; }
+.panel .code-card { align-self: stretch; }
 
 @media (max-width: 900px) {
   .grid { grid-template-columns: 1fr; }

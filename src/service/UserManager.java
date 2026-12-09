@@ -162,6 +162,50 @@ public class UserManager {
         }
     }
 
+    // ----- recovery code (reset a forgotten password) -----
+
+    /** Letters and digits that are hard to mix up when copied by hand (no 0/O, 1/I/L). */
+    private static final String CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+    private java.security.SecureRandom codeRandom = new java.security.SecureRandom();
+
+    /**
+     * Makes a new recovery code like "K7QF-2MXD-9PZA" for a student, saves it hashed and
+     * returns the plain code so it can be shown once. Any older code stops working.
+     */
+    public String newRecoveryCode(Student s) {
+        StringBuilder code = new StringBuilder();
+        for (int i = 0; i < 12; i++) {
+            if (i > 0 && i % 4 == 0) {
+                code.append('-');
+            }
+            code.append(CODE_CHARS.charAt(codeRandom.nextInt(CODE_CHARS.length())));
+        }
+        s.setRecoveryCode(normalizeCode(code.toString()));
+        return code.toString();
+    }
+
+    /** True if the typed code is the student's recovery code (case, spaces and dashes don't matter). */
+    public boolean checkRecoveryCode(Student s, String typed) {
+        return s.checkRecoveryCode(normalizeCode(typed));
+    }
+
+    /** "k7qf 2mxd-9pza" -> "K7QF2MXD9PZA" */
+    private String normalizeCode(String code) {
+        if (code == null) {
+            return "";
+        }
+        return code.toUpperCase().replace("-", "").replace(" ", "");
+    }
+
+    /** Sets a new password after a password reset code was checked (same rules as register). */
+    public void resetPassword(Student s, String newPassword) throws InvalidInputException {
+        if (newPassword == null) {
+            newPassword = "";
+        }
+        checkPassword(newPassword);
+        s.setPassword(newPassword);
+    }
+
     // ----- settings page -----
 
     /** Saves the student's page theme (one of Student.THEMES). */
@@ -198,8 +242,8 @@ public class UserManager {
         u.setPassword(newPassword);
     }
 
-    /** Password rules shared by register and changePassword. */
-    private void checkPassword(String password) throws InvalidInputException {
+    /** Password rules shared by register, changePassword and the password reset (also checked early by ApiServer). */
+    public void checkPassword(String password) throws InvalidInputException {
         if (password.length() < 4) {
             throw new InvalidInputException("Password must be at least 4 characters.");
         }
@@ -293,8 +337,9 @@ public class UserManager {
 
                 if(parts[0].equals("STUDENT")){
                     // 10 fields = saved before the onboarding questions existed (asked on next login),
-                    // 15 = before themes existed (default theme), 16 = current format
-                    if (parts.length != 10 && parts.length != 15 && parts.length != 16){
+                    // 15 = before themes existed (default theme), 16 = before recovery codes,
+                    // 17 = current format (18 = a short-lived test version with an email field)
+                    if (parts.length != 10 && (parts.length < 15 || parts.length > 18)){
                         System.out.println("Warning: bad STUDENT line in users.txt, skipped: " + x);
                         continue;
                     }
@@ -315,8 +360,11 @@ public class UserManager {
                         s.setExamDay(Integer.parseInt(parts[13]));
                         s.setTargetBonusGiven(Boolean.parseBoolean(parts[14]));
                     }
-                    if (parts.length == 16 && isTheme(parts[15])) {
+                    if (parts.length >= 16 && isTheme(parts[15])) {
                         s.setTheme(parts[15]);
+                    }
+                    if (parts.length >= 17) {
+                        s.setRecoveryHash(parts[parts.length - 1]);   // always the last field
                     }
 
                     users[userCount] = s;
