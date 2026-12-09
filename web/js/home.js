@@ -89,7 +89,7 @@
 
   // The three evolution stages side by side on one small floor.
   function renderStages(species, stage, evolved) {
-    var ol = $("stages"), names = STAGE_NAMES[species] || STAGE_NAMES.CAT;
+    var ol = $("stages"), names = STAGE_NAMES[species] || STAGE_NAMES.CAPYBARA;
     ol.innerHTML = "";
     for (var i = 0; i < 3; i++) {
       var li = document.createElement("li");
@@ -279,24 +279,39 @@
   }
 
   // What the companion says when the AI could not find the subject and/or the minutes
-  // in the sentence. Display text only, in each species' voice (cat teasing, dragon loud).
+  // in the sentence. Display text only, in each companion's own voice.
   var ASK_LINES = {
-    CAT: {
-      subject: "Studied what, exactly? Type the subject, human.",
-      minutes: "And how long was that? Fill in the minutes. No rounding up.",
-      both: "Hmm? Tell me what you studied, and for how long."
+    CAPYBARA: {
+      subject: "No rush... but what did we study? Type the subject.",
+      minutes: "Nice and calm. How long was that? Fill in the minutes.",
+      both: "Take your time. What did you study, and for how long?"
     },
-    DRAGON: {
-      subject: "Awesome! But what did we study, partner? Type the subject!",
-      minutes: "How long did we train? Fill in the minutes!",
-      both: "Tell me what we studied and for how long, partner!"
+    HIGHLAND: {
+      subject: "Um... what subject was it? Could you type it?",
+      minutes: "How long did you study? I'd like to know.",
+      both: "Sorry to ask... what did you study, and for how long?"
+    },
+    FROG: {
+      subject: "Ribbit! What did we study? Type the subject!",
+      minutes: "Hop hop! How many minutes was that?",
+      both: "Ribbit? Tell me what you studied and for how long!"
+    },
+    GHOST: {
+      subject: "Boo... what subject was that? Type it in, gently.",
+      minutes: "How long did you study? Fill in the minutes.",
+      both: "Boo? What did you study, and for how long?"
+    },
+    SEAL: {
+      subject: "*flap flap* What did we study? Type the subject!",
+      minutes: "Yay! How long was it? Fill in the minutes!",
+      both: "Ooh! What did you study, and for how long?"
     }
   };
   // Makes the companion ask for a blank subject/minutes. Returns the first blank box, or null.
   function askForMissing(r) {
     var noSubject = !r.subject, noMinutes = r.minutes === "" || r.minutes == null;
     if (!noSubject && !noMinutes) return null;
-    var lines = ASK_LINES[status.companion.species] || ASK_LINES.CAT;
+    var lines = ASK_LINES[status.companion.species] || ASK_LINES.CAPYBARA;
     say(noSubject && noMinutes ? lines.both : noSubject ? lines.subject : lines.minutes);
     return noSubject ? $("f-subject") : $("f-minutes");
   }
@@ -326,7 +341,7 @@
         } else {
           // the AI works, but the sentence was not a study session (e.g. "hello")
           notice("", "<b>I couldn't read that sentence</b>, so fill in your session yourself.<br>" + errorHtml(r));
-          say((ASK_LINES[status.companion.species] || ASK_LINES.CAT).both);
+          say((ASK_LINES[status.companion.species] || ASK_LINES.CAPYBARA).both);
         }
         $("confirm-lead").textContent = "What did you study?";
         $("f-subject").value = ""; $("f-minutes").value = ""; $("f-mood").value = "NORMAL";

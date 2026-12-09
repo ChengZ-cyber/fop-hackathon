@@ -246,7 +246,7 @@ public class ApiServer {
         return ok(JsonUtil.field("loggedIn", true) + "," + userFields(currentUser));
     }
 
-    /** POST /api/companion/create  species (CAT/DRAGON), name */
+    /** POST /api/companion/create  species (CAPYBARA/HIGHLAND/FROG/GHOST/SEAL), name */
     private String createCompanion(String[][] params) throws AuthException, InvalidInputException {
         Student s = requireStudent();
         userManager.createCompanion(s, getParam(params, "species"), getParam(params, "name"));
@@ -346,7 +346,7 @@ public class ApiServer {
     /**
      * The rest reminder for /api/status: needsRest, restMinutes and restLine.
      * The rule (REST_MINUTES or more today) lives in Student.needsRest();
-     * the line is the companion's own (Cat and Dragon say different things).
+     * the line is the companion's own (each companion says different things).
      */
     private String restFields(Student s) {
         boolean needsRest = s.needsRest();

@@ -1,0 +1,16 @@
+<!-- StudyPal companion: FROG stage 2 (Forest Sage). Original drawing. 320x320 box, feet on the floor line y=314. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320" role="img" aria-label="Forest Sage">
+<title>Forest Sage</title>
+<style>
+  .eye { transform-box: fill-box; transform-origin: center; animation: blink 4s infinite; }
+  @keyframes blink { 0%, 96%, 100% { transform: scaleY(1); } 98% { transform: scaleY(.1); } }
+  .sway { transform-origin: 160px 300px; animation: sway 3.5s ease-in-out infinite; }
+  @keyframes sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+  .bob { animation: bob 3s ease-in-out infinite; }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  .glow { animation: glow 2.6s ease-in-out infinite; }
+  @keyframes glow { 0%, 100% { opacity: .55; } 50% { opacity: .9; } }
+  @media (prefers-reduced-motion: reduce) { .eye, .sway, .bob, .glow { animation: none; } }
+</style>
+<path d="M252 314 L236 150" stroke="#8A5A33" stroke-width="10" stroke-linecap="round"/><path d="M236 150 q-14 -16 -4 -30 q12 8 4 30 Z M238 160 q16 -10 26 2 q-12 10 -26 -2 Z" fill="#7FB069" stroke="#23262B" stroke-width="3"/><path d="M100 314 C84 262 110 220 160 216 C210 220 236 262 220 314 Z" fill="#86BF6A" stroke="#23262B" stroke-width="6" stroke-linejoin="round"/><ellipse cx="160" cy="282" rx="30" ry="30" fill="#E4F2C8"/><ellipse cx="132" cy="308" rx="22" ry="12" fill="#86BF6A" stroke="#23262B" stroke-width="5"/><ellipse cx="188" cy="308" rx="22" ry="12" fill="#86BF6A" stroke="#23262B" stroke-width="5"/><ellipse cx="160" cy="162" rx="90" ry="64" fill="#86BF6A" stroke="#23262B" stroke-width="6"/><circle cx="122" cy="124" r="26" fill="#86BF6A" stroke="#23262B" stroke-width="6"/><circle cx="198" cy="124" r="26" fill="#86BF6A" stroke="#23262B" stroke-width="6"/><path d="M96 144 C120 120 200 120 224 144" fill="#86BF6A"/><g class="eye"><ellipse cx="122" cy="124" rx="11" ry="13" fill="#23262B"/><circle cx="126" cy="119" r="4" fill="#fff"/></g><g class="eye"><ellipse cx="198" cy="124" rx="11" ry="13" fill="#23262B"/><circle cx="202" cy="119" r="4" fill="#fff"/></g><ellipse cx="104" cy="176" rx="12" ry="7" fill="#F4A7A3" opacity=".75"/><ellipse cx="216" cy="176" rx="12" ry="7" fill="#F4A7A3" opacity=".75"/><path d="M160 176 C140 166 116 176 112 192 C128 184 146 188 160 182 C174 188 192 184 208 192 C204 176 180 166 160 176 Z" fill="#FFFFFF" stroke="#23262B" stroke-width="4" stroke-linejoin="round"/><path d="M72 108 C80 80 120 66 140 24 C150 6 176 12 178 30 C190 66 236 78 248 108 C206 96 114 96 72 108 Z" fill="#B8463A" stroke="#23262B" stroke-width="6" stroke-linejoin="round"/><circle cx="112" cy="90" r="9" fill="#FFF6EA"/><circle cx="150" cy="58" r="9" fill="#FFF6EA"/><circle cx="164" cy="30" r="6" fill="#FFF6EA"/><circle cx="200" cy="84" r="10" fill="#FFF6EA"/><path d="M52 83 L54.1 87.9 L59 90 L54.1 92.1 L52 97 L49.9 92.1 L45 90 L49.9 87.9 Z" fill="#F6CF55" stroke="#23262B" stroke-width="2.5" stroke-linejoin="round"/><path d="M270 54 L271.8 58.2 L276 60 L271.8 61.8 L270 66 L268.2 61.8 L264 60 L268.2 58.2 Z" fill="#F6CF55" stroke="#23262B" stroke-width="2.5" stroke-linejoin="round"/>
+</svg>

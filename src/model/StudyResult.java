@@ -77,7 +77,7 @@ public class StudyResult {
     public double getMoodMultiplier() { return moodMultiplier; }
     public void setMoodMultiplier(double m) { this.moodMultiplier = m; }
 
-    /** Species multiplier from companion.getSpeciesMultiplier(...) (Cat / Dragon). */
+    /** Species multiplier from companion.getSpeciesMultiplier(...) (each companion has its own). */
     public double getSpeciesMultiplier() { return speciesMultiplier; }
     public void setSpeciesMultiplier(double m) { this.speciesMultiplier = m; }
 

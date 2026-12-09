@@ -68,17 +68,20 @@
   window.STAGE_SCALE = [0.64, 0.82, 1];
 
   // Stage names and the level each stage starts at, used only as captions on the
-  // evolution strip (FRAMEWORK section 3 and Cat/Dragon.getStageName()).
+  // evolution strip (FRAMEWORK section 3 and each companion's getStageName()).
   // The real stage always comes from /api/status; JS never decides it.
   window.STAGE_NAMES = {
-    CAT: ["Kitten", "Cat", "Cat King"],
-    DRAGON: ["Dragon Egg", "Baby Dragon", "Great Dragon"]
+    CAPYBARA: ["Capy Pup", "Capybara", "Hot Spring King"],
+    HIGHLAND: ["Calf", "Highland Cow", "Highland Chief"],
+    FROG: ["Froglet", "Toadstool", "Forest Sage"],
+    GHOST: ["Wisp", "Boo", "Lantern Spirit"],
+    SEAL: ["Mochi Pup", "Mochi Seal", "Moon Mochi"]
   };
   window.STAGE_LEVELS = [1, 5, 10];
 
-  // <img> for one companion stage, e.g. images/dragon-1.svg
+  // <img> for one companion stage, e.g. images/frog-1.svg
   window.companionImg = function (species, stage, alt) {
-    var file = (species === "DRAGON" ? "dragon-" : "cat-") + stage + ".svg";
+    var file = String(species || "capybara").toLowerCase() + "-" + stage + ".svg";
     return '<img src="images/' + file + '" alt="' + esc(alt || "") + '">';
   };
 
