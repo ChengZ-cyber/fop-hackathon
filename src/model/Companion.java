@@ -14,6 +14,11 @@ public abstract class Companion {
         this.totalXp = totalXp;
     }
     /** The companion's name chosen by the student. */
+    /** New name; the rules are checked in UserManager.renameCompanion first. */
+    public void setName(String name) {
+        this.name = name;
+    }
+
     public String getName() {
         return name;
     }

@@ -1,5 +1,5 @@
-// Questions after choosing a companion: daily target (and how many minutes), study level,
-// exam (and in how many days). One question at a time; the companion asks it in a bubble.
+// Questions after choosing a companion: page theme, daily target (and how many minutes),
+// study level, exam (and in how many days). One question at a time; the companion asks it in a bubble.
 // The answers are only collected here: /api/profile checks and saves them, and the backend
 // uses them (target bonus on Home, the student's level and exam in the AI prompts).
 // "Skip for now" saves empty answers, so the questions are not asked again.
@@ -9,10 +9,11 @@
   var $ = function (id) { return document.getElementById(id); };
 
   // What the student picked so far ("" / null = not answered yet)
-  var answers = { wantTarget: null, target: "", level: "", wantExam: null, examIn: "" };
+  var answers = { theme: "matcha", wantTarget: null, target: "", level: "", wantExam: null, examIn: "" };
 
   // The questions in order. "when" hides a follow-up question that does not apply.
   var STEPS = [
+    { id: "theme", say: "Pick a look for our room!", hint: "You can change it any time in Settings." },
     { id: "want", say: "Want a daily study target?", hint: "I'll keep an eye on it. Reach it for a coin bonus!" },
     { id: "minutes", say: "How many minutes a day?", hint: "You can always study more.",
       when: function () { return answers.wantTarget !== false; } },   // unanswered yet: still shown
@@ -26,6 +27,8 @@
     ["MASTERS", "Master's", ""], ["PHD", "PhD", ""],
     ["WORKING", "Working professional", ""], ["OTHER", "Other", "Gap year, exam prep, career switch, just for fun..."]
   ];
+  // ids match Student.THEMES and the [data-theme] blocks in style.css
+  var THEMES = [["matcha", "Matcha"], ["midnight", "Midnight"], ["oak", "Oak Wood"], ["night", "Night Study"], ["sakura", "Sakura"]];
   var MINUTE_CHOICES = [["30", "easy"], ["60", "steady"], ["90", "serious"], ["120", "exam mode"]];
   var current = 0;
 
@@ -53,7 +56,16 @@
     var say = $("say"); say.style.animation = "none"; void say.offsetWidth; say.style.animation = "";   // replay write-in
     clearNotice();
 
-    if (step.id === "want") {
+    if (step.id === "theme") {
+      html = '<fieldset class="themes" id="themes"><legend class="sr">' + step.say + "</legend>";
+      THEMES.forEach(function (t) {
+        html += '<label class="theme" data-theme="' + t[0] + '"><input type="radio" name="theme" value="' + t[0] + '"' +
+          (answers.theme === t[0] ? " checked" : "") + '><span class="scene" aria-hidden="true"><span class="jamb"></span>' +
+          '<span class="pill"></span><span class="line"></span><span class="floorline"></span></span>' +
+          '<span class="name">' + t[1] + '<span class="dot" aria-hidden="true"></span></span></label>';
+      });
+      html += "</fieldset>";
+    } else if (step.id === "want") {
       html = '<fieldset class="opts"><legend class="sr">' + step.say + "</legend>" +
         opt("want", "yes", "Yes, give me a target", "You pick the minutes next", answers.wantTarget === true) +
         opt("want", "no", "No target", "Just log whatever I study", answers.wantTarget === false) + "</fieldset>";
@@ -80,6 +92,11 @@
     }
     $("answer").innerHTML = html;
 
+    // a theme card puts the whole page in that theme right away
+    if (step.id === "theme") {
+      $("themes").addEventListener("change", function (ev) { answers.theme = ev.target.value; applyTheme(answers.theme); });
+    }
+
     // custom minutes and the chips exclude each other
     if (step.id === "minutes") {
       $("custom").addEventListener("input", function () {
@@ -104,7 +121,8 @@
   // Returns false (and says why) when nothing was picked yet. Ranges are checked by the backend.
   function readAnswer() {
     var id = STEPS[current].id, picked = document.querySelector("#answer input[type=radio]:checked");
-    if (id === "want") { if (!picked) return need(); answers.wantTarget = picked.value === "yes"; }
+    if (id === "theme") { if (picked) answers.theme = picked.value; }
+    else if (id === "want") { if (!picked) return need(); answers.wantTarget = picked.value === "yes"; }
     else if (id === "exam") { if (!picked) return need(); answers.wantExam = picked.value === "yes"; }
     else if (id === "level") { if (!picked) return need(); answers.level = picked.value; }
     else if (id === "minutes") {
@@ -139,7 +157,8 @@
     save({
       dailyTarget: answers.wantTarget ? answers.target : "0",
       studyLevel: answers.level,
-      examInDays: answers.wantExam ? answers.examIn : "0"
+      examInDays: answers.wantExam ? answers.examIn : "0",
+      theme: answers.theme
     }, $("next"), "Saving…");
   });
 
@@ -147,11 +166,14 @@
     var p = nextIndex(current, -1);
     if (p >= 0) { current = p; render(); return; }
     // first question: skip all of them (no target, nothing for the AI)
-    save({ dailyTarget: "0", studyLevel: "", examInDays: "0" }, $("back"), "Skipping…");
+    save({ dailyTarget: "0", studyLevel: "", examInDays: "0", theme: answers.theme }, $("back"), "Skipping…");
   });
 
   // Only a student with a companion who has not answered yet stays on this page.
-  guard("onboarding").then(function () { return api("/api/status"); }).then(function (st) {
+  guard("onboarding").then(function (me) {
+    answers.theme = me.theme || "matcha";
+    return api("/api/status");
+  }).then(function (st) {
     if (st.ok && st.companion) {
       $("pet").innerHTML = companionImg(st.companion.species, st.companion.stage, st.companion.name);
       document.title = "StudyPal · " + st.companion.name + " has a few questions";
