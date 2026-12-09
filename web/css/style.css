@@ -237,3 +237,14 @@ select.field { padding-right: 8px; }
   --btn-hover: #F7BACA; --hover-wash: #F8EBEF; --row-hover: #FEF9FA;
   --offline: #FFF0F3; --floor-band: #F3E3E8;
 }
+
+/* ---------- recovery code card (after register, after a reset, in Settings) ----------
+   The code is shown once: big monospace text on paper, a Copy button, and a reminder. */
+.code-card { border: 3px solid var(--ink); border-radius: var(--radius); background: var(--paper); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.code-card[hidden] { display: none; }
+.code-card h2, .code-card h3 { font-size: 20px; font-weight: 800; }
+.code-card p { font-size: 15px; font-weight: 600; color: var(--ink-soft); }
+.code-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.code-text { font: 800 26px/1.2 Consolas, "Cascadia Mono", Menlo, monospace; letter-spacing: .08em; background: var(--hover-wash); border: 3px dashed var(--ink); border-radius: var(--radius); padding: 6px 12px; user-select: all; }
+.code-card label.ack { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 800; color: var(--ink); }
+.code-card label.ack input { width: 20px; height: 20px; accent-color: var(--frame); }

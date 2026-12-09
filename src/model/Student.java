@@ -25,6 +25,7 @@ public class Student extends User {
     private int examDay;              // the game day of the exam, 0 = no exam
     private boolean targetBonusGiven; // true once today's target bonus was paid
     private String theme;             // one of THEMES: the colours of every page for this student
+    private String recoveryHash;      // the recovery code, hashed like a password ("" = none yet)
 
     /** The page themes a student can pick; the first one is the default. */
     public static final String[] THEMES = { "matcha", "midnight", "oak", "night", "sakura" };
@@ -62,6 +63,7 @@ public class Student extends User {
         this.examDay = 0;
         this.targetBonusGiven = false;
         this.theme = THEMES[0];
+        this.recoveryHash = "";
     }
 
     /** Polymorphism: same method as Admin, different answer. */
@@ -72,9 +74,10 @@ public class Student extends User {
     /**
      * One line for users.txt:
      * STUDENT|username|password|coins|day|todayMinutes|streak|xpBoost|coinBoost|shield
-     *        |onboarded|dailyTarget|studyLevel|examDay|targetBonusGiven|theme
+     *        |onboarded|dailyTarget|studyLevel|examDay|targetBonusGiven|theme|recoveryHash
      * int and boolean values are appended directly (Java turns them into text).
-     * studyLevel and theme are always from STUDY_LEVELS / THEMES, so they never contain '|'.
+     * studyLevel and theme are always from STUDY_LEVELS / THEMES and recoveryHash is hex,
+     * so none of them can break the line.
      */
     public String toFileLine() {
         String saveFileLines = "STUDENT|" + getUsername() + "|" + getPassword()
@@ -82,7 +85,7 @@ public class Student extends User {
                             + getTodayMinutes() + "|" + getStreak() + "|"
                             + xpBoost + "|" + coinBoost + "|" + streakShield + "|"
                             + onboarded + "|" + dailyTarget + "|" + studyLevel + "|"
-                            + examDay + "|" + targetBonusGiven + "|" + theme;
+                            + examDay + "|" + targetBonusGiven + "|" + theme + "|" + recoveryHash;
         return saveFileLines;
     }
 
@@ -134,6 +137,21 @@ public class Student extends User {
 
     public int getExamDay() { return examDay; }
     public void setExamDay(int day) { this.examDay = day; }
+
+    /** The saved (hashed) recovery code, "" if the student has none. */
+    public String getRecoveryHash() { return recoveryHash; }
+    /** Restores the saved value when loading users.txt. */
+    public void setRecoveryHash(String saved) { this.recoveryHash = saved; }
+
+    /** Saves a new recovery code (hashed; the plain code is shown to the student only once). */
+    public void setRecoveryCode(String plainCode) {
+        recoveryHash = hash(plainCode, newSalt());
+    }
+
+    /** True if code is this student's recovery code. */
+    public boolean checkRecoveryCode(String code) {
+        return !recoveryHash.isEmpty() && matches(recoveryHash, code);
+    }
 
     public String getTheme() { return theme; }
     public void setTheme(String theme) { this.theme = theme; }

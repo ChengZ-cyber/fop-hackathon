@@ -100,3 +100,17 @@
   .wall { order: 2; height: calc(var(--pet-w) + 90px); }
   .col { order: 1; margin: 0 auto; padding: 28px 20px 24px; }
 }
+
+/* log in: the "Forgot password?" link under the button */
+.forgot[hidden] { display: none; }
+.stack small { font-weight: 600; color: var(--ink-soft); }
+.forgot { margin-top: 12px; font-size: 16px; font-weight: 700; }
+.forgot a { color: var(--frame-text); }
+#rec-form[hidden] { display: none; }
+/* the forgot page has no tabs above its panels, so they get their own top edge */
+#rec-form { border: 3px solid var(--ink); border-radius: var(--radius); padding-top: 18px; }
+
+/* the recovery code card after Register sits where the form was */
+.col .code-card { margin-top: 8px; }
+.col .code-card .go { width: 100%; }
+.tabs[hidden], .panel[hidden] { display: none; }

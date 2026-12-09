@@ -40,7 +40,16 @@
       <label class="stack" for="password">Password</label>
       <input class="field" id="password" name="password" type="password" autocomplete="current-password">
       <button class="btn" id="submit" type="submit">Log in</button>
+      <p class="forgot" id="forgot-row"><a href="forgot.html">Forgot password?</a></p>
     </form>
+    <!-- Shown once after Register: the recovery code for a forgotten password -->
+    <section class="code-card" id="code-card" aria-labelledby="code-title" hidden>
+      <h2 id="code-title">Save your recovery code</h2>
+      <p>If you ever forget your password, this code lets you set a new one. It is shown <b>only now</b>: write it down or save it somewhere safe.</p>
+      <div class="code-row"><span class="code-text"></span><button class="btn secondary copy" type="button">Copy</button></div>
+      <label class="ack"><input type="checkbox"> I saved my recovery code</label>
+      <button class="btn go" type="button">Continue</button>
+    </section>
   </section>
 </main>
 
