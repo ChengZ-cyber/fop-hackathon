@@ -365,6 +365,7 @@ public class ApiServer {
         String subjects = subjectsJson(reportGenerator.getWeekSubjects(s, logs),
                 reportGenerator.getWeekMinutes(s, logs));
         return ok(JsonUtil.field("reportText", text) + "," + JsonUtil.field("filePath", filePath)
+                + "," + JsonUtil.field("aiAvailable", reportGenerator.isLastAiAvailable())
                 + "," + JsonUtil.fieldJson("subjects", subjects));
     }
 
@@ -373,6 +374,11 @@ public class ApiServer {
     /** POST /api/admin/items/add  type, name, price, valueOrEffect */
     private String addItem(String[][] params) throws AuthException, InvalidInputException {
         requireAdmin();
+        // The form shows Name above Price, so an empty name is reported first.
+        // (ShopManager checks the name too, but price must become an int before that call.)
+        if (getParam(params, "name").trim().isEmpty()) {
+            throw new InvalidInputException("Name cannot be empty.");
+        }
         int price = toInt(getParam(params, "price"), "Price");
         int countBefore = shopManager.getItems().length;
         shopManager.addItem(getParam(params, "type"), getParam(params, "name"), price,

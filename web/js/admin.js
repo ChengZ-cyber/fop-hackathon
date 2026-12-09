@@ -61,7 +61,7 @@
       return;
     }
     clearTimeout(disarmTimer); armed = null;
-    clearNotice("items-notice");
+    clearNotice("items-notice"); clearNotice("add-notice");   // an old "Added ..." would be out of date
     busy(btn, "Deleting…");
     api("/api/admin/items/delete", { itemId: btn.dataset.id }).then(function (r) {
       if (!r.ok) { idle(btn); btn.classList.remove("confirm"); btn.textContent = "Delete"; notice("items-notice", "error", errorHtml(r)); return; }
@@ -85,7 +85,7 @@
   $("add-form").addEventListener("submit", function (ev) {
     ev.preventDefault();
     var btn = $("add-btn"), type = selectedType();
-    clearNotice("add-notice");
+    clearNotice("add-notice"); clearNotice("items-notice");   // an old "Removed ..." would be out of date
     busy(btn, "Adding…");
     api("/api/admin/items/add", {
       type: type,
