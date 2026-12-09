@@ -49,16 +49,8 @@ public class UserManager {
             }
         }
 
-        // gate 3: password length
-        int passwordLen = password.length();
-        if (passwordLen < 4) {
-            throw new InvalidInputException("Password must be at least 4 characters.");
-        }
-
-        // gate 3b: '|' would corrupt the save file line, and a line break breaks it too
-        if (password.indexOf('|') != -1 || password.indexOf('\n') != -1 || password.indexOf('\r') != -1) {
-            throw new InvalidInputException("Password cannot contain '|' or line breaks.");
-        }
+        // gate 3: password rules (length, no '|' or line breaks)
+        checkPassword(password);
 
         // gate 4: username taken (uses findUser: admins occupy names too)
         if(findUser(username) != null){
@@ -154,6 +146,77 @@ public class UserManager {
         s.setOnboarded(true);
     }
 
+    // ----- settings page -----
+
+    /** Saves the student's page theme (one of Student.THEMES). */
+    public void setTheme(Student s, String theme) throws InvalidInputException {
+        if (!isTheme(theme)) {
+            throw new InvalidInputException("Please choose one of the themes.");
+        }
+        s.setTheme(theme);
+    }
+
+    /** True if text is one of Student.THEMES. */
+    private boolean isTheme(String text) {
+        for (int i = 0; i < Student.THEMES.length; i++) {
+            if (Student.THEMES[i].equals(text)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Changes the password after checking the old one; the new one follows the register rules. */
+    public void changePassword(User u, String oldPassword, String newPassword)
+            throws AuthException, InvalidInputException {
+        if (oldPassword == null || !u.getPassword().equals(oldPassword)) {
+            throw new AuthException("Your current password is not correct.");
+        }
+        if (newPassword == null) {
+            newPassword = "";
+        }
+        checkPassword(newPassword);
+        if (newPassword.equals(oldPassword)) {
+            throw new InvalidInputException("The new password is the same as the old one.");
+        }
+        u.setPassword(newPassword);
+    }
+
+    /** Password rules shared by register and changePassword. */
+    private void checkPassword(String password) throws InvalidInputException {
+        if (password.length() < 4) {
+            throw new InvalidInputException("Password must be at least 4 characters.");
+        }
+        // '|' would corrupt the save file line, and a line break breaks it too
+        if (password.indexOf('|') != -1 || password.indexOf('\n') != -1 || password.indexOf('\r') != -1) {
+            throw new InvalidInputException("Password cannot contain '|' or line breaks.");
+        }
+    }
+
+    /** Gives the companion a new name (same rules as createCompanion). */
+    public void renameCompanion(Student s, String name) throws InvalidInputException {
+        if (s.getCompanion() == null) {
+            throw new InvalidInputException("You don't have a companion yet.");
+        }
+        s.getCompanion().setName(checkPetName(name));
+    }
+
+    /** Pet name rules shared by createCompanion and renameCompanion; returns the trimmed name. */
+    private String checkPetName(String name) throws InvalidInputException {
+        if (name == null) {
+            name = "";
+        }
+        // trim first, so a name of only spaces fails the length check
+        name = name.trim();
+        if (name.length() < 1 || name.length() > 12) {
+            throw new InvalidInputException("Pet name must be 1-12 characters.");
+        }
+        if (name.indexOf('|') != -1 || name.indexOf('\n') != -1 || name.indexOf('\r') != -1) {
+            throw new InvalidInputException("Pet name cannot contain '|' or line breaks.");
+        }
+        return name;
+    }
+
     public void createCompanion(Student s, String species, String name) throws InvalidInputException {
         // creates the student's one and only companion (S2: once per student)
         // gate 1: already has one (S2: only once per student)
@@ -166,15 +229,8 @@ public class UserManager {
             throw new InvalidInputException("Invalid species! Currently only allow Cat or Dragon.");
         }
 
-        // trim first, so a name of only spaces fails the length check
-        name = name.trim();
-        if (name.length() < 1 || name.length() > 12) {
-            throw new InvalidInputException("Pet name must be 1-12 characters.");
-        }
-        // '|' breaks the save line; '\n'/'\r' break the whole line
-        if (name.indexOf('|') != -1 || name.indexOf('\n') != -1 || name.indexOf('\r') != -1) {
-            throw new InvalidInputException("Pet name cannot contain '|' or line breaks.");
-        }
+        // gate 3: name rules (shared with renameCompanion)
+        name = checkPetName(name);
 
         // all gates passed -> create the companion and attach it
         if(species.equalsIgnoreCase("Cat")){
@@ -202,8 +258,9 @@ public class UserManager {
                 String[] parts = FileManager.splitByPipe(x);
 
                 if(parts[0].equals("STUDENT")){
-                    // 10 fields = saved before the onboarding questions existed (asked on next login)
-                    if (parts.length != 10 && parts.length != 15){
+                    // 10 fields = saved before the onboarding questions existed (asked on next login),
+                    // 15 = before themes existed (default theme), 16 = current format
+                    if (parts.length != 10 && parts.length != 15 && parts.length != 16){
                         System.out.println("Warning: bad STUDENT line in users.txt, skipped: " + x);
                         continue;
                     }
@@ -217,12 +274,15 @@ public class UserManager {
                     s.setXpBoost(Boolean.parseBoolean(parts[7]));
                     s.setCoinBoost(Boolean.parseBoolean(parts[8]));
                     s.setStreakShield(Boolean.parseBoolean(parts[9]));
-                    if (parts.length == 15) {
+                    if (parts.length >= 15) {
                         s.setOnboarded(Boolean.parseBoolean(parts[10]));
                         s.setDailyTarget(Integer.parseInt(parts[11]));
                         s.setStudyLevel(parts[12]);
                         s.setExamDay(Integer.parseInt(parts[13]));
                         s.setTargetBonusGiven(Boolean.parseBoolean(parts[14]));
+                    }
+                    if (parts.length == 16 && isTheme(parts[15])) {
+                        s.setTheme(parts[15]);
                     }
 
                     users[userCount] = s;

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudyPal · Settings</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/settings.css">
+<script src="js/theme.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="home.html">StudyPal</a>
+  <nav aria-label="Main">
+    <a href="home.html">Home</a>
+    <a href="shop.html">Shop</a>
+    <a href="story.html">Story</a>
+    <a href="report.html">Report</a>
+  </nav>
+  <span class="spacer"></span>
+  <span class="coins" aria-label="Coins">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FBFAF6" stroke="#23262B" stroke-width="2.5"/><path d="M12 6.5v11M9 9.5h4.5a2 2 0 010 4H10a2 2 0 000 4h5" fill="none" stroke="#23262B" stroke-width="2" stroke-linecap="round"/></svg>
+    <span id="coins">—</span>
+  </span>
+  <a class="gear" href="settings.html" aria-label="Settings" title="Settings" aria-current="page">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M21.2 12h-2.6M5.4 12H2.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8M18.5 18.5l-1.8-1.8M7.3 7.3L5.5 5.5"/><circle cx="12" cy="12" r="6.4"/></svg>
+  </a>
+  <a class="logout" href="index.html">Logout</a>
+</header>
+
+<!-- Settings: theme, study goals, companion name, password. Each panel saves on its own. -->
+<main class="settings">
+  <div class="page">
+    <div class="head">
+      <h1>Settings</h1>
+      <p class="lead">Make StudyPal yours. Every change is saved to your account.</p>
+    </div>
+
+    <section class="panel" aria-labelledby="t-theme">
+      <h2 id="t-theme">Theme</h2>
+      <p class="sub">The colours of every page. Click one to try it on.</p>
+      <fieldset class="themes" id="themes"><legend class="sr">Theme</legend></fieldset>
+      <div class="notice" id="n-theme" role="status" aria-live="polite" hidden></div>
+    </section>
+
+    <form class="panel" id="f-goals" autocomplete="off" aria-labelledby="t-goals">
+      <h2 id="t-goals">Study goals</h2>
+      <p class="sub">Your companion uses these to cheer you on, and the daily target pays a coin bonus.</p>
+      <div class="grid">
+        <label class="stack">Daily target <small>minutes, empty = no target</small>
+          <input class="field" id="g-target" inputmode="numeric" placeholder="e.g. 60"></label>
+        <label class="stack">Where are you in your studies?
+          <select class="field" id="g-level">
+            <option value="">Rather not say</option>
+            <option value="HIGH_SCHOOL">High school</option>
+            <option value="UNDERGRAD">College / Uni (undergrad)</option>
+            <option value="MASTERS">Master's</option>
+            <option value="PHD">PhD</option>
+            <option value="WORKING">Working professional</option>
+            <option value="OTHER">Other</option>
+          </select></label>
+        <label class="stack">Exam in <small>days, empty = no exam</small>
+          <input class="field" id="g-exam" inputmode="numeric" placeholder="e.g. 14"></label>
+      </div>
+      <div class="notice" id="n-goals" role="status" aria-live="polite" hidden></div>
+      <button class="btn" id="b-goals" type="submit">Save goals</button>
+    </form>
+
+    <form class="panel" id="f-name" autocomplete="off" aria-labelledby="t-name">
+      <h2 id="t-name">Companion name</h2>
+      <p class="sub">1-12 characters.</p>
+      <div class="row">
+        <label class="sr" for="c-name">New name</label>
+        <input class="field" id="c-name" maxlength="12" spellcheck="false">
+        <button class="btn" id="b-name" type="submit">Rename</button>
+      </div>
+      <div class="notice" id="n-name" role="status" aria-live="polite" hidden></div>
+    </form>
+
+    <form class="panel" id="f-pass" aria-labelledby="t-pass">
+      <h2 id="t-pass">Password</h2>
+      <p class="sub">At least 4 characters.</p>
+      <div class="grid">
+        <label class="stack">Current password
+          <input class="field" id="p-old" type="password" autocomplete="current-password"></label>
+        <label class="stack">New password
+          <input class="field" id="p-new" type="password" autocomplete="new-password"></label>
+        <label class="stack">New password again
+          <input class="field" id="p-again" type="password" autocomplete="new-password"></label>
+      </div>
+      <div class="notice" id="n-pass" role="status" aria-live="polite" hidden></div>
+      <button class="btn" id="b-pass" type="submit">Change password</button>
+    </form>
+  </div>
+  <div class="floor" aria-hidden="true"></div>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/settings.js"></script>
+</body>
+</html>

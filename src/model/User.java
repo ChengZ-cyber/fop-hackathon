@@ -23,6 +23,11 @@ public abstract class User {
         return password;
     }
 
+    /** New password; the rules are checked in UserManager.changePassword first. */
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
     /** "STUDENT" or "ADMIN" */
     public abstract String getRole();
 
