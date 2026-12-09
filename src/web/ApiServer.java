@@ -168,6 +168,14 @@ public class ApiServer {
             return me();
         } else if (post && path.equals("/api/profile")) {
             return saveProfile(params);
+        } else if (post && path.equals("/api/settings/theme")) {
+            return saveTheme(params);
+        } else if (post && path.equals("/api/settings/password")) {
+            return changePassword(params);
+        } else if (post && path.equals("/api/settings/goals")) {
+            return saveGoals(params);
+        } else if (post && path.equals("/api/settings/rename")) {
+            return renameCompanion(params);
         } else if (post && path.equals("/api/companion/create")) {
             return createCompanion(params);
         }
@@ -285,8 +293,44 @@ public class ApiServer {
         Student s = requireStudent();
         int target = toIntOrZero(getParam(params, "dailyTarget"), "Daily target");
         int examIn = toIntOrZero(getParam(params, "examInDays"), "Exam days");
+        String theme = getParam(params, "theme");
+        if (!theme.isEmpty()) {
+            userManager.setTheme(s, theme);   // checked first, so a bad theme saves nothing
+        }
         userManager.saveProfile(s, target, getParam(params, "studyLevel"), examIn);
         return ok("");
+    }
+
+    // ----- settings page (settings.html) -----
+
+    /** POST /api/settings/theme  theme (one of Student.THEMES) */
+    private String saveTheme(String[][] params) throws AuthException, InvalidInputException {
+        Student s = requireStudent();
+        userManager.setTheme(s, getParam(params, "theme"));
+        return ok(JsonUtil.field("message", "Theme saved."));
+    }
+
+    /** POST /api/settings/password  oldPassword, newPassword */
+    private String changePassword(String[][] params) throws AuthException, InvalidInputException {
+        Student s = requireStudent();
+        userManager.changePassword(s, getParam(params, "oldPassword"), getParam(params, "newPassword"));
+        return ok(JsonUtil.field("message", "Password changed."));
+    }
+
+    /** POST /api/settings/goals  dailyTarget, studyLevel, examInDays (same rules as /api/profile) */
+    private String saveGoals(String[][] params) throws AuthException, InvalidInputException {
+        Student s = requireStudent();
+        int target = toIntOrZero(getParam(params, "dailyTarget"), "Daily target");
+        int examIn = toIntOrZero(getParam(params, "examInDays"), "Exam days");
+        userManager.saveProfile(s, target, getParam(params, "studyLevel"), examIn);
+        return ok(JsonUtil.field("message", "Study goals saved."));
+    }
+
+    /** POST /api/settings/rename  name */
+    private String renameCompanion(String[][] params) throws AuthException, InvalidInputException {
+        Student s = requireStudent();
+        userManager.renameCompanion(s, getParam(params, "name"));
+        return ok(JsonUtil.field("message", "Your companion is now called " + s.getCompanion().getName() + "."));
     }
 
     /** Like toInt, but an empty box means 0 (the question was skipped). */
@@ -522,14 +566,17 @@ public class ApiServer {
     private String userFields(User user) {
         boolean hasCompanion = false;
         boolean onboarded = true;   // admins have no questions to answer
+        String theme = Student.THEMES[0];   // admins see the default theme
         if (user instanceof Student) {
             hasCompanion = ((Student) user).getCompanion() != null;
             onboarded = ((Student) user).isOnboarded();
+            theme = ((Student) user).getTheme();
         }
         return JsonUtil.field("role", user.getRole())
                 + "," + JsonUtil.field("username", user.getUsername())
                 + "," + JsonUtil.field("hasCompanion", hasCompanion)
-                + "," + JsonUtil.field("onboarded", onboarded);
+                + "," + JsonUtil.field("onboarded", onboarded)
+                + "," + JsonUtil.field("theme", theme);
     }
 
     /** The companion object for /api/status, or null if the student has none yet. */

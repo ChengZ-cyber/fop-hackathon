@@ -7,7 +7,7 @@
   height: calc(100vh - 64px); min-height: 620px;
 }
 .floor { position: absolute; left: 0; right: 0; bottom: 56px; border-top: 6px solid var(--ink); }
-.floor::after { content: ""; position: absolute; inset: 0 0 auto; height: 56px; background: #EFEBDF; }
+.floor::after { content: ""; position: absolute; inset: 0 0 auto; height: 56px; background: var(--floor-band); }
 
 /* ---------- left: what this page does, and the one action ---------- */
 .intro {
@@ -71,7 +71,7 @@
 .stub {
   height: clamp(150px, 30vh, 300px); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 18px;
   background: var(--paper) repeating-linear-gradient(transparent 0 30px, var(--wall-line) 30px 33px);
-  box-shadow: 0 6px 12px rgba(35, 38, 43, .1);
+  box-shadow: 0 6px 12px rgba(var(--shadow), .1);
 }
 .stub span { background: var(--paper); padding: 2px 10px; }
 .stub span { font-size: 16px; font-weight: 700; color: var(--ink-soft); }
@@ -82,7 +82,7 @@
 
 .strip {
   bottom: 70px; display: flex; flex-direction: column;
-  box-shadow: 0 14px 28px rgba(35, 38, 43, .14), 0 2px 4px rgba(35, 38, 43, .08);
+  box-shadow: 0 14px 28px rgba(var(--shadow), .14), 0 2px 4px rgba(var(--shadow), .08);
   outline-offset: -8px;
 }
 .strip[hidden] { display: none; }
@@ -96,12 +96,12 @@
   margin: 26px clamp(20px, 2vw, 44px) 0; padding-bottom: 12px; border-bottom: 3px dashed var(--ink);
 }
 .stamp { font-family: var(--hand); font-size: clamp(24px, 2vw, 30px); line-height: 1; }
-.offline { font-size: 17px; font-weight: 800; border: 3px solid var(--ink); border-radius: var(--radius); background: #FFF6D6; padding: 3px 12px; }
+.offline { font-size: 17px; font-weight: 800; border: 3px solid var(--ink); border-radius: var(--radius); background: var(--offline); padding: 3px 12px; }
 .offline[hidden] { display: none; }
 /* "more below" cue: a paper fade over the last lines while the text still scrolls */
 .strip.more::before {
   content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 56px; z-index: 2; pointer-events: none;
-  background: linear-gradient(rgba(255, 255, 255, 0), var(--paper) 85%);
+  background: linear-gradient(color-mix(in srgb, var(--paper) 0%, transparent), var(--paper) 85%);
 }
 /* Monospace on purpose: the backend lines its columns up with spaces. */
 .text {

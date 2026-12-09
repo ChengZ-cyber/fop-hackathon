@@ -16,7 +16,7 @@
   background: linear-gradient(90deg, var(--frame-light) 0 7%, var(--frame) 7% 80%, var(--frame-dark) 80% 100%);
 }
 .floor { position: absolute; left: 0; right: 0; bottom: 56px; border-top: 6px solid var(--ink); z-index: -1; }
-.floor::after { content: ""; position: absolute; inset: 0 0 auto; height: 56px; background: #EFEBDF; }
+.floor::after { content: ""; position: absolute; inset: 0 0 auto; height: 56px; background: var(--floor-band); }
 
 .slips { list-style: none; position: absolute; inset: 0; }
 .slips li { position: absolute; left: var(--frame-x); display: flex; align-items: center; transform: translateY(50%); }
@@ -28,14 +28,14 @@
   margin-left: -6px; background: var(--paper); border: 3px solid var(--ink); border-radius: var(--radius);
   padding: 6px 16px 6px 14px; line-height: 1.1;
   transform: rotate(var(--r, 0deg));
-  box-shadow: 0 3px 6px rgba(35, 38, 43, .12);
+  box-shadow: 0 3px 6px rgba(var(--shadow), .12);
   transition: transform .25s var(--ease-out), background-color .2s var(--ease-out), box-shadow .25s var(--ease-out);
 }
 .slip b { display: block; font-family: var(--hand); font-weight: 700; font-size: clamp(22px, 1.7vw, 28px); }
 .slip small { display: block; font-size: clamp(15px, 1.1vw, 17px); font-weight: 700; color: var(--ink-soft); }
-.slip:hover { transform: rotate(0deg) translateX(4px); box-shadow: 0 6px 12px rgba(35, 38, 43, .16); }
-.slip[aria-current="true"] { background: var(--pencil); transform: rotate(0deg) translateX(6px); }
-.slip[aria-current="true"] small { color: var(--ink); }
+.slip:hover { transform: rotate(0deg) translateX(4px); box-shadow: 0 6px 12px rgba(var(--shadow), .16); }
+.slip[aria-current="true"] { background: var(--pencil); color: var(--on-pencil); transform: rotate(0deg) translateX(6px); }
+.slip[aria-current="true"] small { color: var(--on-pencil); }
 .slips li.fresh .line { animation: pencil-in .7s var(--ease-out) both; }
 @keyframes pencil-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 .slips li.next .line { background: repeating-linear-gradient(90deg, var(--ink) 0 12px, transparent 12px 20px); opacity: .5; }
@@ -61,19 +61,19 @@
   content: ""; position: absolute; inset: 0; z-index: -1;
   background: var(--paper); border: 3px solid var(--ink); border-radius: var(--radius);
   transform: rotate(-.6deg);
-  box-shadow: 0 14px 28px rgba(35, 38, 43, .14), 0 2px 4px rgba(35, 38, 43, .08);
+  box-shadow: 0 14px 28px rgba(var(--shadow), .14), 0 2px 4px rgba(var(--shadow), .08);
 }
 /* a strip of yellow tape holding the note to the wall */
 .tape {
   position: absolute; top: -22px; left: 50%; width: 170px; height: 42px;
   transform: translateX(-50%) rotate(2deg);
-  background: rgba(242, 194, 48, .85);
+  background: color-mix(in srgb, var(--pencil) 85%, transparent);
 }
 .note-head { flex: none; display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 12px 24px; margin-bottom: clamp(18px, 3vh, 28px); }
 .note-head h1 { font-size: clamp(40px, 4vw, 64px); font-weight: 800; letter-spacing: -.03em; line-height: 1; }
 .note-head .mark { font-family: var(--hand); font-size: clamp(24px, 2vw, 32px); line-height: 1; white-space: nowrap; }
 /* AI fallback must be obvious: a solid label that says what happened */
-.offline { grid-column: 1 / -1; justify-self: start; font-size: 17px; font-weight: 800; border: 3px solid var(--ink); border-radius: var(--radius); background: #FFF6D6; padding: 3px 12px; }
+.offline { grid-column: 1 / -1; justify-self: start; font-size: 17px; font-weight: 800; border: 3px solid var(--ink); border-radius: var(--radius); background: var(--offline); padding: 3px 12px; }
 .offline[hidden] { display: none; }
 .note-body {
   max-width: 62ch; font-size: clamp(19px, 1.45vw, 23px); line-height: 1.62;
@@ -90,7 +90,7 @@
 @keyframes note-in { from { opacity: 0; transform: translate(-48px, var(--from-y, 0)) rotate(-2deg) scale(.96); } }
 
 .turner { flex: none; position: relative; z-index: 2; display: flex; justify-content: space-between; width: 100%; max-width: 880px; }
-.btn.locked[disabled] { cursor: not-allowed; background: transparent; border: 3px dashed #8C8A84; color: var(--ink-soft); }
+.btn.locked[disabled] { cursor: not-allowed; background: transparent; border: 3px dashed var(--line-locked); color: var(--ink-soft); }
 .turner .btn[hidden] { display: inline-flex; visibility: hidden; }
 
 @media (min-width: 1600px) {

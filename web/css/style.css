@@ -1,5 +1,8 @@
-/* StudyPal demo — "doorframe growth chart" world.
-   Painted doorframe green, wall white, graphite ink, pencil yellow. */
+/* StudyPal — "doorframe growth chart" world.
+   Painted doorframe, wall, graphite ink, pencil highlight.
+   Every colour is a variable: :root is the default theme (Matcha) and each
+   [data-theme="..."] block at the end of this file swaps the set. The blocks match any
+   element, so the settings page can show a small preview of each theme. */
 
 @font-face { font-family: "Bricolage Grotesque"; font-weight: 200 800; font-display: swap;
   src: url("../fonts/bricolage-grotesque-latin.woff2") format("woff2");
@@ -10,19 +13,37 @@
 @font-face { font-family: "Kalam"; font-weight: 700; font-display: swap;
   src: url("../fonts/kalam-700-latin.woff2") format("woff2"); }
 
-:root {
-  --frame: #1F5E4A;
-  --frame-dark: #174A3A;
-  --frame-light: #2B7560;
-  --wall: #FBFAF6;
-  --wall-line: #E6E1D4;
+:root, [data-theme="matcha"] {
+  /* Matcha (default): soft sage doorframe, light wall, butter yellow */
+  --frame: #6B8A5A;
+  --frame-dark: #56704A;
+  --frame-light: #85A472;
+  --wall: #F7F8F1;
+  --wall-line: #E2E6D5;
   --paper: #FFFFFF;
-  --ink: #23262B;
-  --ink-soft: #55585C;
-  --pencil: #F2C230;
-  --pencil-dark: #C99A12;
+  --ink: #262B22;
+  --ink-soft: #5A6152;
+  --pencil: #EFC66B;
+  --pencil-dark: #C9A040;
   --brick: #B8361F;
   --brick-wash: #FBE9E4;
+  /* colours that follow from the set above (themes override them where needed) */
+  --on-frame: #FFFFFF;          /* text on the top bar */
+  --nav-text: #EAF1E3;          /* top-bar links that are not the current page */
+  --frame-text: #56704A;        /* text drawn in the frame colour (secondary buttons, effects) */
+  --frame-wash: #EEF3E8;        /* hover behind a secondary button */
+  --on-pencil: #262B22;         /* text on yellow buttons, marks and the coin pill */
+  --btn-hover: #F3D488;         /* yellow button hover */
+  --hover-wash: #F0F1E8;        /* hover behind tabs and choices */
+  --row-hover: #FAFBF6;         /* hover behind table rows */
+  --line-soft: #A9A79F;         /* grey strokes: hover ring, empty slot, disabled border */
+  --line-faint: #B7B3A7;        /* dotted leader lines */
+  --line-locked: #8C8A84;       /* dashed "locked" border */
+  --placeholder: #6B6D70;
+  --error-text: #7A2113;
+  --offline: #FFF6D6;           /* "AI offline" notice */
+  --floor-band: #E8EBDD;        /* the floor under the doorframe */
+  --shadow: 35, 38, 43;         /* r, g, b of paper shadows */
   --rule: 5px;
   --radius: 6px;
   --hand: "Kalam", "Ink Free", "Segoe Print", cursive;
@@ -39,49 +60,58 @@ body {
   font-variant-numeric: tabular-nums;
   caret-color: var(--frame);
 }
-::selection { background: var(--pencil); color: var(--ink); }
+::selection { background: var(--pencil); color: var(--on-pencil); }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 7px var(--pencil); }
 * { scrollbar-color: var(--frame) var(--wall-line); scrollbar-width: thin; }
 a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 2px; }
 
 /* ---------- top bar: the painted lintel ---------- */
 .topbar {
-  height: 64px; background: var(--frame); color: var(--wall);
+  height: 64px; background: var(--topbar, var(--frame)); color: var(--on-frame);
   display: flex; align-items: center; gap: 8px; padding: 0 clamp(20px, 3.4vw, 48px);
-  border-bottom: 6px solid var(--frame-dark);
+  border-bottom: 6px solid var(--topbar-edge, var(--frame-dark));
 }
 .brand { font-weight: 800; font-size: 25px; letter-spacing: -.02em; margin-right: 28px; text-decoration: none; }
 .topbar nav { display: flex; gap: 4px; height: 100%; }
 .topbar nav a {
   display: flex; align-items: center; padding: 0 16px; font-weight: 600; font-size: 18px;
-  text-decoration: none; color: #CFE3DA; border-bottom: 5px solid transparent; margin-bottom: -6px;
+  text-decoration: none; color: var(--nav-text); border-bottom: 5px solid transparent; margin-bottom: -6px;
   transition: color .2s var(--ease-out), border-color .2s var(--ease-out);
 }
-.topbar nav a:hover { color: var(--wall); }
-.topbar nav a[aria-current="page"] { color: var(--wall); border-bottom-color: var(--pencil); }
+.topbar nav a:hover { color: var(--on-frame); }
+.topbar nav a[aria-current="page"] { color: var(--on-frame); border-bottom-color: var(--pencil); }
 .topbar .spacer { flex: 1; }
 .coins {
   display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 10px;
-  background: var(--pencil); color: var(--ink); border-radius: 999px; font-weight: 800; font-size: 20px;
+  background: var(--pencil); color: var(--on-pencil); border-radius: 999px; font-weight: 800; font-size: 20px;
 }
 .coins svg { width: 24px; height: 24px; }
-.logout { color: #CFE3DA; font-weight: 600; margin-left: 18px; text-decoration: none; }
-.logout:hover { color: var(--wall); }
+/* settings: a round gear button between the coins and Logout */
+.gear {
+  display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin-left: 12px;
+  border-radius: 50%; color: var(--nav-text); border: 2px solid transparent;
+  transition: color .2s var(--ease-out), border-color .2s var(--ease-out), transform .3s var(--ease-out);
+}
+.gear svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.gear:hover { color: var(--on-frame); transform: rotate(30deg); }
+.gear[aria-current="page"] { color: var(--on-frame); border-color: var(--pencil); }
+.logout { color: var(--nav-text); font-weight: 600; margin-left: 18px; text-decoration: none; }
+.logout:hover { color: var(--on-frame); }
 
 /* ---------- buttons and inputs ---------- */
 .btn {
   font: inherit; font-weight: 800; font-size: 19px; cursor: pointer;
   height: 56px; padding: 0 26px; border-radius: var(--radius);
-  border: 3px solid var(--ink); background: var(--pencil); color: var(--ink);
+  border: 3px solid var(--ink); background: var(--pencil); color: var(--on-pencil);
   transition: transform .15s var(--ease-out), background-color .15s var(--ease-out);
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
 }
-.btn:hover { background: #F6CF55; }
+.btn:hover { background: var(--btn-hover); }
 .btn:active { transform: translateY(2px); }
-.btn.secondary { background: transparent; border-color: var(--frame); color: var(--frame); height: 48px; font-size: 17px; }
-.btn.secondary:hover { background: #E7F0EC; }
-.btn.quiet { background: transparent; border-color: transparent; text-decoration: underline; height: 48px; font-weight: 600; }
-.btn[disabled] { cursor: progress; background: var(--wall-line); border-color: #A9A79F; color: var(--ink-soft); transform: none; }
+.btn.secondary { background: transparent; border-color: var(--frame-text); color: var(--frame-text); height: 48px; font-size: 17px; }
+.btn.secondary:hover { background: var(--frame-wash); }
+.btn.quiet { background: transparent; border-color: transparent; color: var(--ink); text-decoration: underline; height: 48px; font-weight: 600; }
+.btn[disabled] { cursor: progress; background: var(--wall-line); border-color: var(--line-soft); color: var(--ink-soft); transform: none; }
 .btn .spinner { width: 18px; height: 18px; border: 3px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
@@ -89,7 +119,7 @@ a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 2px;
   font: inherit; font-size: 19px; height: 56px; padding: 0 16px; min-width: 0;
   border: 3px solid var(--ink); border-radius: var(--radius); background: var(--paper); color: var(--ink);
 }
-.field::placeholder { color: #6B6D70; }
+.field::placeholder { color: var(--placeholder); }
 select.field { padding-right: 8px; }
 
 .arrow { width: 1.05em; height: 1.05em; flex: none; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.15em; }
@@ -98,9 +128,31 @@ select.field { padding-right: 8px; }
 /* ---------- status messages ---------- */
 .notice { border: 3px solid var(--ink); border-radius: var(--radius); padding: 12px 16px; font-size: 17px; background: var(--paper); }
 .notice b { font-weight: 800; }
-.notice.error { border-color: var(--brick); background: var(--brick-wash); color: #7A2113; }
-.notice.offline { border-style: dashed; background: #FFF6D6; }
+.notice.error { border-color: var(--brick); background: var(--brick-wash); color: var(--error-text); }
+.notice.offline { border-style: dashed; background: var(--offline); }
 .notice[hidden] { display: none; }
+
+/* ---------- theme cards (settings page and the onboarding questions) ----------
+   Each card has its own data-theme, so it is drawn in that theme's colours. */
+.themes { --card-line: var(--ink); border: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; align-self: stretch; }
+/* the outline uses the page's ink (--card-line is worked out on .themes), so every card has the same frame */
+.theme { position: relative; cursor: pointer; border: 3px solid var(--card-line); border-radius: var(--radius); overflow: hidden; background: var(--paper); color: var(--ink); display: flex; flex-direction: column; }
+.theme input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.theme:hover { box-shadow: inset 0 0 0 3px var(--line-soft); }
+.theme:has(input:checked) { box-shadow: 0 0 0 3px var(--pencil); outline: 3px solid var(--card-line); outline-offset: 3px; }
+.theme:has(input:focus-visible) { outline: 3px solid var(--card-line); outline-offset: 3px; box-shadow: 0 0 0 7px var(--pencil); }
+/* the mini scene: top bar, wall with the doorframe and a yellow button, floor */
+.scene { position: relative; height: 92px; background: var(--wall); border-bottom: 3px solid var(--ink); }
+.scene::before { content: ""; position: absolute; inset: 0 0 auto; height: 16px; background: var(--frame); border-bottom: 3px solid var(--frame-dark); }
+.scene .jamb { position: absolute; top: 16px; bottom: 12px; left: 12px; width: 16px; background: linear-gradient(90deg, var(--frame-light) 0 12%, var(--frame) 12% 75%, var(--frame-dark) 75% 100%); }
+.scene .pill { position: absolute; right: 10px; top: 32px; width: 38px; height: 14px; border-radius: 3px; background: var(--pencil); border: 2px solid var(--ink); }
+.scene .line { position: absolute; left: 40px; right: 10px; top: 58px; height: 4px; border-radius: 2px; background: var(--ink-soft); opacity: .5; }
+.scene .floorline { position: absolute; left: 0; right: 0; bottom: 0; height: 12px; background: var(--floor-band); border-top: 3px solid var(--ink); }
+.theme .name { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 10px; font-weight: 800; font-size: 16px; }
+.theme .name .dot { flex: none; width: 18px; height: 18px; border: 3px solid var(--ink); border-radius: 50%; }
+.theme:has(input:checked) .name .dot { background: var(--pencil); box-shadow: inset 0 0 0 3px var(--paper); }
+
+@media (max-width: 900px) { .themes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* Narrow screens: the lintel wraps so nothing runs off the side */
 @media (max-width: 640px) {
@@ -115,4 +167,73 @@ select.field { padding-right: 8px; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+}
+
+/* ================= themes =================
+   <html data-theme> is set from the student's saved theme (js/api.js; the small script in
+   each page's <head> sets it from the last visit first, so the page does not flash).
+   Matcha is :root above. Each block only changes colours; layout never changes. */
+
+/* Matcha's sage is too light behind white text, so its top bar uses the darker green
+   (white 5.5:1, links 4.8:1). Only Matcha sets these; other themes use their frame colour. */
+[data-theme="matcha"] { --topbar: #56704A; --topbar-edge: #465D3C; }
+
+/* Midnight: deep navy with gold, like a night sky */
+[data-theme="midnight"] {
+  --frame: #1E2B50; --frame-dark: #141E3B; --frame-light: #2D3E6C;
+  --wall: #F5F6FA; --wall-line: #DFE2EC; --paper: #FFFFFF;
+  --ink: #1C2133; --ink-soft: #50566A;
+  --pencil: #E8B84A; --pencil-dark: #BE9024;
+  --nav-text: #C9D1EA; --frame-text: #1E2B50; --frame-wash: #E9ECF5; --on-pencil: #1C2133;
+  --btn-hover: #EFC86E; --hover-wash: #EDEFF5; --row-hover: #F8F9FC;
+  --offline: #FFF5DA; --floor-band: #E4E7F0;
+}
+
+/* Oak Wood: honey-wood doorframe with grain, cream wall, warm amber */
+[data-theme="oak"] {
+  --frame: #8A5A2B; --frame-dark: #6B421E; --frame-light: #B07A45;
+  --wall: #FAF5EC; --wall-line: #E9DFCC; --paper: #FFFDF8;
+  --ink: #2E241C; --ink-soft: #66574A;
+  --pencil: #EBAA3C; --pencil-dark: #B97F1C;
+  --brick: #B3412A; --brick-wash: #FBEAE2;
+  --nav-text: #F1DFC6; --frame-text: #7A4E24; --frame-wash: #F3E7D5; --on-pencil: #2E241C;
+  --btn-hover: #F0BC62; --hover-wash: #F3EADB; --row-hover: #FCF8F1;
+  --line-soft: #B3A792; --line-faint: #C3B8A4; --line-locked: #9A8D78;
+  --offline: #FFF1D6; --floor-band: #E8DCC6; --shadow: 60, 38, 18;
+}
+/* wood grain: thin darker lines painted over the frame and the top bar */
+[data-theme="oak"] .frame {
+  background:
+    repeating-linear-gradient(90deg, rgba(60, 35, 12, .10) 0 2px, transparent 2px 11px, rgba(60, 35, 12, .06) 11px 12px, transparent 12px 19px),
+    linear-gradient(90deg, var(--frame-light) 0 7%, var(--frame) 7% 80%, var(--frame-dark) 80% 100%);
+}
+[data-theme="oak"] .topbar {
+  background: repeating-linear-gradient(0deg, rgba(60, 35, 12, .10) 0 2px, transparent 2px 13px), var(--frame);
+}
+
+/* Night Study: warm espresso dark (not pure black), cream text, lamp-amber accent */
+[data-theme="night"] {
+  --frame: #4A3A2E; --frame-dark: #33281F; --frame-light: #5E4A3B;
+  --wall: #1F1A17; --wall-line: #3A322C; --paper: #2A2420;
+  --ink: #EDE4D3; --ink-soft: #B5A898;
+  --pencil: #F0B04A; --pencil-dark: #C88A2A;
+  --brick: #E07A5F; --brick-wash: #3A2421;
+  --on-frame: #EDE4D3; --nav-text: #B5A898; --frame-text: #E8B66A; --frame-wash: #33281F;
+  --on-pencil: #1F1A17; --btn-hover: #F4C26E; --hover-wash: #2F2823; --row-hover: #262019;
+  --line-soft: #6E6258; --line-faint: #5A4F46; --line-locked: #6E6258;
+  --placeholder: #9C9183; --error-text: #F2B6A4;
+  --offline: #3B3020; --floor-band: #15110F; --shadow: 0, 0, 0;
+  color-scheme: dark;
+}
+[data-theme="night"] .topbar { background: #2A211B; }
+
+/* Sakura: plum doorframe, blossom-pink wall and buttons */
+[data-theme="sakura"] {
+  --frame: #8E4A64; --frame-dark: #6F3850; --frame-light: #AD6782;
+  --wall: #FDF6F7; --wall-line: #F0DDE2; --paper: #FFFFFF;
+  --ink: #2D2329; --ink-soft: #6A5860;
+  --pencil: #F4A6BA; --pencil-dark: #D07990;
+  --nav-text: #F6D9E3; --frame-text: #8E4A64; --frame-wash: #F8E6EC; --on-pencil: #2D2329;
+  --btn-hover: #F7BACA; --hover-wash: #F8EBEF; --row-hover: #FEF9FA;
+  --offline: #FFF0F3; --floor-band: #F3E3E8;
 }

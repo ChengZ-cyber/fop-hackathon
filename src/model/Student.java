@@ -24,6 +24,10 @@ public class Student extends User {
     private String studyLevel;        // one of STUDY_LEVELS, "" = not given
     private int examDay;              // the game day of the exam, 0 = no exam
     private boolean targetBonusGiven; // true once today's target bonus was paid
+    private String theme;             // one of THEMES: the colours of every page for this student
+
+    /** The page themes a student can pick; the first one is the default. */
+    public static final String[] THEMES = { "matcha", "midnight", "oak", "night", "sakura" };
 
     /** Coins paid the first time the daily target is reached each day (not doubled by COIN_BOOST). */
     public static final int TARGET_BONUS_COINS = 10;
@@ -57,6 +61,7 @@ public class Student extends User {
         this.studyLevel = "";
         this.examDay = 0;
         this.targetBonusGiven = false;
+        this.theme = THEMES[0];
     }
 
     /** Polymorphism: same method as Admin, different answer. */
@@ -67,9 +72,9 @@ public class Student extends User {
     /**
      * One line for users.txt:
      * STUDENT|username|password|coins|day|todayMinutes|streak|xpBoost|coinBoost|shield
-     *        |onboarded|dailyTarget|studyLevel|examDay|targetBonusGiven
+     *        |onboarded|dailyTarget|studyLevel|examDay|targetBonusGiven|theme
      * int and boolean values are appended directly (Java turns them into text).
-     * studyLevel is always one of STUDY_LEVELS or "", so it never contains '|'.
+     * studyLevel and theme are always from STUDY_LEVELS / THEMES, so they never contain '|'.
      */
     public String toFileLine() {
         String saveFileLines = "STUDENT|" + getUsername() + "|" + getPassword()
@@ -77,7 +82,7 @@ public class Student extends User {
                             + getTodayMinutes() + "|" + getStreak() + "|"
                             + xpBoost + "|" + coinBoost + "|" + streakShield + "|"
                             + onboarded + "|" + dailyTarget + "|" + studyLevel + "|"
-                            + examDay + "|" + targetBonusGiven;
+                            + examDay + "|" + targetBonusGiven + "|" + theme;
         return saveFileLines;
     }
 
@@ -129,6 +134,9 @@ public class Student extends User {
 
     public int getExamDay() { return examDay; }
     public void setExamDay(int day) { this.examDay = day; }
+
+    public String getTheme() { return theme; }
+    public void setTheme(String theme) { this.theme = theme; }
 
     public boolean isTargetBonusGiven() { return targetBonusGiven; }
     public void setTargetBonusGiven(boolean b) { this.targetBonusGiven = b; }
