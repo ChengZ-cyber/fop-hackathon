@@ -268,6 +268,29 @@
     });
   }
 
+  // What the companion says when the AI could not find the subject and/or the minutes
+  // in the sentence. Display text only, in each species' voice (cat teasing, dragon loud).
+  var ASK_LINES = {
+    CAT: {
+      subject: "Studied what, exactly? Type the subject, human.",
+      minutes: "And how long was that? Fill in the minutes. No rounding up.",
+      both: "Hmm? Tell me what you studied, and for how long."
+    },
+    DRAGON: {
+      subject: "Awesome! But what did we study, partner? Type the subject!",
+      minutes: "How long did we train? Fill in the minutes!",
+      both: "Tell me what we studied and for how long, partner!"
+    }
+  };
+  // Makes the companion ask for a blank subject/minutes. Returns the first blank box, or null.
+  function askForMissing(r) {
+    var noSubject = !r.subject, noMinutes = r.minutes === "" || r.minutes == null;
+    if (!noSubject && !noMinutes) return null;
+    var lines = ASK_LINES[status.companion.species] || ASK_LINES.CAT;
+    say(noSubject && noMinutes ? lines.both : noSubject ? lines.subject : lines.minutes);
+    return noSubject ? $("f-subject") : $("f-minutes");
+  }
+
   // Step 1: send the sentence to the AI, then show what it understood for the student to confirm.
   // If the AI is down (or answered badly) the reply has fallback:true -> empty manual form instead.
   $("ask-form").addEventListener("submit", function (ev) {
@@ -279,8 +302,22 @@
       if (r.ok) {
         $("confirm-lead").textContent = "Here's what I understood. Fix anything that's wrong.";
         $("f-subject").value = r.subject; $("f-minutes").value = r.minutes; $("f-mood").value = r.mood;
+        // the sentence left something out ("one hour" has no subject): the companion asks for it
+        var missing = askForMissing(r);
+        if (missing) {
+          $("ask-form").hidden = true; $("confirm-form").hidden = false;
+          missing.focus();
+          return;
+        }
       } else if (r.fallback) {
-        notice("offline", "<b>AI is unavailable right now</b>, so fill in your session yourself.<br>" + errorHtml(r));
+        if (r.error === "AIServiceException") {
+          // the AI could not be reached at all
+          notice("offline", "<b>AI is unavailable right now</b>, so fill in your session yourself.<br>" + errorHtml(r));
+        } else {
+          // the AI works, but the sentence was not a study session (e.g. "hello")
+          notice("", "<b>I couldn't read that sentence</b>, so fill in your session yourself.<br>" + errorHtml(r));
+          say((ASK_LINES[status.companion.species] || ASK_LINES.CAT).both);
+        }
         $("confirm-lead").textContent = "What did you study?";
         $("f-subject").value = ""; $("f-minutes").value = ""; $("f-mood").value = "NORMAL";
       } else { showError(r); return; }
@@ -290,7 +327,7 @@
   });
 
   $("cancel-btn").addEventListener("click", function () {
-    $("confirm-form").hidden = true; $("ask-form").hidden = false; clearNotice(); $("ask").focus();
+    $("confirm-form").hidden = true; $("ask-form").hidden = false; clearNotice(); say(""); $("ask").focus();
   });
 
   // Step 2: log the confirmed session. The backend works out XP, coins, level-ups,

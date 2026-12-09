@@ -33,19 +33,26 @@ public class GameEngine {
         this.ai = ai;
     }
 
-    /** Returns {subject, minutes, mood} */
+    /**
+     * Returns {subject, minutes, mood}.
+     * subject or minutes is "" when the message does not say it (e.g. "one hour" has no
+     * subject), so the page can ask the student instead of using a made-up value.
+     */
     public String[] parseStudyText(String text) throws AIServiceException, InvalidInputException {
         if (text == null || text.trim().isEmpty()) {
             throw new InvalidInputException("Study text cannot be empty.");
         }
         String prompt = "Read the student's message and reply with ONE line only, in the format "
                 + "subject|minutes|mood. minutes must be a whole number from 1 to 240. "
-                + "mood must be exactly one of HAPPY, NORMAL, TIRED. "
+                + "mood must be exactly one of HAPPY, NORMAL, TIRED (NORMAL if the message does not say). "
+                + "If the message does not name a subject, leave subject empty; never guess one. "
+                + "If it does not say how long, leave minutes empty. "
+                + "Example for \"one hour, feeling good\": |60|HAPPY. "
                 + "No extra words, no quotes. Message: " + text;
         // AIServiceException is NOT caught: ApiServer turns it into fallback:true
         String reply = ai.ask("PARSE", prompt);
 
-        String bad = "AI reply was not in the expected format.";
+        String bad = "Could not find a study session in that sentence.";
         if (reply == null) {
             throw new InvalidInputException(bad);
         }
@@ -55,20 +62,41 @@ public class GameEngine {
         }
         String subject = parts[0].trim();
         String mood = parts[2].trim().toUpperCase();
-        if (subject.isEmpty()) {
-            throw new InvalidInputException(bad);
+        if (isPlaceholder(subject)) {
+            subject = "";   // the AI sometimes writes "General" or "Unknown" instead of leaving it empty
         }
-        int minutes;
-        try {
-            minutes = Integer.parseInt(parts[1].trim());
-        } catch (NumberFormatException e) {
-            throw new InvalidInputException(bad);
+        String minutesText = parts[1].trim();
+        if (!minutesText.isEmpty()) {
+            int minutes;
+            try {
+                minutes = Integer.parseInt(minutesText);
+            } catch (NumberFormatException e) {
+                throw new InvalidInputException(bad);
+            }
+            if (minutes < 1 || minutes > 240) {
+                throw new InvalidInputException(bad);
+            }
+            minutesText = String.valueOf(minutes);
         }
-        if (minutes < 1 || minutes > 240 || !isValidMood(mood)) {
+        if (mood.isEmpty()) {
+            mood = "NORMAL";
+        }
+        if (!isValidMood(mood)) {
             throw new InvalidInputException(bad);
         }
         // The daily limit is NOT checked here (logStudy does that)
-        return new String[] { subject, String.valueOf(minutes), mood };
+        return new String[] { subject, minutesText, mood };
+    }
+
+    /** True for words that mean "no subject given", e.g. "General", "unknown", "N/A". */
+    private boolean isPlaceholder(String subject) {
+        String[] words = { "general", "unknown", "none", "n/a", "na", "-", "study", "studying", "subject" };
+        for (int i = 0; i < words.length; i++) {
+            if (subject.equalsIgnoreCase(words[i])) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public StudyResult logStudy(Student s, String subject, int minutes, String mood)
