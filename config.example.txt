@@ -11,3 +11,11 @@ API_KEY=your_key_here
 API_URL=https://api.ilmu.ai/v1/chat/completions 
 # Model name to send in each request (to be confirmed from the ILMUCode docs)
 MODEL=ilmu-glm-5.3
+
+# ---- only needed when StudyPal runs online for other people ----
+# Admin password: replaces the public seed password (admin123) every time StudyPal starts
+ADMIN_PASSWORD=
+# Port to listen on (hosting sites usually set the PORT environment variable instead)
+PORT=8080
+# true when the site is served over HTTPS (e.g. behind Caddy): the login cookie is then HTTPS-only
+COOKIE_SECURE=false
