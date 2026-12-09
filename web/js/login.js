@@ -38,7 +38,8 @@
   // Where each kind of user goes after logging in (same rules as guard() in api.js).
   function nextPage(r) {
     if (r.role === "ADMIN") return "admin.html";
-    return r.hasCompanion ? "home.html" : "companion.html";
+    if (!r.hasCompanion) return "companion.html";
+    return r.onboarded ? "home.html" : "onboarding.html";
   }
 
   // The day-one mark draws itself in again and both companions hop, then the page leaves.

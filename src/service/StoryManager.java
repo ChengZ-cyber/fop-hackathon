@@ -48,6 +48,7 @@ public class StoryManager {
                         + c.getPersonality() + ". The companion just reached level " + level
                         + ". Previous chapter summary: " + lastChapterSummary(username)
                         + ". The student recently studied: " + recentSubjects
+                        + "." + s.profileForAI()
                         + ". Weave in the subjects gently. English, at most 120 words, "
                         + "no title, no markdown.";
                 text = ai.ask("STORY", prompt);

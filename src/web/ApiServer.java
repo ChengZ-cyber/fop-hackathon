@@ -166,6 +166,8 @@ public class ApiServer {
             return ok("");
         } else if (get && path.equals("/api/me")) {
             return me();
+        } else if (post && path.equals("/api/profile")) {
+            return saveProfile(params);
         } else if (post && path.equals("/api/companion/create")) {
             return createCompanion(params);
         }
@@ -253,10 +255,46 @@ public class ApiServer {
                 + "," + JsonUtil.field("coins", s.getCoins())
                 + "," + JsonUtil.field("day", s.getDay())
                 + "," + JsonUtil.field("todayMinutes", s.getTodayMinutes())
-                + "," + JsonUtil.field("dailyLimit", GameEngine.DAILY_LIMIT)
+                + "," + JsonUtil.field("dailyLimit", GameEngine.MAX_DAY_MINUTES)
                 + "," + JsonUtil.field("streak", s.getStreak())
+                + "," + targetFields(s)
                 + "," + JsonUtil.fieldJson("buffs", buffs)
                 + "," + restFields(s));
+    }
+
+    /**
+     * The daily target and exam countdown for /api/status:
+     * dailyTarget (0 = none), targetLeft, targetReached, targetBonus (coins), examInDays (-1 = none).
+     * The rules live in Student (reachedTarget, getExamInDays).
+     */
+    private String targetFields(Student s) {
+        int left = Math.max(0, s.getDailyTarget() - s.getTodayMinutes());
+        return JsonUtil.field("dailyTarget", s.getDailyTarget())
+                + "," + JsonUtil.field("targetLeft", left)
+                + "," + JsonUtil.field("targetReached", s.reachedTarget())
+                + "," + JsonUtil.field("targetBonus", Student.TARGET_BONUS_COINS)
+                + "," + JsonUtil.field("examInDays", s.getExamInDays())
+                + "," + JsonUtil.field("studyLevel", s.getStudyLevel());
+    }
+
+    /**
+     * POST /api/profile  dailyTarget, studyLevel, examInDays
+     * The answers from the questions after choosing a companion (all may be 0 / "" = skipped).
+     */
+    private String saveProfile(String[][] params) throws AuthException, InvalidInputException {
+        Student s = requireStudent();
+        int target = toIntOrZero(getParam(params, "dailyTarget"), "Daily target");
+        int examIn = toIntOrZero(getParam(params, "examInDays"), "Exam days");
+        userManager.saveProfile(s, target, getParam(params, "studyLevel"), examIn);
+        return ok("");
+    }
+
+    /** Like toInt, but an empty box means 0 (the question was skipped). */
+    private int toIntOrZero(String text, String label) throws InvalidInputException {
+        if (text == null || text.trim().isEmpty()) {
+            return 0;
+        }
+        return toInt(text, label);
     }
 
     /**
@@ -287,9 +325,14 @@ public class ApiServer {
             if (parts == null || parts.length != 3) {
                 throw new InvalidInputException("Could not understand the study record.");
             }
-            int minutes = toInt(parts[1].trim(), "Minutes");
+            // subject or minutes is "" when the sentence did not say it; the page then
+            // leaves that box blank and the companion asks for it
+            String minutes = parts[1].trim();
+            String minutesJson = minutes.isEmpty()
+                    ? JsonUtil.field("minutes", "")
+                    : JsonUtil.field("minutes", toInt(minutes, "Minutes"));
             return ok(JsonUtil.field("subject", parts[0])
-                    + "," + JsonUtil.field("minutes", minutes)
+                    + "," + minutesJson
                     + "," + JsonUtil.field("mood", parts[2]));
         } catch (AIServiceException e) {
             return errorWithFallback(e);
@@ -478,12 +521,15 @@ public class ApiServer {
     /** role, username, hasCompanion (used by /api/login and /api/me) */
     private String userFields(User user) {
         boolean hasCompanion = false;
+        boolean onboarded = true;   // admins have no questions to answer
         if (user instanceof Student) {
             hasCompanion = ((Student) user).getCompanion() != null;
+            onboarded = ((Student) user).isOnboarded();
         }
         return JsonUtil.field("role", user.getRole())
                 + "," + JsonUtil.field("username", user.getUsername())
-                + "," + JsonUtil.field("hasCompanion", hasCompanion);
+                + "," + JsonUtil.field("hasCompanion", hasCompanion)
+                + "," + JsonUtil.field("onboarded", onboarded);
     }
 
     /** The companion object for /api/status, or null if the student has none yet. */
@@ -552,6 +598,7 @@ public class ApiServer {
                 + "," + JsonUtil.field("newStageName", r.getNewStageName())
                 + "," + JsonUtil.field("reaction", r.getReaction())
                 + "," + JsonUtil.field("aiAvailable", r.isAiAvailable())
+                + "," + JsonUtil.field("targetBonus", r.getTargetBonus())
                 + "," + JsonUtil.fieldJson("newChapters", chaptersJson(r.getNewChapters()))
                 + "," + JsonUtil.fieldJson("breakdown", breakdownJson(r)));
     }

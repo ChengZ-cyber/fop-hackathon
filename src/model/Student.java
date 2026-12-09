@@ -18,6 +18,21 @@ public class Student extends User {
     private Companion companion;      // null until the student creates one
     private Inventory inventory;
 
+    // Answers from the questions after choosing a companion (onboarding.html)
+    private boolean onboarded;        // false until the questions are answered or skipped
+    private int dailyTarget;          // minutes per day, 0 = no target
+    private String studyLevel;        // one of STUDY_LEVELS, "" = not given
+    private int examDay;              // the game day of the exam, 0 = no exam
+    private boolean targetBonusGiven; // true once today's target bonus was paid
+
+    /** Coins paid the first time the daily target is reached each day (not doubled by COIN_BOOST). */
+    public static final int TARGET_BONUS_COINS = 10;
+    /** The allowed answers for "Where are you in your studies?" */
+    public static final String[] STUDY_LEVELS = { "HIGH_SCHOOL", "UNDERGRAD", "MASTERS", "PHD", "WORKING", "OTHER" };
+    /** The same levels in words, for AI prompts (same order as STUDY_LEVELS). */
+    private static final String[] STUDY_LEVEL_WORDS = { "a high school student", "a university undergraduate",
+            "a Master's student", "a PhD student", "a working professional", "a self-learner" };
+
     /** Minutes in one day after which the companion reminds the student to rest. */
     public static final int REST_MINUTES = 200;
 
@@ -37,6 +52,11 @@ public class Student extends User {
         this.coinBoost = false;
         this.streakShield = false;
         this.xpBoost = false;
+        this.onboarded = false;
+        this.dailyTarget = 0;
+        this.studyLevel = "";
+        this.examDay = 0;
+        this.targetBonusGiven = false;
     }
 
     /** Polymorphism: same method as Admin, different answer. */
@@ -47,13 +67,17 @@ public class Student extends User {
     /**
      * One line for users.txt:
      * STUDENT|username|password|coins|day|todayMinutes|streak|xpBoost|coinBoost|shield
+     *        |onboarded|dailyTarget|studyLevel|examDay|targetBonusGiven
      * int and boolean values are appended directly (Java turns them into text).
+     * studyLevel is always one of STUDY_LEVELS or "", so it never contains '|'.
      */
     public String toFileLine() {
         String saveFileLines = "STUDENT|" + getUsername() + "|" + getPassword()
                             + "|" + getCoins() + "|" + getDay() + "|"
                             + getTodayMinutes() + "|" + getStreak() + "|"
-                            + xpBoost + "|" + coinBoost + "|" + streakShield;
+                            + xpBoost + "|" + coinBoost + "|" + streakShield + "|"
+                            + onboarded + "|" + dailyTarget + "|" + studyLevel + "|"
+                            + examDay + "|" + targetBonusGiven;
         return saveFileLines;
     }
 
@@ -93,4 +117,59 @@ public class Student extends User {
 
     public boolean hasStreakShield() { return streakShield; }
     public void setStreakShield(boolean b) { this.streakShield = b; }
+
+    public boolean isOnboarded() { return onboarded; }
+    public void setOnboarded(boolean b) { this.onboarded = b; }
+
+    public int getDailyTarget() { return dailyTarget; }
+    public void setDailyTarget(int minutes) { this.dailyTarget = minutes; }
+
+    public String getStudyLevel() { return studyLevel; }
+    public void setStudyLevel(String level) { this.studyLevel = level; }
+
+    public int getExamDay() { return examDay; }
+    public void setExamDay(int day) { this.examDay = day; }
+
+    public boolean isTargetBonusGiven() { return targetBonusGiven; }
+    public void setTargetBonusGiven(boolean b) { this.targetBonusGiven = b; }
+
+    /** True when the student has a daily target and has studied at least that much today. */
+    public boolean reachedTarget() {
+        return dailyTarget > 0 && todayMinutes >= dailyTarget;
+    }
+
+    /** Days until the exam (0 = today), or -1 when there is no exam or it is over. */
+    public int getExamInDays() {
+        if (examDay <= 0 || examDay < day) {
+            return -1;
+        }
+        return examDay - day;
+    }
+
+    /**
+     * One sentence about the student for AI prompts, e.g.
+     * " The student is a Master's student with an exam in 5 days." ("" when nothing is known).
+     */
+    public String profileForAI() {
+        String who = "";
+        for (int i = 0; i < STUDY_LEVELS.length; i++) {
+            if (STUDY_LEVELS[i].equals(studyLevel)) {
+                who = STUDY_LEVEL_WORDS[i];
+            }
+        }
+        int examIn = getExamInDays();
+        String exam = "";
+        if (examIn == 0) {
+            exam = "has an exam today";
+        } else if (examIn > 0) {
+            exam = "has an exam in " + examIn + (examIn == 1 ? " day" : " days");
+        }
+        if (who.isEmpty() && exam.isEmpty()) {
+            return "";
+        }
+        if (who.isEmpty()) {
+            return " The student " + exam + ".";
+        }
+        return " The student is " + who + (exam.isEmpty() ? "" : " and " + exam) + ".";
+    }
 }
