@@ -1,0 +1,16 @@
+<!-- StudyPal companion: FROG stage 0 (Froglet). Original drawing. 320x320 box, feet on the floor line y=314. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320" role="img" aria-label="Froglet">
+<title>Froglet</title>
+<style>
+  .eye { transform-box: fill-box; transform-origin: center; animation: blink 4s infinite; }
+  @keyframes blink { 0%, 96%, 100% { transform: scaleY(1); } 98% { transform: scaleY(.1); } }
+  .sway { transform-origin: 160px 300px; animation: sway 3.5s ease-in-out infinite; }
+  @keyframes sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+  .bob { animation: bob 3s ease-in-out infinite; }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  .glow { animation: glow 2.6s ease-in-out infinite; }
+  @keyframes glow { 0%, 100% { opacity: .55; } 50% { opacity: .9; } }
+  @media (prefers-reduced-motion: reduce) { .eye, .sway, .bob, .glow { animation: none; } }
+</style>
+<path d="M100 314 C84 262 110 220 160 216 C210 220 236 262 220 314 Z" fill="#86BF6A" stroke="#23262B" stroke-width="6" stroke-linejoin="round"/><ellipse cx="160" cy="282" rx="30" ry="30" fill="#E4F2C8"/><ellipse cx="132" cy="308" rx="22" ry="12" fill="#86BF6A" stroke="#23262B" stroke-width="5"/><ellipse cx="188" cy="308" rx="22" ry="12" fill="#86BF6A" stroke="#23262B" stroke-width="5"/><ellipse cx="160" cy="162" rx="90" ry="64" fill="#86BF6A" stroke="#23262B" stroke-width="6"/><circle cx="122" cy="124" r="26" fill="#86BF6A" stroke="#23262B" stroke-width="6"/><circle cx="198" cy="124" r="26" fill="#86BF6A" stroke="#23262B" stroke-width="6"/><path d="M96 144 C120 120 200 120 224 144" fill="#86BF6A"/><g class="eye"><ellipse cx="122" cy="124" rx="11" ry="13" fill="#23262B"/><circle cx="126" cy="119" r="4" fill="#fff"/></g><g class="eye"><ellipse cx="198" cy="124" rx="11" ry="13" fill="#23262B"/><circle cx="202" cy="119" r="4" fill="#fff"/></g><ellipse cx="104" cy="176" rx="12" ry="7" fill="#F4A7A3" opacity=".75"/><ellipse cx="216" cy="176" rx="12" ry="7" fill="#F4A7A3" opacity=".75"/><path d="M120 178 q40 26 80 0" fill="none" stroke="#23262B" stroke-width="5" stroke-linecap="round"/><path d="M78 104 C78 44 242 44 242 104 C200 92 120 92 78 104 Z" fill="#E0533F" stroke="#23262B" stroke-width="6" stroke-linejoin="round"/><circle cx="120" cy="76" r="9" fill="#FFF6EA"/><circle cx="162" cy="62" r="11" fill="#FFF6EA"/><circle cx="204" cy="80" r="8" fill="#FFF6EA"/>
+</svg>

@@ -131,7 +131,7 @@
     }
   });
 
-  // CAT -> "cat bonus", DRAGON -> "dragon bonus" (data comes from the API)
+  // CAPYBARA -> "capybara bonus", FROG -> "frog bonus" ... (data comes from the API)
   function speciesName(status) {
     if (status.companion && status.companion.species) {
       return status.companion.species.toLowerCase() + " bonus";

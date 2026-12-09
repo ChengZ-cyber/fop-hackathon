@@ -63,7 +63,7 @@
   }
 
   // The copy above the companion drops rows until it clears the companion's head
-  // by 8px (a big Cat King or Great Dragon leaves less room on short screens).
+  // by 8px (a big final-stage companion leaves less room on short screens).
   function fitStageBars(animate) {
     var box = document.querySelector(".subjects.in-stage"), stage = document.querySelector(".stage");
     if (!lastSubjects) return;

@@ -1,4 +1,4 @@
-/* Create Companion: two cards, name below.
+/* Create Companion: five cards, name below.
    Each card is a small piece of floor with the baby standing on it, its personality,
    its XP bonus and its three stage names. The chosen card gets a thick ink border
    and a pencil "Chosen" tag; the name field and the one yellow button sit below. */
@@ -24,14 +24,13 @@
 .head .lead { font-size: clamp(19px, 1.5vw, 22px); font-weight: 600; color: var(--ink-soft); max-width: 23ch; flex: none; text-align: right; line-height: 1.4; }
 
 /* ---------- the two cards ---------- */
-.cards { border: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 28px; }
+.cards { border: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
 
 .card {
   position: relative; cursor: pointer;
-  display: grid; grid-template-columns: clamp(150px, 14vw, 200px) minmax(0, 1fr); grid-auto-rows: min-content;
-  column-gap: 22px; align-content: start;
+  display: flex; flex-direction: column; gap: 2px;
   background: var(--paper); border: 3px solid var(--ink); border-radius: var(--radius);
-  padding: 20px 24px 22px;
+  padding: 14px 14px 16px;
   transition: box-shadow .2s var(--ease-out);
 }
 /* hover on the other card: a grey second stroke, the same place the chosen stroke goes */
@@ -44,12 +43,12 @@
 .card input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 
 /* the baby standing on its own bit of floor */
-.art { grid-row: 1 / span 5; align-self: start; display: flex; align-items: flex-end; aspect-ratio: 1; border-bottom: 4px solid var(--ink); }
+.art { display: flex; align-items: flex-end; aspect-ratio: 1; border-bottom: 4px solid var(--ink); margin-bottom: 8px; }
 .art img { display: block; width: 100%; height: auto; transform-origin: 50% 100%; }
 .card.hop .art img { animation: hop .5s var(--ease-out); }
 @keyframes hop { 40% { transform: scaleY(.9) scaleX(1.06); } 70% { transform: translateY(-12px); } }
 
-.name { display: flex; align-items: center; gap: 10px; font-size: clamp(28px, 2.4vw, 36px); font-weight: 800; letter-spacing: -.03em; line-height: 1.1; }
+.name { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; font-size: clamp(20px, 1.7vw, 26px); font-weight: 800; letter-spacing: -.03em; line-height: 1.1; }
 .tag {
   font-size: 15px; font-weight: 800; letter-spacing: 0; line-height: 1.5; color: var(--ink);
   background: var(--pencil); color: var(--on-pencil); padding: 1px 8px; border-radius: 3px;
@@ -58,9 +57,9 @@
 }
 .card:has(input:checked) .tag { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
 
-.pers { font-size: 17px; font-weight: 600; color: var(--ink-soft); margin-top: 6px; line-height: 1.4; }
-.bonus { font-size: 16px; font-weight: 700; margin-top: 10px; }
-.evo { font-size: 15px; font-weight: 800; color: var(--frame-text); margin-top: 6px; }
+.pers { font-size: 14px; font-weight: 600; color: var(--ink-soft); margin-top: 4px; line-height: 1.35; }
+.bonus { font-size: 14px; font-weight: 800; margin-top: 6px; }
+.evo { font-size: 13px; font-weight: 800; color: var(--frame-text); margin-top: 4px; }
 .evo span { white-space: nowrap; }  /* breaks only at the arrows */
 
 /* ---------- name + button ---------- */
@@ -75,12 +74,12 @@
   .page { width: 1280px; }
   .head h1 { font-size: 76px; }
   .head .lead { font-size: 23px; }
-  .cards { gap: 32px; margin-top: 32px; }
-  .card { grid-template-columns: 240px minmax(0, 1fr); column-gap: 26px; padding: 24px 28px 26px; }
-  .name { font-size: 40px; }
-  .pers { font-size: 19px; }
-  .bonus { font-size: 18px; }
-  .evo, .stack { font-size: 17px; }
+  .cards { gap: 22px; margin-top: 30px; }
+  .card { padding: 18px 18px 20px; }
+  .name { font-size: 30px; }
+  .pers { font-size: 17px; }
+  .bonus { font-size: 16px; }
+  .evo, .stack { font-size: 15px; }
   .foot { grid-template-columns: minmax(0, 1fr) 300px; }
   .foot .field, .foot .btn { height: 64px; font-size: 21px; }
 }
@@ -92,11 +91,17 @@
   .head h1 { font-size: 56px; }
   .head { padding-bottom: 12px; }
   .cards { margin-top: 20px; }
-  .card { padding: 16px 20px 18px; grid-template-columns: 150px minmax(0, 1fr); }
+  .card { padding: 12px 12px 14px; }
+  .art { width: 72%; margin: 0 auto 6px; }
   .foot { margin-top: 18px; }
 }
 
 /* narrow screens: everything in one column, the cards stacked */
+/* medium-narrow screens: 3 + 2 cards */
+@media (max-width: 900px) and (min-width: 761px) {
+  .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
 @media (max-width: 760px) {
   .choose { padding-left: 16px; padding-right: 16px; }
   .head { flex-direction: column; align-items: flex-start; gap: 10px; }
@@ -106,7 +111,8 @@
   .head .lead { font-size: 17px; max-width: none; }
   .head { padding-bottom: 12px; }
   .cards { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 14px; }
-  .card { grid-template-columns: 88px minmax(0, 1fr); column-gap: 14px; padding: 12px 14px 14px; }
+  .card { display: grid; grid-template-columns: 88px minmax(0, 1fr); grid-auto-rows: min-content; column-gap: 14px; padding: 12px 14px 14px; }
+  .art { grid-row: 1 / span 4; align-self: start; margin-bottom: 0; }
   .name { font-size: 26px; }
   .pers { font-size: 15px; margin-top: 2px; line-height: 1.35; }
   .bonus { font-size: 15px; margin-top: 6px; }
