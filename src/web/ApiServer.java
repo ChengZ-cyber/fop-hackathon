@@ -68,6 +68,9 @@ public class ApiServer {
     /** "; Secure" when the site is served over HTTPS (COOKIE_SECURE=true in config.txt), else "". */
     private String cookieSecure = "";
 
+    /** Wrong recovery-code tries (5 wrong lock an account's reset for 15 minutes). */
+    private PasswordResets resets = new PasswordResets();
+
     /** Online behind HTTPS: the browser then only sends the login cookie over encrypted connections. */
     public void setSecureCookies(boolean secure) {
         cookieSecure = secure ? "; Secure" : "";
@@ -187,6 +190,10 @@ public class ApiServer {
             return me();
         } else if (post && path.equals("/api/profile")) {
             return saveProfile(params);
+        } else if (post && path.equals("/api/password/recover")) {
+            return recoverPassword(params);
+        } else if (post && path.equals("/api/settings/recovery")) {
+            return newRecoveryCode(params);
         } else if (post && path.equals("/api/settings/theme")) {
             return saveTheme(params);
         } else if (post && path.equals("/api/settings/password")) {
@@ -248,7 +255,10 @@ public class ApiServer {
     /** POST /api/register  username, password */
     private String register(String[][] params) throws AuthException, InvalidInputException {
         Student s = userManager.register(getParam(params, "username"), getParam(params, "password"));
-        return ok(JsonUtil.field("message", "Account created for " + s.getUsername() + ". You can log in now."));
+        // shown once on the page: the way to reset a forgotten password
+        String recoveryCode = userManager.newRecoveryCode(s);
+        return ok(JsonUtil.field("message", "Account created for " + s.getUsername() + ". You can log in now.")
+                + "," + JsonUtil.field("recoveryCode", recoveryCode));
     }
 
     /** POST /api/login  username, password. Starts a session and sends its sid cookie. */
@@ -329,6 +339,7 @@ public class ApiServer {
                 + "," + JsonUtil.field("dailyLimit", GameEngine.MAX_DAY_MINUTES)
                 + "," + JsonUtil.field("streak", s.getStreak())
                 + "," + targetFields(s)
+                + "," + JsonUtil.field("hasRecoveryCode", !s.getRecoveryHash().isEmpty())
                 + "," + JsonUtil.fieldJson("buffs", buffs)
                 + "," + restFields(s));
     }
@@ -362,6 +373,43 @@ public class ApiServer {
         }
         userManager.saveProfile(s, target, getParam(params, "studyLevel"), examIn);
         return ok("");
+    }
+
+    // ----- forgot password (forgot.html) -----
+
+    /**
+     * POST /api/password/recover  account (username), recoveryCode, newPassword
+     * Resets a forgotten password with the recovery code. The old code is used up and a new one
+     * is sent back (shown once). 5 wrong codes lock the account's reset for 15 minutes.
+     */
+    private String recoverPassword(String[][] params) throws InvalidInputException {
+        String newPassword = getParam(params, "newPassword");
+        userManager.checkPassword(newPassword);   // first, so a bad password does not count as a try
+        String account = getParam(params, "account").trim();
+        Student s = userManager.findStudent(account);
+        // tries are counted per account name (lower case, so "Bob" and "bob" share the count)
+        String key = account.toLowerCase();
+        resets.checkNotLocked(key);
+        if (s == null || !userManager.checkRecoveryCode(s, getParam(params, "recoveryCode"))) {
+            resets.recoveryFailed(key);
+            throw new InvalidInputException("Wrong username or recovery code.");   // same message either way
+        }
+        resets.recoveryOk(key);
+        userManager.resetPassword(s, newPassword);
+        String newCode = userManager.newRecoveryCode(s);
+        sessions.removeOthers(s, "");   // every login of this account ends
+        return ok(JsonUtil.field("message", "Password changed. You can log in with the new one now.")
+                + "," + JsonUtil.field("recoveryCode", newCode));
+    }
+
+    /** POST /api/settings/recovery  password : makes a new recovery code (the old one stops working). */
+    private String newRecoveryCode(String[][] params) throws AuthException {
+        Student s = requireStudent();
+        if (!s.checkPassword(getParam(params, "password"))) {
+            throw new AuthException("Your current password is not correct.");
+        }
+        return ok(JsonUtil.field("message", "New recovery code made. The old one no longer works.")
+                + "," + JsonUtil.field("recoveryCode", userManager.newRecoveryCode(s)));
     }
 
     // ----- settings page (settings.html) -----

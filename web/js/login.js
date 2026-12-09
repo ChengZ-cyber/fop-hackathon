@@ -4,6 +4,7 @@
 // /api/register and then logs straight in. The backend checks everything:
 // wrong passwords (AuthException) and bad input (InvalidInputException) come back
 // as an error and are shown as "ExceptionName: message".
+// Register shows a one-time recovery code (for a forgotten password) before logging in.
 // APIs used: /api/me (through guard), /api/login, /api/register
 
 (function () {
@@ -24,6 +25,7 @@
     $("panel").setAttribute("aria-labelledby", reg ? "tab-register" : "tab-login");
     $("submit").textContent = reg ? "Create account" : "Log in";
     $("password").setAttribute("autocomplete", reg ? "new-password" : "current-password");
+    $("forgot-row").hidden = reg;        // "Forgot password?" only on Log in
     clearNotice();
     if (focus) $(reg ? "tab-register" : "tab-login").focus();
   }
@@ -71,22 +73,32 @@
       return;
     }
 
-    // Register, then log in with the same details so the student goes straight on.
+    // Register, show the recovery code once, then log in with the same details.
     busy(btn, "Creating account…");
     api("/api/register", { username: username, password: password }).then(function (r) {
       if (!r.ok) { idle(btn); notice("error", errorHtml(r)); return; }
-      return logIn(username, password).then(function (r2) {
-        if (!r2.ok) {
-          // the account exists, but the automatic log in failed: let them log in by hand
-          idle(btn); selectTab("login");
-          notice("", esc(r.message) + "<br>" + errorHtml(r2));
-          return;
-        }
-        btn.innerHTML = "Welcome";
-        welcome(r2);
-      });
+      $("panel").hidden = true; document.querySelector(".tabs").hidden = true;
+      showRecoveryCode($("code-card"), r.recoveryCode, function () { continueIn(r); });
+      $("code-card").querySelector(".copy").focus();
     });
   });
+
+  // After the recovery code was saved: log in and go on.
+  function continueIn(r) {
+    var btn = $("code-card").querySelector(".go"), username = $("username").value, password = $("password").value;
+    busy(btn, "Logging in…");
+    logIn(username, password).then(function (r2) {
+      if (!r2.ok) {
+        // the account exists, but the automatic log in failed: let them log in by hand
+        idle(btn); $("code-card").hidden = true; $("panel").hidden = false; document.querySelector(".tabs").hidden = false;
+        idle($("submit")); selectTab("login");
+        notice("", esc(r.message) + "<br>" + errorHtml(r2));
+        return;
+      }
+      btn.innerHTML = "Welcome";
+      welcome(r2);
+    });
+  }
 
   // Already logged in? guard() sends the visitor to their page instead.
   guard("login").then(function () { $("username").focus(); });

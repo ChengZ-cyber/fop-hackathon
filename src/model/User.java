@@ -45,16 +45,24 @@ public abstract class User {
 
     /** True if plain is this user's password (hash it with the same salt and compare). */
     public boolean checkPassword(String plain) {
-        if (plain == null) {
+        return matches(password, plain);
+    }
+
+    /**
+     * True if plain hashes to a saved "sha256$salt$hash" value (passwords and recovery codes).
+     * protected = only User and its subclasses (Student, Admin) can use it.
+     */
+    protected static boolean matches(String saved, String plain) {
+        if (plain == null || saved == null) {
             return false;
         }
-        String[] parts = password.split("\\$");   // "sha256", salt, hash ($ must be escaped in split)
+        String[] parts = saved.split("\\$");   // "sha256", salt, hash ($ must be escaped in split)
         if (parts.length != 3) {
             return false;
         }
         // MessageDigest.isEqual compares in constant time (does not leak how many characters matched)
         return MessageDigest.isEqual(hash(plain, parts[1]).getBytes(StandardCharsets.UTF_8),
-                password.getBytes(StandardCharsets.UTF_8));
+                saved.getBytes(StandardCharsets.UTF_8));
     }
 
     /** New password (plain); the rules are checked in UserManager first. Saved hashed with a new salt. */
@@ -66,7 +74,7 @@ public abstract class User {
     //       fingerprint that cannot be turned back into the text) -----
 
     /** "sha256$salt$hash" for a plain password and a salt. */
-    private static String hash(String plain, String salt) {
+    protected static String hash(String plain, String salt) {
         try {
             MessageDigest md = MessageDigest.getInstance("SHA-256");
             byte[] bytes = (salt + plain).getBytes(StandardCharsets.UTF_8);
@@ -82,7 +90,7 @@ public abstract class User {
     }
 
     /** A random 16-byte salt as hex, different for every password. */
-    private static String newSalt() {
+    protected static String newSalt() {
         byte[] salt = new byte[16];
         RANDOM.nextBytes(salt);
         return toHex(salt);

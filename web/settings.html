@@ -77,6 +77,22 @@
       <div class="notice" id="n-name" role="status" aria-live="polite" hidden></div>
     </form>
 
+    <form class="panel" id="f-rec" aria-labelledby="t-rec">
+      <h2 id="t-rec">Recovery code</h2>
+      <p class="sub" id="rec-now">Lets you set a new password if you forget it. Making a new one stops the old one working.</p>
+      <div class="row">
+        <label class="sr" for="r-pass">Current password</label>
+        <input class="field" id="r-pass" type="password" autocomplete="current-password" placeholder="Current password">
+        <button class="btn" id="b-rec" type="submit">Make a new code</button>
+      </div>
+      <div class="notice" id="n-rec" role="status" aria-live="polite" hidden></div>
+      <section class="code-card" id="code-card" aria-label="Your new recovery code" hidden>
+        <h3>Your new recovery code</h3>
+        <p>Save it somewhere safe. It is shown <b>only now</b>.</p>
+        <div class="code-row"><span class="code-text"></span><button class="btn secondary copy" type="button">Copy</button></div>
+      </section>
+    </form>
+
     <form class="panel" id="f-pass" aria-labelledby="t-pass">
       <h2 id="t-pass">Password</h2>
       <p class="sub">At least 4 characters.</p>

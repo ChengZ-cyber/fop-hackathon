@@ -130,3 +130,22 @@
   });
 
 })();
+
+// ---------- recovery code card ----------
+// Fills a .code-card with a freshly made recovery code (shown only once) and wires its
+// Copy button. onSaved (optional) runs when the "I saved it" box is ticked and Continue is pressed.
+window.showRecoveryCode = function (card, code, onSaved) {
+  card.querySelector(".code-text").textContent = code;
+  card.hidden = false;
+  var copy = card.querySelector(".copy");
+  if (copy) copy.onclick = function () {
+    if (navigator.clipboard) navigator.clipboard.writeText(code).then(function () { copy.textContent = "Copied!"; });
+  };
+  var ack = card.querySelector(".ack input"), go = card.querySelector(".go");
+  if (ack && go) {
+    go.disabled = true;
+    ack.checked = false;
+    ack.onchange = function () { go.disabled = !ack.checked; };
+    go.onclick = function () { if (onSaved) onSaved(); };
+  }
+};
