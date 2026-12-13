@@ -1,5 +1,5 @@
 /* Settings: a title over the 5px rule, then four paper panels on the wall
-   (theme, study goals, companion name, password). Flat panels, no shadows (DESIGN.md). */
+   (theme, study goals, companion name, password). Flat panels, no shadows. */
 
 .settings { --floor: 56px; position: relative; min-height: calc(100vh - 64px); padding: 0 24px calc(var(--floor) + 6px + 32px); }
 .floor { position: absolute; left: 0; right: 0; bottom: var(--floor); border-top: 6px solid var(--ink); }
