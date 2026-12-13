@@ -1,7 +1,7 @@
 /* Questions after choosing a companion (onboarding.html).
    Uses the Create Companion wall and floor (companion.css). The companion stands on its own
    bit of floor and asks each question in a speech bubble; answers are ink-bordered rows that
-   thicken when chosen, like the companion cards. Flat: no shadows (DESIGN.md). */
+   thicken when chosen, like the companion cards. Flat: no shadows. */
 
 .q { width: min(680px, 100%); margin: auto; padding-top: 24px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

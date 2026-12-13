@@ -213,7 +213,7 @@
   };
 
   // Speech bubble above the companion's head, kept inside the wall.
-  // It never covers the name and stage line (DESIGN.md). A long reply (the real AI writes
+  // It never covers the name and stage line. A long reply (the real AI writes
   // more than the offline lines) is tried in wider bubbles, which have fewer lines and so
   // are shorter. Best: clear of the name AND the level-mark labels. Next best: clear of the
   // name only. If no width clears the name, the bubble is hidden.
@@ -409,7 +409,7 @@
   });
 
   // A different wall height fits a different number of marks, so redraw them (no draw-in animation).
-  // The bubble is placed again too, repeating the last line said (DESIGN.md).
+  // The bubble is placed again too, repeating the last line said.
   window.addEventListener("resize", function () {
     if (!status) return;
     renderMarks(status.companion.level);

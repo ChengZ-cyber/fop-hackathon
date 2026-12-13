@@ -5,8 +5,8 @@ config.txt
 # (ai_log.txt and all other runtime files live inside data/) 
 data/
 
-# Generated weekly reports (the reports/ folder itself is kept)
-reports/*.txt
+# Generated weekly reports (the program creates reports/ when it writes one)
+reports/
 
 # Compiled output
 out/
@@ -14,7 +14,7 @@ out/
 
 # Local IDE / tool settings
 .vscode/
-# Claude Code tools (Impeccable for the GUI) - only Cheng uses them 
+# Local tool settings
 .claude/
 
 # Yunxian's local test file (not committed)
@@ -26,7 +26,9 @@ TestUserManager.java
 # Planning docs (FRAMEWORK, scopes, phase plans): kept on each machine, not in the repo
 docs/
 
-# Impeccable design files (Cheng only)
+# Local design files (Cheng only)
+DESIGN.md
+CLAUDE.md
 .impeccable/
 PRODUCT.md
 demo/
